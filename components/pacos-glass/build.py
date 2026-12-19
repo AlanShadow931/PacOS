@@ -28,21 +28,6 @@ for relative, opacity in {
     with gzip.open(path, 'wt', encoding='utf-8') as handle:
         handle.write(revised)
 
-# KWin draws its screen-edge glow from widgets/glowbar. PacOS reveals the Dock
-# like macOS, without a glow (which also could not follow the Dock's width
-# while it retracts), so keep every element but make them all transparent.
-glow_ids = ('topleft', 'top', 'topright', 'left', 'center', 'right',
-            'bottomleft', 'bottom', 'bottomright', 'line', 'rad')
-glow = ['<?xml version="1.0" encoding="UTF-8"?>',
-        '<!-- SPDX-License-Identifier: GPL-3.0-or-later -->',
-        '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">']
-for index, element in enumerate(glow_ids):
-    x, y = 8 * (index % 4) * 3, 8 * (index // 4) * 3
-    glow.append(f'  <rect id="{element}" x="{x}" y="{y}" width="8" height="8" fill="#000000" fill-opacity="0"/>')
-glow.append('</svg>')
-with gzip.open(destination / 'widgets/glowbar.svgz', 'wt', encoding='utf-8') as handle:
-    handle.write('\n'.join(glow) + '\n')
-
 # Preserve KDE's copyright notices and translations, but set the PacOS name.
 metadata = json.loads((Path(__file__).parent / 'metadata.json').read_text(encoding='utf-8'))
 (destination / 'metadata.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
