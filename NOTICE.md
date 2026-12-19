@@ -7,3 +7,7 @@
 - Ocean is the existing KDE sound theme, used as a system dependency.
 
 This repository contains the portable PacOS components and a neutral layout illustration. User-specific typography, audio, cursor files, decorations and configuration backups are excluded.
+
+`Panel.qml` is a modified version of Plasma Desktop's `views/Panel.qml` (plasma-workspace) and is marked as modified in its header. PacOS is an independent project, inspired by macOS-style interactions; it is not affiliated with or endorsed by Apple Inc. or KDE e.V. macOS is a trademark of Apple Inc.
+
+The repository root `LICENSE` is GPL-3.0-or-later, which covers PacOS code unless a file or package states otherwise (Spaces: MIT; Panel.qml: GPL-2.0-or-later; Glass: LGPL-2.1-or-later).

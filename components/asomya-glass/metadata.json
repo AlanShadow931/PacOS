@@ -62,9 +62,9 @@
     "Description": "Translucent Plasma panel and dialog backgrounds for PacOS",
     "EnabledByDefault": false,
     "Id": "asomya-glass",
-    "License": "LGPL",
+    "License": "LGPL-2.1-or-later",
     "Name": "PacOS Glass",
-    "Version": "6.30.0",
+    "Version": "1.0.0",
     "Website": "https://www.kde.org/",
     "Name[zh_TW]": "PacOS 玻璃",
     "Description[zh_TW]": "PacOS 半透明 Plasma 面板與對話框背景"

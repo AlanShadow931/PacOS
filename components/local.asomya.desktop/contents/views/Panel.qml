@@ -1,7 +1,12 @@
 /*
     SPDX-FileCopyrightText: 2012 Marco Martin <mart@kde.org>
 
+    SPDX-FileCopyrightText: 2026 Asomya (PacOS modifications)
+
     SPDX-License-Identifier: GPL-2.0-or-later
+
+    Modified for PacOS: derived from Plasma Desktop's views/Panel.qml
+    (plasma-workspace); changed in 2026 for edge reveal, blur and Dock layout.
 */
 
 import QtQuick

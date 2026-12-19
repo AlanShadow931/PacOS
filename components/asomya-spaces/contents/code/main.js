@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 "use strict";
 const entries = [];
 const prefix = "獨享 · ";
