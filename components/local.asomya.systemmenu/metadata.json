@@ -1,0 +1,14 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "local.asomya.systemmenu",
+    "Name": "PacOS System Menu",
+    "Description": "System shortcuts, recent items and native session actions",
+    "Icon": "computer-symbolic",
+    "Version": "1.0.0",
+    "License": "GPL-3.0-or-later",
+    "Name[zh_TW]": "PacOS 系統選單",
+    "Description[zh_TW]": "系統捷徑、最近項目與工作階段操作"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

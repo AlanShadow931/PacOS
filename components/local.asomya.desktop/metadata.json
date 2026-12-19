@@ -1,0 +1,14 @@
+{
+  "KPackageStructure": "Plasma/Shell",
+  "KPlugin": {
+    "Id": "local.asomya.desktop",
+    "Name": "PacOS Desktop",
+    "Description": "Plasma shell with PacOS panels and Dock rendering",
+    "License": "GPL-2.0-or-later",
+    "Name[zh_TW]": "PacOS 桌面",
+    "Description[zh_TW]": "整合 PacOS 面板、Dock 與喚出效果的 Plasma Shell"
+  },
+  "X-KDE-ParentApp": "org.kde.plasmashell",
+  "X-Plasma-APIVersion": "2",
+  "X-Plasma-FallbackPackage": "org.kde.plasma.desktop"
+}
