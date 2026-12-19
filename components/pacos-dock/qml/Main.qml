@@ -24,12 +24,15 @@ Window {
     visible: true
 
     LayerShell.Window.scope: "pacos-dock"
-    LayerShell.Window.layer: LayerShell.Window.LayerTop
+    // Above the full-screen launchpad while it is open, so apps can be
+    // dragged from it onto the Dock.
+    LayerShell.Window.layer: launchpad.visible ? LayerShell.Window.LayerOverlay : LayerShell.Window.LayerTop
     LayerShell.Window.anchors: LayerShell.Window.AnchorBottom | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
     LayerShell.Window.activateOnShow: false
-    // Autohide covers windows; otherwise keep them clear of the plate.
-    LayerShell.Window.exclusionZone: DockConfig.autoHide ? 0 : Math.ceil(dock.plateHeight + dock.plateMargin)
+    // A shown Dock keeps windows clear of the plate: maximized windows end
+    // at its top. On a Spaces desktop the window gets the whole screen.
+    LayerShell.Window.exclusionZone: dock.reserves ? dock.reservedHeight : 0
 
     Item {
         id: dock
@@ -40,36 +43,63 @@ Window {
         readonly property real gap: 7
         readonly property real separatorGap: 10
         readonly property real padding: 5
-        readonly property real plateMargin: 2
-        readonly property real baseSize: DockConfig.iconSize
+        readonly property real plateMargin: 0
+        // Room above the magnified icons for an app's name.
+        readonly property real labelSpace: 34
+        readonly property int reservedHeight: Math.ceil(plateHeight + plateMargin)
+        readonly property real range: 2.2
+        // Icons shrink when the row would not fit the screen, keeping room on
+        // both sides and for the magnified icons. Magnifying widens the row by
+        // about range * 16/15 slots of (peak - base).
+        readonly property real sideMargin: 16
+        readonly property real magnifyReserve: range * 16 / 15
+        readonly property int slots: count + (dropping ? 1 : 0)
+        readonly property real separatorsWidth: separatorGap * (recentApps.length ? 3 : 2)
+        readonly property real fitSize: {
+            const room = width - 2 * sideMargin - 24 - separatorsWidth + gap
+            const peak = DockConfig.magnificationSize
+            if (slots <= magnifyReserve + 1) return DockConfig.iconSize
+            return Math.floor((room - slots * gap - magnifyReserve * peak) / (slots - magnifyReserve))
+        }
+        readonly property real baseSize: Math.max(16, Math.min(DockConfig.iconSize, fitSize))
         readonly property real peakSize: Math.max(baseSize, DockConfig.magnificationSize)
         readonly property real slot: baseSize + gap
-        readonly property real baseWidth: count * slot - gap + separatorGap * (recentApps.length ? 3 : 2)
-        readonly property real range: 2.2
+        readonly property real baseWidth: slots * slot - gap + separatorsWidth
         readonly property real plateHeight: baseSize + 2 * padding + 6
-        readonly property real dockHeight: Math.ceil(peakSize + padding * 2 + 14 + plateMargin)
+        readonly property real dockHeight: Math.ceil(labelSpace + peakSize + padding * 2 + 14 + plateMargin)
 
-        // ---- autohide -------------------------------------------------------
-        property bool revealed: !DockConfig.autoHide
+        // ---- visibility -----------------------------------------------------
+        // PacOS Spaces (a KWin script) moves a maximized window to a desktop
+        // of its own named with this prefix. There the Dock steps aside and
+        // comes back while the pointer is on the screen edge; elsewhere it
+        // stays up.
+        readonly property string spacePrefix: "獨享 · "
+        readonly property bool onSpace: {
+            const i = desktops.desktopIds.indexOf(desktops.currentDesktop)
+            return i >= 0 && String(desktops.desktopNames[i] || "").startsWith(spacePrefix)
+        }
+        readonly property bool covered: DockConfig.visibility === "autohide"
+            || (DockConfig.visibility === "spaces" && onSpace)
+        readonly property bool reserves: DockConfig.visibility === "always"
+            || (DockConfig.visibility === "spaces" && !onSpace)
+        property bool revealed: true
         readonly property bool shown: slide.y === 0
         readonly property bool keepOpen: hover.hovered || hoveredTile !== null || contextMenu !== null
-            || dragging || settling || launchpad.visible
-        onKeepOpenChanged: {
-            if (keepOpen) {
+            || dragging || settling || dropping || launchpad.visible
+        function updateRevealed() {
+            if (keepOpen || !covered) {
                 hideDelay.stop()
                 revealed = true
-            } else if (DockConfig.autoHide) {
+            } else {
                 hideDelay.restart()
             }
         }
+        onKeepOpenChanged: updateRevealed()
+        onCoveredChanged: updateRevealed()
         Timer {
             id: hideDelay
             interval: 350
-            onTriggered: if (!dock.keepOpen && DockConfig.autoHide) dock.revealed = false
-        }
-        Connections {
-            target: DockConfig
-            function onAutoHideChanged() { dock.revealed = !DockConfig.autoHide || dock.keepOpen }
+            onTriggered: if (!dock.keepOpen && dock.covered) dock.revealed = false
         }
 
         // ---- pointer and magnification -------------------------------------
@@ -126,7 +156,7 @@ Window {
             && hover.point.position.x >= plate.x - hitMargin
             && hover.point.position.x <= plate.x + plate.width + hitMargin
             && hover.point.position.y >= plate.y + slide.y - hitMargin
-        property real amount: shown && !dragging && !settling
+        property real amount: shown && !dragging && !settling && !dropping
             && (contextMenu !== null || hoveredTile !== null || pointerOverPlate) ? 1 : 0
         Behavior on amount { NumberAnimation { duration: 115; easing.type: Easing.OutCubic } }
 
@@ -166,12 +196,17 @@ Window {
         // never shift the reference they are measured against.
         readonly property var metrics: {
             let positions = [], sizes = [], separators = [], total = 0, baseline = 0
+            const gapAt = dropping ? dropIndex + 1 : -1
             for (let i = 0; i < count; ++i) {
+                // The landing gap goes after the first separator but before
+                // the one that ends the task row.
+                if (i === gapAt && i === tasks.count + 1) { total += slot; baseline += slot }
                 if (separatorBefore(i)) {
                     separators.push(total - gap / 2 + separatorGap / 2)
                     total += separatorGap
                     baseline += separatorGap
                 }
+                if (i === gapAt && i !== tasks.count + 1) { total += slot; baseline += slot }
                 const d = Math.min(1, Math.abs(cursor - (baseline + baseSize / 2)) / (range * slot))
                 const f = (1 - d * d) * (1 - d * d)
                 const size = baseSize + (peakSize - baseSize) * f * amount
@@ -227,6 +262,72 @@ Window {
             if (existing) tasks.requestRemoveLauncher(existing)
             else tasks.requestAddLauncher(url)
         }
+        // ---- pinning by drag and drop -------------------------------------
+        property bool dropping: false
+        property int dropIndex: 0
+        function isAppUrl(url) {
+            const u = String(url)
+            return u.endsWith(".desktop") || u.startsWith("applications:") || u.startsWith("preferred:")
+        }
+        function updateDropIndex(x) {
+            // Measured on the row without the gap, so the gap cannot move it.
+            const rowLeft = (width - (count * slot - gap + separatorsWidth)) / 2
+            const b = x - rowLeft - slot - separatorGap
+            dropIndex = Math.max(0, Math.min(tasks.count, Math.round(b / slot)))
+        }
+        function launcherRow(url) {
+            const key = keyFor(url)
+            for (let r = 0; r < tasks.count; ++r) {
+                const idx = tasks.makeModelIndex(r)
+                const launcher = tasks.data(idx, TM.AbstractTasksModel.LauncherUrlWithoutIcon)
+                if (keyFor(launcher) === key) return r
+            }
+            return -1
+        }
+        function moveLauncher(url, index) {
+            const row = launcherRow(url)
+            if (row < 0) return
+            const target = Math.max(0, Math.min(tasks.count - 1, row < index ? index - 1 : index))
+            if (row !== target && tasks.move(row, target)) tasks.syncLaunchers()
+        }
+        function pinAt(urls, index) {
+            for (const value of urls) {
+                const url = appLauncherUrl(String(value))
+                if (!isAppUrl(url)) continue
+                const existing = pinnedLauncher(url)
+                if (!existing) tasks.requestAddLauncher(url)
+                const at = index++
+                Qt.callLater(function() { dock.moveLauncher(existing || url, at) })
+            }
+        }
+        DropArea {
+            anchors.fill: parent
+            onEntered: drag => {
+                if (!drag.hasUrls || !drag.urls.some(url => dock.isAppUrl(url))) {
+                    drag.accepted = false
+                    return
+                }
+                drag.accept(Qt.CopyAction)
+                dock.dropping = true
+                dock.updateDropIndex(drag.x)
+            }
+            onPositionChanged: drag => dock.updateDropIndex(drag.x)
+            onExited: {
+                dock.settling = true
+                settleDelay.restart()
+                dock.dropping = false
+            }
+            onDropped: drop => {
+                dock.updateDropIndex(drop.x)
+                const index = dock.dropIndex
+                dock.settling = true
+                settleDelay.restart()
+                dock.dropping = false
+                dock.pinAt(drop.urls, index)
+                drop.accept(Qt.CopyAction)
+            }
+        }
+
         function rebuildRecent() {
             if (amount > 0.02 || dragging || settling) { recentDelay.restart(); return }
             const blocked = new Set()
@@ -295,7 +396,7 @@ Window {
             function onRowsMoved() { recentDelay.restart() }
             ignoreUnknownSignals: true
         }
-        Component.onCompleted: recentDelay.restart()
+        Component.onCompleted: { recentDelay.restart(); updateRevealed() }
 
         Launchpad {
             id: launchpad
@@ -309,9 +410,9 @@ Window {
             anchors.fill: parent
             readonly property real margin: 4
             readonly property bool raised: dock.amount > 0 || dock.hoveredTile !== null
-            active: !dock.dragging && !dock.settling && dock.contextMenu === null
+            active: !dock.dragging && !dock.settling && !dock.dropping && dock.contextMenu === null
             rects: dock.revealed
-                ? [Qt.rect(plate.x - margin, raised ? 0 : plate.y - margin, plate.width + 2 * margin, dock.height)]
+                ? [Qt.rect(plate.x - margin, raised ? dock.labelSpace : plate.y - margin, plate.width + 2 * margin, dock.height)]
                 : [Qt.rect(plate.x, dock.height - 2, plate.width, 2)]
         }
 
@@ -354,6 +455,31 @@ Window {
                     height: dock.baseSize - 4
                     color: Kirigami.Theme.textColor
                     opacity: 0.26
+                }
+            }
+            // The hovered app's name, above its icon. Drawn in the Dock's own
+            // surface, which leaves room for it.
+            Rectangle {
+                id: nameLabel
+                readonly property Item tile: dock.hoveredTile
+                visible: tile !== null && tile.label !== "" && !dock.dragging && dock.contextMenu === null
+                    && dock.shown
+                width: nameText.implicitWidth + 20
+                height: nameText.implicitHeight + 8
+                radius: height / 2
+                color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
+                               Kirigami.Theme.backgroundColor.b, 0.92)
+                border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g,
+                                      Kirigami.Theme.textColor.b, 0.12)
+                x: tile ? Math.max(4, Math.min(dock.width - width - 4, tile.x + tile.width / 2 - width / 2)) : 0
+                y: tile ? Math.max(2, tile.y - height - 6) : 0
+                z: 30
+                Text {
+                    id: nameText
+                    anchors.centerIn: parent
+                    text: nameLabel.tile ? nameLabel.tile.label : ""
+                    color: Kirigami.Theme.textColor
+                    font: Kirigami.Theme.defaultFont
                 }
             }
             Tile {
@@ -400,11 +526,7 @@ Window {
                     onReorder: target => {
                         if (pinned && tasks.move(index, Math.max(0, Math.min(tasks.count - 1, target)))) tasks.syncLaunchers()
                     }
-                    onUrlsDropped: urls => {
-                        const desktopFiles = urls.filter(url => String(url).endsWith(".desktop"))
-                        if (desktopFiles.length) for (const url of desktopFiles) tasks.requestAddLauncher(url)
-                        else tasks.requestOpenUrls(taskIndex, urls)
-                    }
+                    onUrlsDropped: urls => tasks.requestOpenUrls(taskIndex, urls)
                     Extras.Menu {
                         id: menu
                         onStatusChanged: if (status === Extras.Menu.Closed) dock.closeContextMenu(menu)
@@ -503,8 +625,8 @@ Window {
             x: beingDragged ? dock.dragCenter - visualSize / 2
                 : (dock.width - dock.metrics.width) / 2 + (dock.metrics.positions[positionedSlot] ?? 0)
             Behavior on x {
-                enabled: !tile.beingDragged && tile.slotIndex > 0 && tile.slotIndex <= tasks.count
-                    && (dock.dragging || dock.settling)
+                enabled: !tile.beingDragged && (dock.dropping
+                    || (tile.slotIndex > 0 && tile.slotIndex <= tasks.count && (dock.dragging || dock.settling)))
                 NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
             }
             z: beingDragged ? 20 : 0
@@ -567,15 +689,13 @@ Window {
                 onCanceled: dock.finishDrag(tile, false)
                 onClicked: mouse => { if (!moved) tile.activate(mouse.button, mouse.x, mouse.y) }
             }
-            // A window popup: the label sits above the surface, not clipped by it.
-            Controls.ToolTip {
-                popupType: Controls.Popup.Window
-                visible: hit.containsMouse && !hit.pressed && !dock.dragging
-                delay: 650
-                text: tile.label
-            }
+            // Files open with the app; app launchers fall through to the Dock,
+            // which pins them.
             DropArea {
                 anchors.fill: parent
+                onEntered: drag => {
+                    if (!drag.hasUrls || drag.urls.some(url => dock.isAppUrl(url))) drag.accepted = false
+                }
                 onDropped: drop => {
                     if (drop.hasUrls) { tile.urlsDropped(drop.urls); drop.acceptProposedAction() }
                 }

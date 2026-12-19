@@ -80,15 +80,17 @@ void DockConfig::setMagnificationSize(int size)
         Q_EMIT magnificationSizeChanged();
 }
 
-bool DockConfig::autoHide() const
+QString DockConfig::visibility() const
 {
-    return m_group.readEntry("autoHide", true);
+    const QString value = m_group.readEntry("visibility", QStringLiteral("spaces"));
+    static const QStringList modes = {QStringLiteral("spaces"), QStringLiteral("always"), QStringLiteral("autohide")};
+    return modes.contains(value) ? value : QStringLiteral("spaces");
 }
 
-void DockConfig::setAutoHide(bool autoHide)
+void DockConfig::setVisibility(const QString &visibility)
 {
-    if (write("autoHide", autoHide))
-        Q_EMIT autoHideChanged();
+    if (write("visibility", visibility))
+        Q_EMIT visibilityChanged();
 }
 
 bool DockConfig::launcherCategories() const

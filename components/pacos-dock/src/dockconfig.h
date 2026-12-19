@@ -18,7 +18,11 @@ class DockConfig : public QObject
     Q_PROPERTY(QStringList launchers READ launchers WRITE setLaunchers NOTIFY launchersChanged)
     Q_PROPERTY(int iconSize READ iconSize WRITE setIconSize NOTIFY iconSizeChanged)
     Q_PROPERTY(int magnificationSize READ magnificationSize WRITE setMagnificationSize NOTIFY magnificationSizeChanged)
-    Q_PROPERTY(bool autoHide READ autoHide WRITE setAutoHide NOTIFY autoHideChanged)
+    // "spaces": shown, with windows kept clear of it, except on a PacOS
+    // Spaces desktop (a maximized window's own desktop), where it hides;
+    // "always": shown everywhere; "autohide": hidden until the pointer
+    // reaches the screen edge.
+    Q_PROPERTY(QString visibility READ visibility WRITE setVisibility NOTIFY visibilityChanged)
     Q_PROPERTY(bool launcherCategories READ launcherCategories WRITE setLauncherCategories NOTIFY launcherCategoriesChanged)
 
 public:
@@ -30,8 +34,8 @@ public:
     void setIconSize(int size);
     int magnificationSize() const;
     void setMagnificationSize(int size);
-    bool autoHide() const;
-    void setAutoHide(bool autoHide);
+    QString visibility() const;
+    void setVisibility(const QString &visibility);
     bool launcherCategories() const;
     void setLauncherCategories(bool categories);
 
@@ -39,7 +43,7 @@ Q_SIGNALS:
     void launchersChanged();
     void iconSizeChanged();
     void magnificationSizeChanged();
-    void autoHideChanged();
+    void visibilityChanged();
     void launcherCategoriesChanged();
 
 private:

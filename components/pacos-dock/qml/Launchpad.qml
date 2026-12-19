@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The app grid, as a full-screen overlay: clicking beside the panel or
+// The app grid, as a glass panel in the middle of the screen: clicking beside it or
 // pressing Escape closes it.
 import QtQuick
 import QtQuick.Window
 import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import org.kde.kitemmodels as KItemModels
-import org.kde.ksvg as KSvg
 import org.kde.plasma.private.kicker as Kicker
+import org.kde.ksvg as KSvg
 import org.kde.layershell as LayerShell
 import org.pacos.dockapp
 
@@ -18,40 +18,48 @@ Window {
     visible: false
     title: "PacOS 啟動台"
 
+    // Full screen, under the Dock, which rises above it while it is open
+    // so apps can be dragged onto it.
     LayerShell.Window.scope: "pacos-launchpad"
-    LayerShell.Window.layer: LayerShell.Window.LayerOverlay
+    LayerShell.Window.layer: LayerShell.Window.LayerTop
     LayerShell.Window.anchors: LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
         | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
     LayerShell.Window.exclusionZone: -1
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityExclusive
+    width: Screen.width
+    height: Screen.height
 
     function toggle() {
         visible = !visible
     }
 
+    // The surface covers the screen only to catch clicks beside the panel,
+    // which close it; nothing but the panel is drawn.
     MouseArea {
         anchors.fill: parent
         onClicked: launcher.visible = false
     }
-    Rectangle {
-        anchors.fill: parent
-        color: "black"
-        opacity: 0.18
-    }
 
+    // A blurred glass panel in the middle of the free screen area.
     KSvg.FrameSvgItem {
         id: frame
-        anchors.centerIn: parent
-        width: Math.min(1040, launcher.width - 80)
-        height: Math.min(640, launcher.height - 100)
-        imagePath: "dialogs/background"
+        imagePath: "widgets/panel-background"
+        // KWin already keeps the surface clear of the panels' reserved
+        // strips, so its own middle is the middle of the free area.
+        width: Math.min(1100, launcher.width - 80)
+        height: Math.min(740, launcher.height - 80)
+        x: Math.round((launcher.width - width) / 2)
+        y: Math.round((launcher.height - height) / 2)
+
         WindowBlur {
             anchors.fill: parent
-            mask: frame.mask
             active: launcher.visible
+            mask: frame.mask
         }
-        // Swallow clicks on the panel itself.
-        MouseArea { anchors.fill: parent }
+        // Clicks inside the panel do not close it.
+        MouseArea {
+            anchors.fill: parent
+        }
 
         Loader {
             anchors.fill: parent
@@ -134,6 +142,8 @@ Window {
                 }
                 Kicker.AppsModel {
                     id: categoriesModel
+                    // Stays empty without an applet interface; any object will do.
+                    appletInterface: page
                     autoPopulate: true
                     flat: true
                     sorted: true
@@ -242,10 +252,30 @@ Window {
                                 onTriggered: launcher.dock.togglePin(entry.launcherUrl)
                             }
                         }
+                        // Dragging an app out of the grid carries its launcher
+                        // URL; the Dock pins it where it is dropped.
+                        property url dragImage
+                        Item {
+                            id: dragProxy
+                            width: 56
+                            height: 56
+                            Drag.active: area.drag.active && entry.launcherUrl !== ""
+                            Drag.dragType: Drag.Automatic
+                            Drag.supportedActions: Qt.CopyAction
+                            Drag.mimeData: ({"text/uri-list": entry.launcherUrl})
+                            Drag.imageSource: entry.dragImage
+                            Drag.hotSpot.x: 28
+                            Drag.hotSpot.y: 28
+                        }
                         MouseArea {
                             id: area
                             anchors.fill: parent
                             hoverEnabled: true
+                            drag.target: entry.launcherUrl ? dragProxy : null
+                            onPressed: mouse => {
+                                if (entry.launcherUrl && mouse.button === Qt.LeftButton)
+                                    entryIcon.grabToImage(result => entry.dragImage = result.url, Qt.size(56, 56))
+                            }
                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                             onClicked: mouse => {
                                 if (mouse.button === Qt.RightButton) {

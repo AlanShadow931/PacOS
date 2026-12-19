@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=PacOS Dock
+PartOf=graphical-session.target
+After=plasma-kwin_wayland.service plasma-plasmashell.service
+
+[Service]
+ExecStart=%h/.local/bin/pacos-dock
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
