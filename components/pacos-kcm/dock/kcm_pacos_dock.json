@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Name": "Dock",
+        "Name[zh_TW]": "Dock",
+        "Description": "Size and magnification of the PacOS Dock",
+        "Description[zh_TW]": "PacOS Dock 的大小與放大幅度",
+        "Icon": "preferences-desktop-panel"
+    },
+    "X-KDE-Keywords": "PacOS,Dock,icon size,magnification",
+    "X-KDE-Keywords[zh_TW]": "PacOS,Dock,圖示大小,放大",
+    "X-KDE-System-Settings-Parent-Category": "pacos",
+    "X-KDE-Weight": 10
+}

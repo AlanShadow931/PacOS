@@ -25,6 +25,8 @@ class DockConfig : public QObject
     // reaches the screen edge.
     Q_PROPERTY(QString visibility READ visibility WRITE setVisibility NOTIFY visibilityChanged)
     Q_PROPERTY(bool launcherCategories READ launcherCategories WRITE setLauncherCategories NOTIFY launcherCategoriesChanged)
+    // Opacity of the Dock and launchpad glass, in percent (20-100).
+    Q_PROPERTY(int glassOpacity READ glassOpacity WRITE setGlassOpacity NOTIFY glassOpacityChanged)
     // Corner radius of the PacOS window decoration (pacosdecorationrc), so
     // the plate's corners match the windows'. Follows changes to that file.
     Q_PROPERTY(int cornerRadius READ cornerRadius NOTIFY cornerRadiusChanged)
@@ -42,7 +44,11 @@ public:
     void setVisibility(const QString &visibility);
     bool launcherCategories() const;
     void setLauncherCategories(bool categories);
+    int glassOpacity() const;
+    void setGlassOpacity(int opacity);
     int cornerRadius() const;
+    // Opens the Dock page of System Settings.
+    Q_INVOKABLE void openSettings() const;
 
 Q_SIGNALS:
     void launchersChanged();
@@ -50,6 +56,7 @@ Q_SIGNALS:
     void magnificationSizeChanged();
     void visibilityChanged();
     void launcherCategoriesChanged();
+    void glassOpacityChanged();
     void cornerRadiusChanged();
 
 private:
@@ -59,5 +66,6 @@ private:
 
     KSharedConfig::Ptr m_config;
     KConfigGroup m_group;
+    KConfigWatcher::Ptr m_watcher;
     KConfigWatcher::Ptr m_decorationWatcher;
 };

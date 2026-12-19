@@ -149,6 +149,23 @@ if $want_standalone_dock; then
         cp "$root/components/pacos-dock/pacos-dock.service" "$config/systemd/user/pacos-dock.service"
         systemctl --user daemon-reload
         standalone_dock=true
+        # Its pages in System Settings: Dock (size, magnification) and Glass.
+        kcm_build="$state/build/pacos-kcm" kcm_dest="$plugin_root/plasma/kcms/systemsettings"
+        if cmake -S "$root/components/pacos-kcm" -B "$kcm_build" -DCMAKE_BUILD_TYPE=Release >/dev/null \
+            && cmake --build "$kcm_build" >/dev/null; then
+            mkdir -p "$kcm_dest"
+            for page in dock glass; do
+                cp "$kcm_build/bin/plasma/kcms/systemsettings/kcm_pacos_$page.so" "$kcm_dest/.kcm_pacos_$page.so.new"
+                mv -f "$kcm_dest/.kcm_pacos_$page.so.new" "$kcm_dest/kcm_pacos_$page.so"
+                cp "$kcm_build/$page/kcm_pacos_$page.desktop" "$data/applications/"
+            done
+            # A PacOS category of its own in System Settings.
+            mkdir -p "$data/systemsettings/categories"
+            cp "$root/components/pacos-kcm/settings-pacos.desktop" "$data/systemsettings/categories/"
+            ensure_plugin_path
+        else
+            echo 'PacOS settings pages not built (needs the KF6 KCMUtils headers); the Dock still works.' >&2
+        fi
     else
         echo 'PacOS standalone Dock not built (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers); keeping the Plasma Dock.' >&2
     fi

@@ -15,7 +15,7 @@ PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, 
 | PacOS Window Decoration | Native C++ (KDecoration3) decoration with concentric corners: the title bar is twice the corner radius tall, so the first red/yellow/green light sits at the centre of the corner arc, and a 1 px frame keeps the client corners concentric. The QML Aurorae decoration derived from KDE Plastik remains as a fallback |
 | PacOS Inner Corners | Optional KWin effect that rounds the client-side corners of the QML decoration; shares its `cornerRadius` setting (`--inner-corners`) |
 | PacOS Dock input helper | Optional QML module that limits the Dock panel's pointer input to the plate, so the autohiding Dock hides when the pointer rests beside it (`--dock-input`) |
-| PacOS standalone Dock | Optional Qt/QML program on wlr-layer-shell that replaces the Plasma Dock panel: drag apps onto it to pin them, icons shrink to fit the screen, the strip under it is reserved and it hides only on a Spaces desktop; the launchpad is a centred glass panel (`--standalone-dock`) |
+| PacOS standalone Dock | Optional Qt/QML program on wlr-layer-shell that replaces the Plasma Dock panel: drag apps onto it to pin them, icons shrink to fit the screen, the strip under it is reserved and it hides only on a Spaces desktop; the launchpad is a centred glass panel. Its size and magnification, and the glass transparency, are set in the PacOS category of System Settings (`--standalone-dock`) |
 | PacOS Glass | Translucent Breeze-derived panel and dialog backgrounds generated from the installed Plasma style |
 | Ocean | Built-in KDE sound theme |
 
@@ -29,7 +29,7 @@ The optional `--inner-corners` flag builds the PacOS Inner Corners KWin effect (
 
 The optional `--dock-input` flag builds a small QML module (needs cmake, a C++ compiler and the Qt 6 Quick headers), installs it to `~/.local/lib/qt6/qml/org/pacos/dock`, and adds a `plasma-plasmashell` systemd drop-in that puts that folder on `QML_IMPORT_PATH`. Restart plasmashell afterwards. The Dock works without it.
 
-The optional `--standalone-dock` flag builds the standalone Dock (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers), installs it to `~/.local/bin/pacos-dock` with a desktop file that lets KWin give it window management, and adds the `pacos-dock` systemd user service. With `--apply` it enables the service and removes the Plasma Dock panel; on its first run the Dock copies that panel's launchers and settings to `~/.config/pacos-dockrc`. To go back, run `systemctl --user disable --now pacos-dock` and restore the layout from the installer's backup.
+The optional `--standalone-dock` flag builds the standalone Dock (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers), installs it to `~/.local/bin/pacos-dock` with a desktop file that lets KWin give it window management, and adds the `pacos-dock` systemd user service. It also builds a PacOS category for System Settings (needs the KF6 KCMUtils headers) with two pages, which apply to the running Dock on Apply: Dock (size and magnification; also from the launchpad icon, right-click › Dock 設定…) and Glass (transparency of the Dock and launchpad glass). With `--apply` it enables the service and removes the Plasma Dock panel; on its first run the Dock copies that panel's launchers and settings to `~/.config/pacos-dockrc`. To go back, run `systemctl --user disable --now pacos-dock` and restore the layout from the installer's backup.
 
 ```bash
 ./install.sh --install-only

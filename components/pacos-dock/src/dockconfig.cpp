@@ -2,6 +2,7 @@
 #include "dockconfig.h"
 
 #include <KConfig>
+#include <QProcess>
 
 DockConfig::DockConfig(QObject *parent)
     : QObject(parent)
@@ -11,11 +12,43 @@ DockConfig::DockConfig(QObject *parent)
     if (!m_group.hasKey("launchers"))
         importFromPlasmoid();
 
+    // The PacOS page in System Settings writes here with notification;
+    // apply its changes at once.
+    m_watcher = KConfigWatcher::create(m_config);
+    connect(m_watcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group, const QByteArrayList &names) {
+        if (group.name() != QLatin1String("General"))
+            return;
+        for (const QByteArray &name : names) {
+            if (name == "launchers") Q_EMIT launchersChanged();
+            else if (name == "iconSize") Q_EMIT iconSizeChanged();
+            else if (name == "magnificationSize") Q_EMIT magnificationSizeChanged();
+            else if (name == "visibility") Q_EMIT visibilityChanged();
+            else if (name == "launcherCategories") Q_EMIT launcherCategoriesChanged();
+            else if (name == "glassOpacity") Q_EMIT glassOpacityChanged();
+        }
+    });
+
     m_decorationWatcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("pacosdecorationrc")));
     connect(m_decorationWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
         if (group.name() == QLatin1String("General"))
             Q_EMIT cornerRadiusChanged();
     });
+}
+
+int DockConfig::glassOpacity() const
+{
+    return std::clamp(m_group.readEntry("glassOpacity", 60), 20, 100);
+}
+
+void DockConfig::setGlassOpacity(int opacity)
+{
+    if (write("glassOpacity", opacity))
+        Q_EMIT glassOpacityChanged();
+}
+
+void DockConfig::openSettings() const
+{
+    QProcess::startDetached(QStringLiteral("systemsettings"), {QStringLiteral("kcm_pacos_dock")});
 }
 
 int DockConfig::cornerRadius() const

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+X-KDE-System-Settings-Category=pacos
+X-KDE-System-Settings-Parent-Category=
+X-KDE-Weight=45
+Icon=preferences-desktop-theme-global
+
+Name=PacOS
+Name[zh_TW]=PacOS
+Comment=Settings of the PacOS desktop
+Comment[zh_TW]=PacOS 桌面設定

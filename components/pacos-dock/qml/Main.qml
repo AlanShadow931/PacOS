@@ -445,7 +445,7 @@ Window {
                 Kirigami.Theme.colorSet: Kirigami.Theme.Window
                 Kirigami.Theme.inherit: false
                 color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
-                               Kirigami.Theme.backgroundColor.b, 0.6)
+                               Kirigami.Theme.backgroundColor.b, DockConfig.glassOpacity / 100)
                 border.width: 1
                 border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g,
                                       Kirigami.Theme.textColor.b, 0.14)
@@ -495,8 +495,19 @@ Window {
             Tile {
                 slotIndex: 0
                 iconSource: Qt.resolvedUrl("launchpad.svg")
+                id: launcherTile
                 label: "PacOS 啟動台"
-                onActivate: launchpad.toggle()
+                onActivate: (button, px, py) => {
+                    if (button === Qt.RightButton)
+                        dock.openContextMenu(launcherMenu, launcherTile, px, py)
+                    else
+                        launchpad.toggle()
+                }
+                Extras.Menu {
+                    id: launcherMenu
+                    onStatusChanged: if (status === Extras.Menu.Closed) dock.closeContextMenu(launcherMenu)
+                    Extras.MenuItem { text: "Dock 設定…"; icon: "configure"; onClicked: DockConfig.openSettings() }
+                }
             }
             Repeater {
                 model: tasks
