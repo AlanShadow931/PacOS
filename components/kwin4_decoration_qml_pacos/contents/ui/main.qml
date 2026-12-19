@@ -152,14 +152,17 @@ Decoration {
                 Text {
                     id: caption
                     textFormat: Text.PlainText
-                    anchors {
-                        top: parent.top
-                        left: leftButtonGroup.right
-                        right: rightButtonGroup.left
-                        rightMargin: 5
-                        leftMargin: 5
-                        topMargin: 3
-                    }
+                    // Centre on the window, not on the space between the
+                    // button groups, and shrink symmetrically to avoid them.
+                    readonly property real rowLeft: top.anchors.leftMargin + titleRow.anchors.leftMargin
+                    readonly property real rowRight: top.anchors.rightMargin + titleRow.anchors.rightMargin
+                    readonly property real windowCenter: titleRow.width / 2 + (rowRight - rowLeft) / 2
+                    readonly property real half: Math.max(0, Math.min(windowCenter - (leftButtonGroup.width + 5),
+                                                                   titleRow.width - rightButtonGroup.width - 5 - windowCenter))
+                    x: windowCenter - half
+                    width: 2 * half
+                    anchors.top: parent.top
+                    anchors.topMargin: 3
                     color: options.fontColor
                     Behavior on color {
                         ColorAnimation { duration: root.animationDuration }
