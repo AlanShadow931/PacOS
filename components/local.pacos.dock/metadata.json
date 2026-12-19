@@ -5,7 +5,7 @@
     "Name": "PacOS Dock",
     "Description": "Centered Dock, application launcher and smooth magnification",
     "Icon": "preferences-desktop",
-    "Version": "0.4.0",
+    "Version": "0.1.0",
     "License": "GPL-3.0-or-later",
     "Name[zh_TW]": "PacOS Dock",
     "Description[zh_TW]": "置中 Dock、啟動台與平滑放大"

@@ -1,0 +1,46 @@
+# Changelog
+
+## 0.1.0 (pre-release)
+
+The first public version of PacOS, a modular macOS-inspired desktop for KDE Plasma 6. It has been tested on Arch Linux with Plasma 6.8.4 and KWin on Wayland. Installations on other systems have not been validated yet.
+
+### Desktop
+
+- PacOS Desktop shell with a top panel and PacOS System Menu: system shortcuts, recent items and a force-quit selector.
+- PacOS Spaces KWin script. A maximized window gets a desktop of its own. Windows that are not maximized can only be moved up to the top of the Dock.
+- PacOS Glass Plasma style: translucent panel and dialog backgrounds generated from the installed Breeze style.
+
+### Window decoration
+
+- A native C++ decoration (KDecoration3) is now the default.
+  - Corners are concentric: the title bar is twice the corner radius tall, so the first traffic light sits at the centre of the corner arc.
+  - A 1 px frame keeps the client corners concentric with the outer ones.
+- Traffic lights look like macOS: glyphs in deep tints, shown on all three lights while any of them is hovered.
+- The corner radius is set by `CornerRadius` in `~/.config/pacosdecorationrc` (default 22).
+- `--qml-decoration` selects the QML Aurorae decoration instead. With it, the optional Inner Corners effect (`--inner-corners`) rounds the client corners.
+
+### Dock
+
+- PacOS Dock plasmoid: a searchable launcher, pinned and recent apps, magnification and animated reordering.
+- Optional standalone Dock (`--standalone-dock`): a Qt Quick program on wlr-layer-shell that replaces the Plasma Dock panel.
+  - Apps can be dragged onto the Dock to pin them.
+  - Icons shrink to fit the screen width.
+  - The Dock reserves its strip at the bottom of the screen and hides only on a Spaces desktop.
+  - It starts with the session as the `pacos-dock` systemd user service.
+  - On its first run it takes over the Plasma Dock's pinned apps and settings.
+- Launchpad: a centred, blurred glass panel with search, categories, and drag-to-pin.
+- The Dock plate and the launchpad use the window decoration's corner radius.
+
+### Settings
+
+- A PacOS category in System Settings with two pages:
+  - Dock: icon size and magnification.
+  - Glass: transparency of the Dock and launchpad glass.
+- Changes take effect in the running Dock on Apply. The launchpad icon's context menu opens the Dock page.
+
+### Known limitations
+
+- There is no uninstaller yet. Each run of `install.sh` saves a backup of the replaced configuration under `~/.local/state/pacos/backups/`.
+- The Dock, launchpad and settings pages are in Traditional Chinese only.
+- The native decoration and the standalone Dock need a C++ toolchain and the KDE development headers. Without them, the installer falls back to the QML decoration and the Plasma Dock.
+- A new window decoration plugin is loaded only after logging out and back in.

@@ -64,7 +64,7 @@
     "Id": "pacos-glass",
     "License": "LGPL-2.1-or-later",
     "Name": "PacOS Glass",
-    "Version": "1.0.0",
+    "Version": "0.1.0",
     "Website": "https://www.kde.org/",
     "Name[zh_TW]": "PacOS 玻璃",
     "Description[zh_TW]": "PacOS 半透明 Plasma 面板與對話框背景"
