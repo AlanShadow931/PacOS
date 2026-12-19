@@ -15,7 +15,7 @@ Window {
     required property Item dock
     color: "transparent"
     visible: false
-    title: "PacOS 啟動台"
+    title: i18n("PacOS Launchpad")
 
     // Full screen, under the Dock, which rises above it while it is open
     // so apps can be dragged onto it.
@@ -186,7 +186,7 @@ Window {
                         width: Math.min(340, Math.max(140, parent.width - 2 * (categorySwitch.implicitWidth + 24)))
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
-                        placeholderText: "搜尋 App"
+                        placeholderText: i18n("Search Apps")
                         selectByMouse: true
                         onTextChanged: appGrid.positionViewAtBeginning()
                         onAccepted: if (page.searching) page.launchSearchResult(0)
@@ -194,7 +194,7 @@ Window {
                     }
                     Controls.Switch {
                         id: categorySwitch
-                        text: "顯示分類"
+                        text: i18n("Show Categories")
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         checked: page.categoriesMode
@@ -253,7 +253,7 @@ Window {
                         Controls.Menu {
                             id: pinMenu
                             Controls.MenuItem {
-                                text: launcher.dock.pinnedLauncher(entry.launcherUrl) ? "從 Dock 移除" : "加入 Dock"
+                                text: launcher.dock.pinnedLauncher(entry.launcherUrl) ? i18n("Remove from Dock") : i18n("Add to Dock")
                                 onTriggered: launcher.dock.togglePin(entry.launcherUrl)
                             }
                         }

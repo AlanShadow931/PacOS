@@ -30,6 +30,9 @@ class DockConfig : public QObject
     // Corner radius of the PacOS window decoration (pacosdecorationrc), so
     // the plate's corners match the windows'. Follows changes to that file.
     Q_PROPERTY(int cornerRadius READ cornerRadius NOTIFY cornerRadiusChanged)
+    // Name prefix of PacOS Spaces desktops, as install.sh set it for the
+    // PacOS Spaces script in kwinrc.
+    Q_PROPERTY(QString spacePrefix READ spacePrefix CONSTANT)
 
 public:
     explicit DockConfig(QObject *parent = nullptr);
@@ -47,6 +50,7 @@ public:
     int glassOpacity() const;
     void setGlassOpacity(int opacity);
     int cornerRadius() const;
+    QString spacePrefix() const;
     // Opens the Dock page of System Settings.
     Q_INVOKABLE void openSettings() const;
 

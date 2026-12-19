@@ -29,7 +29,7 @@ The optional `--inner-corners` flag builds the PacOS Inner Corners KWin effect (
 
 The optional `--dock-input` flag builds a small QML module (needs cmake, a C++ compiler and the Qt 6 Quick headers), installs it to `~/.local/lib/qt6/qml/org/pacos/dock`, and adds a `plasma-plasmashell` systemd drop-in that puts that folder on `QML_IMPORT_PATH`. Restart plasmashell afterwards. The Dock works without it.
 
-The optional `--standalone-dock` flag builds the standalone Dock (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers), installs it to `~/.local/bin/pacos-dock` with a desktop file that lets KWin give it window management, and adds the `pacos-dock` systemd user service. It also builds a PacOS category for System Settings (needs the KF6 KCMUtils headers) with two pages, which apply to the running Dock on Apply: Dock (size and magnification; also from the launchpad icon, right-click › Dock 設定…) and Glass (transparency of the Dock and launchpad glass). With `--apply` it enables the service and removes the Plasma Dock panel; on its first run the Dock copies that panel's launchers and settings to `~/.config/pacos-dockrc`. To go back, run `systemctl --user disable --now pacos-dock` and restore the layout from the installer's backup.
+The optional `--standalone-dock` flag builds the standalone Dock (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers), installs it to `~/.local/bin/pacos-dock` with a desktop file that lets KWin give it window management, and adds the `pacos-dock` systemd user service. It also builds a PacOS category for System Settings (needs the KF6 KCMUtils headers) with two pages, which apply to the running Dock on Apply: Dock (size and magnification; also from the launchpad icon, right-click › Dock Settings…) and Glass (transparency of the Dock and launchpad glass). With `--apply` it enables the service and removes the Plasma Dock panel; on its first run the Dock copies that panel's launchers and settings to `~/.config/pacos-dockrc`. To go back to the Plasma Dock alone, run `systemctl --user disable --now pacos-dock` and restore the layout from the installer's backup.
 
 ```bash
 ./install.sh --install-only
@@ -48,6 +48,19 @@ For a new desktop where you explicitly want the PacOS two-panel layout:
 ```
 
 The last option uses KDE's layout reset and replaces the existing panel and widget arrangement. Configuration backups are stored under `$XDG_STATE_HOME/pacos/backups` (or `~/.local/state/pacos/backups`). Existing PacOS pinned apps remain intact when using `--apply`. Upgrading a running legacy Asomya/PacOS shell migrates its existing panel layout to the renamed PacOS shell, preserves applet IDs and configuration, and disables the legacy KWin Spaces script before enabling the replacement. The legacy configuration and any previously created destination layout are backed up.
+
+## Languages
+
+The interface is in English, Traditional Chinese and Simplified Chinese, following the language set in System Settings. The translations are in `po/` and are compiled by the installer with `msgfmt` (gettext) into `~/.local/share/locale`; without `msgfmt` PacOS is shown in English. KWin scripts cannot translate, so the installer names PacOS Spaces desktops for the current language (`Space · `, `獨享 · ` or `独享 · `); run it again after changing the language.
+
+## Uninstallation
+
+```bash
+./uninstall.sh --dry-run   # list what would be removed
+./uninstall.sh             # remove PacOS and switch Plasma back to Breeze
+```
+
+`uninstall.sh` saves the configuration it changes to a new backup first, then switches the shell, global theme, Plasma style and window decoration back to Plasma's defaults (only where PacOS settings are still in use), removes the PacOS packages, plugins, standalone Dock, translations and systemd drop-ins from your home, and restarts Plasma. Log out and back in afterwards so KWin unloads the PacOS plugins. `--purge` also deletes the PacOS settings files, and `--restore ~/.local/state/pacos/backups/<backup>` copies back the configuration saved by an earlier `install.sh` run, such as the one from before PacOS was first installed.
 
 ## Source and licensing
 

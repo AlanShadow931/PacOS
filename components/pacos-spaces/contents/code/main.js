@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: MIT
 "use strict";
 const entries = [];
-const prefix = "獨享 · ";
+// Spaces are desktops whose name starts with this prefix. KWin scripts cannot
+// translate, so install.sh writes the prefix for the system language; desktops
+// named with any known prefix are still recognised after a language change.
+const knownPrefixes = ["獨享 · ", "独享 · ", "Space · "];
+const prefix = String(readConfig("SpacePrefix", knownPrefixes[0]));
+function isSpaceName(name){ return name.startsWith(prefix) || knownPrefixes.some(p=>name.startsWith(p)); }
+function spaceOwnedBy(name, cls){ return [prefix].concat(knownPrefixes).some(p=>name.startsWith(p+cls+" · ")); }
 let busy = false, hidden = null;
 function later(ms,fn) {
     const t = new QTimer();
@@ -16,7 +22,7 @@ function at(w,d) {return w.desktops.indexOf(d)>=0;}
 function exclusiveAt(d) {return entries.find(e=>e.d===d);}
 function ordinaryDesktop(e) {
     if(e && exists(e.home) && !exclusiveAt(e.home)) return e.home;
-    return workspace.desktops.find(d=>!exclusiveAt(d) && !d.name.startsWith(prefix));
+    return workspace.desktops.find(d=>!exclusiveAt(d) && !isSpaceName(d.name));
 }
 // Only the owner and its attached dialogs belong to an exclusive desktop.
 function routeWindow(w) {
@@ -145,10 +151,10 @@ function watch(w) {
     });
 }
 // Recover dedicated desktops after a script reload.
-const fallbackHome=workspace.desktops.find(d=>!d.name.startsWith(prefix));
+const fallbackHome=workspace.desktops.find(d=>!isSpaceName(d.name));
 if(fallbackHome) workspace.desktops.forEach(d=>{
-    if(!d.name.startsWith(prefix)) return;
-    const candidates=workspace.windowList().filter(w=>w.normalWindow && w.desktops.length===1 && at(w,d) && w.maximizeMode===3 && d.name.startsWith(prefix+(w.resourceClass||"App").slice(0,32)+" · "));
+    if(!isSpaceName(d.name)) return;
+    const candidates=workspace.windowList().filter(w=>w.normalWindow && w.desktops.length===1 && at(w,d) && w.maximizeMode===3 && spaceOwnedBy(d.name, (w.resourceClass||"App").slice(0,32)));
     if(candidates.length===1) entries.push({w:candidates[0],d:d,home:fallbackHome,name:d.name});
 });
 workspace.windowList().forEach(watch);

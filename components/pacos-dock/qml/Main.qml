@@ -74,10 +74,13 @@ Window {
         // of its own named with this prefix. There the Dock steps aside and
         // comes back while the pointer is on the screen edge; elsewhere it
         // stays up.
-        readonly property string spacePrefix: "獨享 · "
+        // Every name the PacOS Spaces script may have given a Space.
+        readonly property var spacePrefixes: ["獨享 · ", "独享 · ", "Space · "]
+            .concat(DockConfig.spacePrefix ? [DockConfig.spacePrefix] : [])
         readonly property bool onSpace: {
             const i = desktops.desktopIds.indexOf(desktops.currentDesktop)
-            return i >= 0 && String(desktops.desktopNames[i] || "").startsWith(spacePrefix)
+            const name = String(i >= 0 ? desktops.desktopNames[i] || "" : "")
+            return i >= 0 && spacePrefixes.some(p => name.startsWith(p))
         }
         readonly property bool covered: DockConfig.visibility === "autohide"
             || (DockConfig.visibility === "spaces" && onSpace)
@@ -496,7 +499,7 @@ Window {
                 slotIndex: 0
                 iconSource: Qt.resolvedUrl("launchpad.svg")
                 id: launcherTile
-                label: "PacOS 啟動台"
+                label: i18n("PacOS Launchpad")
                 onActivate: (button, px, py) => {
                     if (button === Qt.RightButton)
                         dock.openContextMenu(launcherMenu, launcherTile, px, py)
@@ -506,7 +509,7 @@ Window {
                 Extras.Menu {
                     id: launcherMenu
                     onStatusChanged: if (status === Extras.Menu.Closed) dock.closeContextMenu(launcherMenu)
-                    Extras.MenuItem { text: "Dock 設定…"; icon: "configure"; onClicked: DockConfig.openSettings() }
+                    Extras.MenuItem { text: i18n("Dock Settings…"); icon: "configure"; onClicked: DockConfig.openSettings() }
                 }
             }
             Repeater {
@@ -552,9 +555,9 @@ Window {
                         id: menu
                         onStatusChanged: if (status === Extras.Menu.Closed) dock.closeContextMenu(menu)
                         Component.onDestruction: dock.closeContextMenu(menu)
-                        Extras.MenuItem { text: "開新視窗"; icon: "window-new"; onClicked: tasks.requestNewInstance(app.taskIndex) }
+                        Extras.MenuItem { text: i18n("Open New Window"); icon: "window-new"; onClicked: tasks.requestNewInstance(app.taskIndex) }
                         Extras.MenuItem {
-                            text: app.pinned ? "從 Dock 移除" : "加入 Dock"
+                            text: app.pinned ? i18n("Remove from Dock") : i18n("Add to Dock")
                             enabled: !!(app.model.LauncherUrlWithoutIcon || app.model.LauncherUrl)
                             onClicked: {
                                 const url = app.model.LauncherUrlWithoutIcon || app.model.LauncherUrl
@@ -562,8 +565,8 @@ Window {
                                 else if (!dock.pinnedLauncher(url)) tasks.requestAddLauncher(url)
                             }
                         }
-                        Extras.MenuItem { text: "最小化"; visible: app.running && app.model.IsGroupParent !== true; onClicked: tasks.requestToggleMinimized(app.taskIndex) }
-                        Extras.MenuItem { text: "關閉"; visible: app.running; onClicked: tasks.requestClose(app.taskIndex) }
+                        Extras.MenuItem { text: i18n("Minimize"); visible: app.running && app.model.IsGroupParent !== true; onClicked: tasks.requestToggleMinimized(app.taskIndex) }
+                        Extras.MenuItem { text: i18n("Close"); visible: app.running; onClicked: tasks.requestClose(app.taskIndex) }
                     }
                     // Where minimized windows fly to: the icon at rest, in the surface.
                     Timer {
@@ -609,7 +612,7 @@ Window {
                         onStatusChanged: if (status === Extras.Menu.Closed) dock.closeContextMenu(recentPinMenu)
                         Component.onDestruction: dock.closeContextMenu(recentPinMenu)
                         Extras.MenuItem {
-                            text: "加入 Dock"
+                            text: i18n("Add to Dock")
                             enabled: !!recentApp.modelData.url
                             onClicked: {
                                 const url = dock.appLauncherUrl(recentApp.modelData.url)
@@ -622,7 +625,7 @@ Window {
             Tile {
                 slotIndex: dock.count - 1
                 iconSource: "user-trash"
-                label: "垃圾桶"
+                label: i18n("Trash")
                 onActivate: Qt.openUrlExternally("trash:/")
             }
         }

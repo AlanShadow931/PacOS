@@ -9,7 +9,7 @@ KCM.SimpleKCM {
     Kirigami.FormLayout {
         // Shown as transparency; stored as the glass opacity.
         RowLayout {
-            Kirigami.FormData.label: "玻璃透明度："
+            Kirigami.FormData.label: i18nd("pacos", "Glass transparency:")
             QQC2.Slider {
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 14
                 from: 0
@@ -27,7 +27,7 @@ KCM.SimpleKCM {
             Layout.maximumWidth: Kirigami.Units.gridUnit * 22
             wrapMode: Text.Wrap
             opacity: 0.7
-            text: "套用到 Dock 和啟動台，按「套用」後立即更新。"
+            text: i18nd("pacos", "Applies to the Dock and the launchpad as soon as you click Apply.")
         }
     }
 }

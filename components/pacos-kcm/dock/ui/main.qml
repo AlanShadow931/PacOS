@@ -8,7 +8,7 @@ import org.kde.kcmutils as KCM
 KCM.SimpleKCM {
     Kirigami.FormLayout {
         RowLayout {
-            Kirigami.FormData.label: "Dock 大小："
+            Kirigami.FormData.label: i18nd("pacos", "Dock size:")
             QQC2.Slider {
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 14
                 from: 32
@@ -23,7 +23,7 @@ KCM.SimpleKCM {
         }
 
         RowLayout {
-            Kirigami.FormData.label: "放大幅度："
+            Kirigami.FormData.label: i18nd("pacos", "Magnification:")
             QQC2.Slider {
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 14
                 from: kcm.values.iconSize
@@ -33,7 +33,7 @@ KCM.SimpleKCM {
                 onMoved: kcm.set("magnificationSize", value)
             }
             QQC2.Label {
-                text: kcm.values.magnificationSize <= kcm.values.iconSize ? "不放大" : kcm.values.magnificationSize + " px"
+                text: kcm.values.magnificationSize <= kcm.values.iconSize ? i18nd("pacos", "No magnification") : kcm.values.magnificationSize + " px"
             }
         }
 
@@ -41,7 +41,7 @@ KCM.SimpleKCM {
             Layout.maximumWidth: Kirigami.Units.gridUnit * 22
             wrapMode: Text.Wrap
             opacity: 0.7
-            text: "按「套用」後 Dock 立即更新。螢幕寬度不夠時，Dock 會自動縮小圖示。"
+            text: i18nd("pacos", "The Dock updates as soon as you click Apply. When the screen is too narrow, the Dock shrinks its icons to fit.")
         }
     }
 }

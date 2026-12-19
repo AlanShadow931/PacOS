@@ -46,6 +46,12 @@ void DockConfig::setGlassOpacity(int opacity)
         Q_EMIT glassOpacityChanged();
 }
 
+QString DockConfig::spacePrefix() const
+{
+    const KConfigGroup group(KSharedConfig::openConfig(QStringLiteral("kwinrc")), QStringLiteral("Script-pacos-spaces"));
+    return group.readEntry("SpacePrefix", QString());
+}
+
 void DockConfig::openSettings() const
 {
     QProcess::startDetached(QStringLiteral("systemsettings"), {QStringLiteral("kcm_pacos_dock")});

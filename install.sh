@@ -50,6 +50,28 @@ install_package() {
     fi
 }
 
+# Interface translations, shared by the plasmoids, the standalone Dock and the
+# System Settings pages (domain "pacos"); English is built in.
+if command -v msgfmt >/dev/null; then
+    for po in "$root"/po/*.po; do
+        lang=$(basename "$po" .po)
+        mkdir -p "$data/locale/$lang/LC_MESSAGES"
+        msgfmt -o "$data/locale/$lang/LC_MESSAGES/pacos.mo" "$po"
+    done
+else
+    echo 'msgfmt (gettext) not found: PacOS is shown in English.' >&2
+fi
+# KWin scripts cannot translate: name PacOS Spaces desktops for the language
+# Plasma uses.
+language=$(kreadconfig6 --file plasma-localerc --group Translations --key LANGUAGE 2>/dev/null || true)
+language=${language:-${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}}
+case ${language%%:*} in
+    zh_TW*|zh_HK*|zh_MO*) space_prefix='獨享 · ' ;;
+    zh*) space_prefix='独享 · ' ;;
+    *) space_prefix='Space · ' ;;
+esac
+kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key SpacePrefix "$space_prefix"
+
 install_package Plasma/Applet local.pacos.dock plasma/plasmoids "$root/components/local.pacos.dock"
 install_package Plasma/Applet local.pacos.systemmenu plasma/plasmoids "$root/components/local.pacos.systemmenu"
 install_package Plasma/Shell local.pacos.shell plasma/shells "$root/components/local.pacos.shell"

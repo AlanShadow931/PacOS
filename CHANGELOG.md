@@ -38,9 +38,12 @@ The first public version of PacOS, a modular macOS-inspired desktop for KDE Plas
   - Glass: transparency of the Dock and launchpad glass.
 - Changes take effect in the running Dock on Apply. The launchpad icon's context menu opens the Dock page.
 
+### Languages and removal
+
+- The interface is in English, Traditional Chinese and Simplified Chinese (`po/`), following the language set in System Settings.
+- `uninstall.sh` removes PacOS and switches Plasma back to its defaults. It first saves a backup, and can also restore the configuration saved before PacOS was installed. `--dry-run` lists what it would do.
+
 ### Known limitations
 
-- There is no uninstaller yet. Each run of `install.sh` saves a backup of the replaced configuration under `~/.local/state/pacos/backups/`.
-- The Dock, launchpad and settings pages are in Traditional Chinese only.
 - The native decoration and the standalone Dock need a C++ toolchain and the KDE development headers. Without them, the installer falls back to the QML decoration and the Plasma Dock.
 - A new window decoration plugin is loaded only after logging out and back in.

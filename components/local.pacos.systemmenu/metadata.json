@@ -7,7 +7,9 @@
     "Icon": "computer-symbolic",
     "Version": "0.1.0",
     "License": "GPL-3.0-or-later",
+    "Name[zh_CN]": "PacOS 系统菜单",
     "Name[zh_TW]": "PacOS 系統選單",
+    "Description[zh_CN]": "系统快捷方式、最近项目与会话操作",
     "Description[zh_TW]": "系統捷徑、最近項目與工作階段操作"
   },
   "X-Plasma-API-Minimum-Version": "6.0"

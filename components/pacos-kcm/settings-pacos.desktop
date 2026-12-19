@@ -6,6 +6,8 @@ X-KDE-Weight=45
 Icon=preferences-desktop-theme-global
 
 Name=PacOS
+Name[zh_CN]=PacOS
 Name[zh_TW]=PacOS
 Comment=Settings of the PacOS desktop
+Comment[zh_CN]=PacOS 桌面设置
 Comment[zh_TW]=PacOS 桌面設定

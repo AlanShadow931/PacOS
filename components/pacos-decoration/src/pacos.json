@@ -1,6 +1,7 @@
 {
   "KPlugin": {
     "Name": "PacOS",
+    "Name[zh_CN]": "PacOS",
     "Name[zh_TW]": "PacOS",
     "Description": "PacOS window decoration with rounded corners and macOS-style controls"
   },

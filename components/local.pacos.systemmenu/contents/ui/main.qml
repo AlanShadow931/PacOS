@@ -108,7 +108,7 @@ PlasmoidItem {
         Keys.onReturnPressed: toggleMenu()
         Keys.onSpacePressed: toggleMenu()
         Accessible.role: Accessible.Button
-        Accessible.name: "PacOS 系統選單"
+        Accessible.name: i18nd("pacos", "PacOS System Menu")
         Accessible.onPressAction: toggleMenu()
         Extras.Menu {
             id: systemMenu
@@ -116,38 +116,38 @@ PlasmoidItem {
             placement: Extras.Menu.BottomPosedLeftAlignedPopup
             minimumWidth: 220
             Extras.MenuItem {
-                text: "關於這台電腦"
+                text: i18nd("pacos", "About This Computer")
                 icon: "computer-symbolic"
                 enabled: root.applicationRow("org.kde.kinfocenter.desktop") >= 0
                 onClicked: root.launchApplication("org.kde.kinfocenter.desktop")
             }
             Extras.MenuItem { separator: true }
             Extras.MenuItem {
-                text: "系統設定…"
+                text: i18nd("pacos", "System Settings…")
                 icon: "preferences-system"
                 enabled: root.applicationRow("systemsettings.desktop") >= 0
                 onClicked: root.launchApplication("systemsettings.desktop")
             }
             Extras.MenuItem {
-                text: "軟體中心…"
+                text: i18nd("pacos", "Software Center…")
                 icon: "system-software-install"
                 enabled: root.applicationRow("org.kde.discover.desktop") >= 0
                 onClicked: root.launchApplication("org.kde.discover.desktop")
             }
             Extras.MenuItem {
-                text: "系統監視器…"
+                text: i18nd("pacos", "System Monitor…")
                 icon: "utilities-system-monitor"
                 enabled: root.applicationRow("org.kde.plasma-systemmonitor.desktop") >= 0
                 onClicked: root.launchApplication("org.kde.plasma-systemmonitor.desktop")
             }
             Extras.MenuItem { separator: true }
             Extras.MenuItem {
-                text: "最近使用的項目…"
+                text: i18nd("pacos", "Recent Items…")
                 icon: "document-open-recent"
                 onClicked: Qt.callLater(function() { recentMenu.openRelative() })
             }
             Extras.MenuItem {
-                text: "強制結束 App…"
+                text: i18nd("pacos", "Force Quit App…")
                 icon: "process-stop"
                 onClicked: Qt.callLater(root.forceQuit)
             }
@@ -159,13 +159,13 @@ PlasmoidItem {
             placement: Extras.Menu.BottomPosedLeftAlignedPopup
             minimumWidth: 250
             Extras.MenuItem {
-                text: "返回系統選單"
+                text: i18nd("pacos", "Back to System Menu")
                 icon: "go-previous"
                 onClicked: Qt.callLater(function() { systemMenu.openRelative() })
             }
             Extras.MenuItem { separator: true }
             Extras.MenuItem {
-                text: "尚無最近使用的項目"
+                text: i18nd("pacos", "No Recent Items")
                 enabled: false
                 visible: recentItems.count === 0
             }

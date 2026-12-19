@@ -493,14 +493,14 @@ PlasmoidItem {
                                 width: Math.min(340, Math.max(140, parent.width - 2 * (categorySwitch.implicitWidth + 24)))
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 anchors.verticalCenter: parent.verticalCenter
-                                placeholderText: "搜尋 App"
+                                placeholderText: i18nd("pacos", "Search Apps")
                                 selectByMouse: true
                                 onTextChanged: appGrid.positionViewAtBeginning()
                                 onAccepted: if (launcherPage.searching) launcherPage.launchSearchResult(0)
                             }
                             Controls.Switch {
                                 id: categorySwitch
-                                text: "顯示分類"
+                                text: i18nd("pacos", "Show Categories")
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
                                 checked: launcherPage.categoriesMode
@@ -556,7 +556,7 @@ PlasmoidItem {
                                     id: appPinMenu
                                     popupType: Controls.Popup.Item
                                     Controls.MenuItem {
-                                        text: dock.pinnedLauncher(launcherApp.launcherUrl) ? "從 Dock 移除" : "加入 Dock"
+                                        text: dock.pinnedLauncher(launcherApp.launcherUrl) ? i18nd("pacos", "Remove from Dock") : i18nd("pacos", "Add to Dock")
                                         onTriggered: dock.togglePin(launcherApp.launcherUrl)
                                     }
                                 }
@@ -736,7 +736,7 @@ PlasmoidItem {
             id: launcher
             slotIndex: 0
             iconSource: Qt.resolvedUrl("../images/launchpad.svg")
-            label: "PacOS 啟動台"
+            label: i18nd("pacos", "PacOS Launchpad")
             onActivate: dock.toggleLauncher()
         }
         Repeater {
@@ -786,9 +786,9 @@ PlasmoidItem {
                     id: menu
                     onStatusChanged: if (status === Extras.Menu.Closed) dock.closeContextMenu(menu)
                     Component.onDestruction: dock.closeContextMenu(menu)
-                    Extras.MenuItem { text: i18n("Open new window"); icon: "window-new"; onClicked: tasks.requestNewInstance(app.taskIndex) }
+                    Extras.MenuItem { text: i18nd("pacos", "Open New Window"); icon: "window-new"; onClicked: tasks.requestNewInstance(app.taskIndex) }
                     Extras.MenuItem {
-                        text: app.pinned ? "從 Dock 移除" : "加入 Dock"
+                        text: app.pinned ? i18nd("pacos", "Remove from Dock") : i18nd("pacos", "Add to Dock")
                         enabled: !!(app.model.LauncherUrlWithoutIcon || app.model.LauncherUrl)
                         onClicked: {
                             const url = app.model.LauncherUrlWithoutIcon || app.model.LauncherUrl
@@ -796,8 +796,8 @@ PlasmoidItem {
                             else if (!dock.pinnedLauncher(url)) tasks.requestAddLauncher(url)
                         }
                     }
-                    Extras.MenuItem { text: i18n("Minimize"); visible: app.running && app.model.IsGroupParent !== true; onClicked: tasks.requestToggleMinimized(app.taskIndex) }
-                    Extras.MenuItem { text: i18n("Close"); visible: app.running; onClicked: tasks.requestClose(app.taskIndex) }
+                    Extras.MenuItem { text: i18nd("pacos", "Minimize"); visible: app.running && app.model.IsGroupParent !== true; onClicked: tasks.requestToggleMinimized(app.taskIndex) }
+                    Extras.MenuItem { text: i18nd("pacos", "Close"); visible: app.running; onClicked: tasks.requestClose(app.taskIndex) }
                 }
                 Timer {
                     id: publish
@@ -839,7 +839,7 @@ PlasmoidItem {
                     onStatusChanged: if (status === Extras.Menu.Closed) dock.closeContextMenu(recentPinMenu)
                     Component.onDestruction: dock.closeContextMenu(recentPinMenu)
                     Extras.MenuItem {
-                        text: "加入 Dock"
+                        text: i18nd("pacos", "Add to Dock")
                         enabled: !!recentApp.modelData.url
                         onClicked: {
                             const url = dock.appLauncherUrl(recentApp.modelData.url)
@@ -852,7 +852,7 @@ PlasmoidItem {
         Tile {
             slotIndex: dock.count - 1
             iconSource: "user-trash"
-            label: i18n("Trash")
+            label: i18nd("pacos", "Trash")
             onActivate: Qt.openUrlExternally("trash:/")
         }
         // Panel view exposes a separate background rectangle for the dock.

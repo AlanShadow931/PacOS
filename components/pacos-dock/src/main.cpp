@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include <KLocalizedQmlContext>
+#include <KLocalizedString>
 #include <QApplication>
 #include <QQmlApplicationEngine>
 
@@ -11,7 +13,12 @@ int main(int argc, char *argv[])
     app.setDesktopFileName(QStringLiteral("local.pacos.dock"));
     app.setQuitOnLastWindowClosed(false);
 
+    // Translations: ~/.local/share/locale/<lang>/LC_MESSAGES/pacos.mo, shared
+    // with the PacOS plasmoids and System Settings pages.
+    KLocalizedString::setApplicationDomain("pacos");
+
     QQmlApplicationEngine engine;
+    KLocalization::setupLocalizedContext(&engine);
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] {
         QCoreApplication::exit(1);
     }, Qt::QueuedConnection);

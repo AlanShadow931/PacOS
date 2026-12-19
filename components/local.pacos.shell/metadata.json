@@ -5,7 +5,9 @@
     "Name": "PacOS Desktop",
     "Description": "Plasma shell with PacOS panels and Dock rendering",
     "License": "GPL-2.0-or-later",
+    "Name[zh_CN]": "PacOS 桌面",
     "Name[zh_TW]": "PacOS 桌面",
+    "Description[zh_CN]": "整合 PacOS 面板、Dock 与唤出效果的 Plasma Shell",
     "Description[zh_TW]": "整合 PacOS 面板、Dock 與喚出效果的 Plasma Shell"
   },
   "X-KDE-ParentApp": "org.kde.plasmashell",

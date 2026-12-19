@@ -11,7 +11,9 @@
         "Name": "AlanShadow931"
       }
     ],
+    "Name[zh_CN]": "PacOS 独占桌面",
     "Name[zh_TW]": "PacOS 獨占桌面",
+    "Description[zh_CN]": "最大化窗口独占桌面及面板边缘唤出",
     "Description[zh_TW]": "最大化視窗獨占桌面及面板邊緣喚出"
   },
   "X-Plasma-API": "javascript"

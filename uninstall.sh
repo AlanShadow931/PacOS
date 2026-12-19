@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Removes what install.sh put in the user's home and switches Plasma back to
+# Breeze. Only exact PacOS paths are deleted. The configuration it changes is
+# backed up first, and install.sh's backups are kept.
+set -euo pipefail
+
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+state=${XDG_STATE_HOME:-$HOME/.local/state}/pacos
+plugins="$HOME/.local/lib/qt6/plugins"
+dry_run=false
+purge=false
+restore=
+usage() {
+    cat >&2 <<'EOF'
+Usage: uninstall.sh [--dry-run] [--purge] [--restore BACKUP_DIR]
+  --dry-run           print what would be done, change nothing
+  --purge             also delete PacOS settings (pacos-dockrc, pacosdecorationrc)
+  --restore DIR       afterwards, copy back the configuration saved in DIR,
+                      one of the backups install.sh made under
+                      ~/.local/state/pacos/backups/
+EOF
+    exit 2
+}
+while (($#)); do
+    case $1 in
+        --dry-run) dry_run=true ;;
+        --purge) purge=true ;;
+        --restore) shift; (($#)) || usage; restore=$1 ;;
+        *) usage ;;
+    esac
+    shift
+done
+if [[ -n $restore && ! -d $restore ]]; then
+    echo "No such backup: $restore" >&2
+    exit 1
+fi
+
+run() {
+    if $dry_run; then
+        printf '  would run: %s\n' "$*"
+    else
+        "$@"
+    fi
+}
+remove() { # paths; only existing ones are reported
+    local path
+    for path in "$@"; do
+        [[ -e $path || -L $path ]] || continue
+        if $dry_run; then printf '  would remove: %s\n' "$path"; else rm -rf -- "$path"; echo "  removed: $path"; fi
+    done
+}
+read_key() { kreadconfig6 --file "$1" --group "$2" --key "$3" 2>/dev/null || true; }
+# Deletes a key only if it still holds the value PacOS set.
+reset_if() { # file group key pacos-value
+    if [[ $(read_key "$1" "$2" "$3") == "$4" ]]; then
+        run kwriteconfig6 --file "$1" --group "$2" --key "$3" --delete
+    fi
+}
+
+backup="$state/backups/$(date +%Y%m%d-%H%M%S)-uninstall-$$"
+echo "Saving the current configuration to $backup"
+if ! $dry_run; then
+    mkdir -p "$backup"
+    chmod 700 "$backup"
+    for name in kdeglobals plasmarc plasmashellrc kwinrc auroraerc pacos-dockrc pacosdecorationrc \
+        plasma-local.pacos.shell-appletsrc plasma-org.kde.plasma.desktop-appletsrc; do
+        if [[ -f "$config/$name" ]]; then cp -a "$config/$name" "$backup/"; fi
+    done
+fi
+
+echo 'Stopping the standalone Dock'
+if systemctl --user cat pacos-dock.service >/dev/null 2>&1; then
+    run systemctl --user disable --now pacos-dock.service
+fi
+
+echo 'Switching Plasma away from PacOS'
+if [[ $(read_key plasmashellrc Shell ShellPackage) == local.pacos.shell ]]; then
+    run kwriteconfig6 --file plasmashellrc --group Shell --key ShellPackage org.kde.plasma.desktop
+fi
+if [[ $(read_key kdeglobals KDE LookAndFeelPackage) == local.pacos.desktop ]]; then
+    run plasma-apply-lookandfeel --apply org.kde.breeze.desktop
+fi
+reset_if plasmarc Theme name pacos-glass
+library=$(read_key kwinrc org.kde.kdecoration2 library)
+theme=$(read_key kwinrc org.kde.kdecoration2 theme)
+if [[ $library == org.kde.pacos || $theme == kwin4_decoration_qml_pacos ]]; then
+    run kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.breeze
+    run kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme Breeze
+    reset_if kwinrc org.kde.kdecoration2 ButtonsOnLeft XIA
+    reset_if kwinrc org.kde.kdecoration2 ButtonsOnRight ''
+fi
+for plugin in pacos-spaces pacosinner; do
+    if [[ -n $(read_key kwinrc Plugins "${plugin}Enabled") ]]; then
+        run kwriteconfig6 --file kwinrc --group Plugins --key "${plugin}Enabled" --delete
+    fi
+done
+if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded pacos-spaces 2>/dev/null) == true ]]; then
+    run qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript pacos-spaces
+fi
+if [[ $(qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded pacosinner 2>/dev/null) == true ]]; then
+    run qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect pacosinner
+fi
+run kwriteconfig6 --file auroraerc --group kwin4_decoration_qml_pacos --key innerCorners --delete
+run kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key SpacePrefix --delete
+
+echo 'Removing PacOS packages'
+remove_package() { # type id directory
+    [[ -d "$data/$3/$2" ]] || return 0
+    run kpackagetool6 --type "$1" --remove "$2"
+}
+remove_package Plasma/LookAndFeel local.pacos.desktop plasma/look-and-feel
+remove_package Plasma/Shell local.pacos.shell plasma/shells
+remove_package Plasma/Applet local.pacos.dock plasma/plasmoids
+remove_package Plasma/Applet local.pacos.systemmenu plasma/plasmoids
+remove_package KWin/Script pacos-spaces kwin/scripts
+
+echo 'Removing PacOS files'
+remove \
+    "$data/plasma/desktoptheme/pacos-glass" \
+    "$data/kwin/decorations/kwin4_decoration_qml_pacos" \
+    "$plugins/org.kde.kdecoration3/org.kde.pacos.so" \
+    "$plugins/kwin/effects/plugins/pacosinner.so" \
+    "$plugins/plasma/kcms/systemsettings/kcm_pacos_dock.so" \
+    "$plugins/plasma/kcms/systemsettings/kcm_pacos_glass.so" \
+    "$HOME/.local/lib/qt6/qml/org/pacos/dock" \
+    "$HOME/.local/bin/pacos-dock" \
+    "$data/applications/local.pacos.dock.desktop" \
+    "$data/applications/kcm_pacos_dock.desktop" \
+    "$data/applications/kcm_pacos_glass.desktop" \
+    "$data/systemsettings/categories/settings-pacos.desktop" \
+    "$config/systemd/user/pacos-dock.service" \
+    "$config/systemd/user/plasma-kwin_wayland.service.d/zz-pacos.conf" \
+    "$config/systemd/user/plasma-plasmashell.service.d/zz-pacos.conf" \
+    "$config/plasma-workspace/env/pacos.sh" \
+    "$state/build"
+for mo in "$data"/locale/*/LC_MESSAGES/pacos.mo; do remove "$mo"; done
+if $purge; then
+    remove "$config/pacos-dockrc" "$config/pacosdecorationrc"
+fi
+
+if [[ -n $restore ]]; then
+    echo "Restoring the configuration saved in $restore"
+    for file in "$restore"/*; do
+        [[ -f $file ]] || continue
+        run cp -a "$file" "$config/"
+    done
+fi
+
+echo 'Reloading Plasma and KWin'
+run systemctl --user daemon-reload
+run systemctl --user restart plasma-plasmashell.service
+run qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure
+
+if $dry_run; then
+    echo 'Dry run: nothing was changed.'
+else
+    echo "PacOS removed. Configuration before removal: $backup"
+    echo 'Log out and back in so KWin unloads the PacOS plugins.'
+fi

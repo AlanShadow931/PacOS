@@ -7,7 +7,9 @@
     "Icon": "preferences-desktop",
     "Version": "0.1.0",
     "License": "GPL-3.0-or-later",
+    "Name[zh_CN]": "PacOS Dock",
     "Name[zh_TW]": "PacOS Dock",
+    "Description[zh_CN]": "居中 Dock、启动台与平滑放大",
     "Description[zh_TW]": "置中 Dock、啟動台與平滑放大"
   },
   "X-Plasma-API-Minimum-Version": "6.0"
