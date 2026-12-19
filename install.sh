@@ -9,16 +9,17 @@ state=${XDG_STATE_HOME:-$HOME/.local/state}/pacos
 apply=false
 reset_layout=false
 native_decoration=false
-want_native=false
+want_native=true
 want_corners=false
 inner_corners=false
 want_dock_input=false
-usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--native-decoration] [--inner-corners] [--dock-input]' >&2; exit 2; }
+usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--qml-decoration] [--inner-corners] [--dock-input]' >&2; exit 2; }
 mode=--install-only
 for arg in "$@"; do
     case $arg in
         --install-only|--apply|--reset-layout) mode=$arg ;;
         --native-decoration) want_native=true ;;
+        --qml-decoration) want_native=false ;;
         --inner-corners) want_corners=true ;;
         --dock-input) want_dock_input=true ;;
         *) usage ;;
@@ -57,7 +58,7 @@ rm -rf "$data/kwin/decorations/kwin4_decoration_qml_pacos"
 cp -a "$root/components/kwin4_decoration_qml_pacos" "$data/kwin/decorations/"
 
 # Optional compiled parts, both opt-in because they need a toolchain:
-#   --native-decoration  C++ window decoration (real rounded window corners)
+#   --qml-decoration     use the QML Aurorae decoration instead of the C++ one
 #   --inner-corners      KWin effect rounding the client corners of the QML decoration
 plugin_root="$HOME/.local/lib/qt6/plugins"
 build_plugin() { # source-dir built-file destination-subdir
@@ -95,6 +96,8 @@ fi
 if $want_corners; then
     if build_plugin "$root/components/pacos-corners" pacosinner.so kwin/effects/plugins; then
         inner_corners=true
+        # The decoration keeps a thin frame when the effect rounds the client.
+        kwriteconfig6 --file auroraerc --group kwin4_decoration_qml_pacos --key innerCorners true
     else
         echo 'PacOS Inner Corners not built (needs cmake, a C++ compiler and KWin/KDecoration3 headers).' >&2
     fi
@@ -165,13 +168,15 @@ if $apply; then
     if $native_decoration; then
         kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.pacos
         kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme PacOS
+        # KWin rounds the client itself for this decoration.
+        kwriteconfig6 --file kwinrc --group Plugins --key pacosinnerEnabled false
     else
         kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
         kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme kwin4_decoration_qml_pacos
     fi
     kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XIA
     kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ''
-    if $inner_corners; then
+    if $inner_corners && ! $native_decoration; then
         kwriteconfig6 --file kwinrc --group Plugins --key pacosinnerEnabled true
     fi
     kwriteconfig6 --file kwinrc --group Plugins --key pacos-spacesEnabled true

@@ -17,10 +17,17 @@ public:
     bool init() override;
     void paint(QPainter *painter, const QRectF &repaintArea) override;
 
+    // Outer corner radius of a normal window, from pacosdecorationrc.
+    qreal radius() const { return m_radius; }
+
 private:
+    void reconfigure();
     void updateLayout();
     void updateShadow();
-    static std::shared_ptr<KDecoration3::DecorationShadow> makeShadow(qreal strength);
+    qreal titleHeight() const;
+    std::shared_ptr<KDecoration3::DecorationShadow> makeShadow(qreal strength) const;
+
+    qreal m_radius = 22;
 
     KDecoration3::DecorationButtonGroup *m_left = nullptr;
     KDecoration3::DecorationButtonGroup *m_right = nullptr;

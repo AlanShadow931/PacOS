@@ -66,8 +66,11 @@ void Button::paint(QPainter *painter, const QRectF &)
         const QColor glyph = fill.darker(280);
         painter->setPen(Qt::NoPen);
         painter->setBrush(glyph);
-        // Glyphs are drawn in a 12x12 box centred in the circle.
-        painter->translate((Diameter - 12) / 2, (Diameter - 12) / 2);
+        // Glyphs are drawn in a 12x12 box centred in the circle, scaled to
+        // leave a rim of colour around them.
+        painter->translate(Diameter / 2, Diameter / 2);
+        painter->scale(0.8, 0.8);
+        painter->translate(-6, -6);
         if (type == DecorationButtonType::Maximize) {
             if (isChecked()) { // inward triangles: restore
                 painter->drawPath(triangle({6.5, 1.5}, {10.5, 5.5}, {6.5, 5.5}));

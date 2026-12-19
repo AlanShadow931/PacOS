@@ -46,15 +46,20 @@ Decoration {
             break;
         case DecorationOptions.BorderNormal: // fall through to default
         default:
-            borders.setBorders(4);
-            extendedBorders.setAllBorders(0);
+            // A hairline frame; the grab area for resizing lies outside it.
+            borders.setBorders(1);
+            extendedBorders.setAllBorders(4);
             break;
         }
-        // Keep the rectangular client inside the circular corner.
-        const inset = Math.ceil(root.cornerRadius * (1 - Math.SQRT1_2)) + 1;
-        borders.left = Math.max(borders.left, inset);
-        borders.right = Math.max(borders.right, inset);
-        borders.bottom = Math.max(borders.bottom, inset);
+        // Without PacOS Inner Corners the client keeps square corners, so
+        // keep it inside the circular outer corner. With it, the client's
+        // corners are rounded concentrically and the frame can stay thin.
+        if (!root.innerCorners) {
+            const inset = Math.ceil(root.cornerRadius * (1 - Math.SQRT1_2)) + 1;
+            borders.left = Math.max(borders.left, inset);
+            borders.right = Math.max(borders.right, inset);
+            borders.bottom = Math.max(borders.bottom, inset);
+        }
     }
     function readConfig() {
         // PacOS always centers the title between the window controls.
@@ -86,11 +91,17 @@ Decoration {
     }
     id: root
     alpha: true
+    // Concentric geometry, all from one radius R (`cornerRadius=<px>` in the
+    // [kwin4_decoration_qml_pacos] group of ~/.config/auroraerc, default 22):
+    //  - the title bar is 2R tall, so the traffic lights, centred R from the
+    //    top and the left, share the centre of the window's corner arc;
+    //  - PacOS Inner Corners rounds the client with R minus the frame width,
+    //    the same centre again. It reads the same key; the installer sets
+    //    `innerCorners=true` here when it is built.
+    readonly property int cornerRadius: Math.max(14, Math.min(40, Math.round(Number(decoration.readConfig("cornerRadius", 22)))))
+    readonly property bool innerCorners: decoration.readConfig("innerCorners", false) === true
+        || decoration.readConfig("innerCorners", false) === "true"
     readonly property int lightCenter: Math.round(top.height / 2)
-    // Outer corner radius. Override with `cornerRadius=<px>` in the
-    // [kwin4_decoration_qml_pacos] group of ~/.config/auroraerc. The optional
-    // PacOS Inner Corners effect reads the same key to round the client corners.
-    readonly property int cornerRadius: Math.max(0, Math.round(Number(decoration.readConfig("cornerRadius", lightCenter))))
     Rectangle {
         anchors.fill: parent
         color: root.titleBarColor
@@ -101,8 +112,8 @@ Decoration {
         antialiasing: true
         Item {
             id: top
-            property int topMargin: 1
-            property real normalHeight: titleRow.normalHeight + topMargin + 1
+            property int topMargin: 0
+            property real normalHeight: 2 * root.cornerRadius
             property real maximizedHeight: titleRow.maximizedHeight + 1
             height: decoration.client.maximized ? maximizedHeight : normalHeight
             anchors {
@@ -110,8 +121,8 @@ Decoration {
                 right: parent.right
                 top: parent.top
                 topMargin: decoration.client.maximized ? 0 : top.topMargin
-                leftMargin: decoration.client.maximized ? 0 : 2
-                rightMargin: decoration.client.maximized ? 0 : 2
+                leftMargin: 0
+                rightMargin: 0
             }
             Item {
                 id: titleRow
@@ -120,18 +131,19 @@ Decoration {
                 property int bottomMargin: 1
                 property real normalHeight: captionHeight + bottomMargin + topMargin
                 property real maximizedHeight: captionHeight + bottomMargin
+                height: captionHeight
                 anchors {
                     left: parent.left
                     right: parent.right
                     top: parent.top
                     topMargin: root.lightCenter - Math.round(titleRow.captionHeight / 2) - top.y
                     leftMargin: root.lightCenter - top.x - 11
-                    rightMargin: decoration.client.maximized ? 0 : 3
+                    rightMargin: root.lightCenter - 11
                     bottomMargin: titleRow.bottomMargin
                 }
                 ButtonGroup {
                     id: leftButtonGroup
-                    spacing: 1
+                    spacing: 0
                     explicitSpacer: root.buttonSize
                     menuButton: menuButtonComponent
                     appMenuButton: appMenuButtonComponent
@@ -161,8 +173,7 @@ Decoration {
                                                                    titleRow.width - rightButtonGroup.width - 5 - windowCenter))
                     x: windowCenter - half
                     width: 2 * half
-                    anchors.top: parent.top
-                    anchors.topMargin: 3
+                    anchors.verticalCenter: parent.verticalCenter
                     color: options.fontColor
                     Behavior on color {
                         ColorAnimation { duration: root.animationDuration }
@@ -174,7 +185,7 @@ Decoration {
                 }
                 ButtonGroup {
                     id: rightButtonGroup
-                    spacing: 1
+                    spacing: 0
                     explicitSpacer: root.buttonSize
                     menuButton: menuButtonComponent
                     appMenuButton: appMenuButtonComponent
@@ -272,7 +283,7 @@ Decoration {
         }
     }
     Component.onCompleted: {
-        borders.setBorders(4);
+        borders.setBorders(1);
         borders.setTitle(top.normalHeight);
         maximizedBorders.setTitle(top.maximizedHeight);
         readBorderSize();

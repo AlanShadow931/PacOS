@@ -12,7 +12,7 @@ PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, 
 | PacOS System Menu | System shortcuts, recent items, force-quit selector |
 | PacOS Desktop | Panel geometry, aligned reveal edge, native KWin blur |
 | PacOS Spaces | Dedicated desktops for maximized windows, window routing |
-| PacOS Window Decoration | Left-aligned red/yellow/green window controls, rounded corners, centered title. QML Aurorae decoration derived from KDE Plastik; an optional native C++ plugin is available |
+| PacOS Window Decoration | Native C++ (KDecoration3) decoration with concentric corners: the title bar is twice the corner radius tall, so the first red/yellow/green light sits at the centre of the corner arc, and a 1 px frame keeps the client corners concentric. The QML Aurorae decoration derived from KDE Plastik remains as a fallback |
 | PacOS Inner Corners | Optional KWin effect that rounds the client-side corners of the QML decoration; shares its `cornerRadius` setting (`--inner-corners`) |
 | PacOS Dock input helper | Optional QML module that limits the Dock panel's pointer input to the plate, so the autohiding Dock hides when the pointer rests beside it (`--dock-input`) |
 | PacOS Glass | Translucent Breeze-derived panel and dialog backgrounds generated from the installed Plasma style |
@@ -22,9 +22,9 @@ The published package leaves system fonts and the cursor theme to the user's exi
 
 ## Installation
 
-Requires KDE Plasma 6, KWin, `kpackagetool6`, `plasma-apply-lookandfeel`, Python 3, and the Breeze Plasma style installed. The window decoration is a QML Aurorae theme and needs no compilation. For true rounded window corners you can instead build the optional native C++ plugin with `--native-decoration` (e.g. `./install.sh --apply --native-decoration`); it needs `cmake`, a C++20 compiler, `extra-cmake-modules` and the KDecoration3 headers (`kdecoration` on Arch), falls back to the QML decoration if they are missing, and requires a logout/login so KWin picks up its plugin path.
+Requires KDE Plasma 6, KWin, `kpackagetool6`, `plasma-apply-lookandfeel`, Python 3, and the Breeze Plasma style installed. The window decoration is a native C++ plugin built by the installer; it needs `cmake`, a C++20 compiler, `extra-cmake-modules` and the KDecoration3 headers (`kdecoration` on Arch), falls back to the QML Aurorae decoration if they are missing (or with `--qml-decoration`), and requires a logout/login so KWin loads the new plugin. Its corner radius defaults to 22 px; set `CornerRadius=<14–40>` in the `[General]` group of `~/.config/pacosdecorationrc` and run `qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure`.
 
-The optional `--inner-corners` flag builds the PacOS Inner Corners KWin effect (same build requirements, plus the KWin headers) and enables it with `--apply`. It rounds the inside corners of the QML decoration so the frame looks concentric. The corner radius defaults to half the title bar height; to change it for both the decoration and the effect, set `cornerRadius=<px>` in the `[kwin4_decoration_qml_pacos]` group of `~/.config/auroraerc` and reselect the decoration. Tested on Arch Plasma 6.8.4; fresh installations on other systems still need validation.
+The optional `--inner-corners` flag builds the PacOS Inner Corners KWin effect (same build requirements, plus the KWin headers) and enables it with `--apply`. It is only for the QML decoration, rounding its inside corners so the frame looks concentric; the native decoration does not need it. The corner radius defaults to half the title bar height; to change it for both the decoration and the effect, set `cornerRadius=<px>` in the `[kwin4_decoration_qml_pacos]` group of `~/.config/auroraerc` and reselect the decoration. Tested on Arch Plasma 6.8.4; fresh installations on other systems still need validation.
 
 The optional `--dock-input` flag builds a small QML module (needs cmake, a C++ compiler and the Qt 6 Quick headers), installs it to `~/.local/lib/qt6/qml/org/pacos/dock`, and adds a `plasma-plasmashell` systemd drop-in that puts that folder on `QML_IMPORT_PATH`. Restart plasmashell afterwards. The Dock works without it.
 

@@ -15,9 +15,9 @@ DecorationButton {
     readonly property color light: closeLight ? "#ff5f57" : minimizeLight ? "#febc2e" : "#28c840"
     Rectangle {
         anchors.centerIn: parent
-        width: 16
-        height: 16
-        radius: 8
+        width: 14
+        height: 14
+        radius: 7
         color: btn.pressed ? Qt.darker(btn.light,1.25) : btn.light
         border.width: 1
         border.color: "#19000000"
@@ -27,8 +27,8 @@ DecorationButton {
             rotation: btn.closeLight ? 45 : 0
             Rectangle {
                 anchors.centerIn: parent
-                width: btn.closeLight ? 10 : 8
-                height: 2
+                width: btn.closeLight ? 9 : 8
+                height: 1.6
                 radius: 1
                 antialiasing: true
                 color: Qt.darker(btn.light, 2.8)
@@ -36,8 +36,8 @@ DecorationButton {
             Rectangle {
                 anchors.centerIn: parent
                 visible: !btn.minimizeLight
-                width: 2
-                height: btn.closeLight ? 10 : 8
+                width: 1.6
+                height: btn.closeLight ? 9 : 8
                 radius: 1
                 antialiasing: true
                 color: Qt.darker(btn.light, 2.8)
@@ -50,6 +50,7 @@ DecorationButton {
             anchors.centerIn: parent
             width: 12
             height: 12
+            scale: 0.85
             visible: (btn.hovered || btn.pressed) && btn.maximizeLight
             preferredRendererType: Shape.CurveRenderer
             // Triangle corner points, in a 12x12 box.
