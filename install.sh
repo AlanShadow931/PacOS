@@ -9,12 +9,20 @@ state=${XDG_STATE_HOME:-$HOME/.local/state}/pacos
 apply=false
 reset_layout=false
 native_decoration=false
-if [[ $# -gt 1 ]]; then echo 'Usage: install.sh [--install-only|--apply|--reset-layout]' >&2; exit 2; fi
-case ${1:---install-only} in
+want_native=false
+usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--native-decoration]' >&2; exit 2; }
+mode=--install-only
+for arg in "$@"; do
+    case $arg in
+        --install-only|--apply|--reset-layout) mode=$arg ;;
+        --native-decoration) want_native=true ;;
+        *) usage ;;
+    esac
+done
+case $mode in
     --install-only) ;;
     --apply) apply=true ;;
     --reset-layout) apply=true; reset_layout=true ;;
-    *) echo 'Usage: install.sh [--install-only|--apply|--reset-layout]' >&2; exit 2 ;;
 esac
 
 backup="$state/backups/$(date +%Y%m%d-%H%M%S)-$$"
@@ -43,8 +51,8 @@ mkdir -p "$data/kwin/decorations"
 rm -rf "$data/kwin/decorations/kwin4_decoration_qml_pacos"
 cp -a "$root/components/kwin4_decoration_qml_pacos" "$data/kwin/decorations/"
 
-# Native decoration plugin (rounded client corners need C++). Optional: without
-# a toolchain the QML decoration above is used instead.
+# Optional native decoration plugin (--native-decoration): real rounded client
+# corners need C++, but it must be compiled. The QML decoration is the default.
 build_decoration() {
     command -v cmake >/dev/null || return 1
     local build="$state/build/pacos-decoration" plugins="$HOME/.local/lib/qt6/plugins/org.kde.kdecoration3"
@@ -60,7 +68,9 @@ build_decoration() {
     printf '# PacOS: let KWin find the user-installed window decoration plugin.\nexport QT_PLUGIN_PATH="$HOME/.local/lib/qt6/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"\n' > "$config/plasma-workspace/env/pacos.sh"
     systemctl --user daemon-reload
 }
-if build_decoration; then
+if ! $want_native; then
+    native_decoration=false
+elif build_decoration; then
     native_decoration=true
 else
     native_decoration=false
