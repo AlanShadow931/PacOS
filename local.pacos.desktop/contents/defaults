@@ -12,10 +12,10 @@ Theme=ocean
 Enable=true
 
 [plasmarc][Theme]
-name=asomya-glass
+name=pacos-glass
 
 [kwinrc][Plugins]
-asomya-spacesEnabled=true
+pacos-spacesEnabled=true
 blurEnabled=true
 magiclampEnabled=true
 squashEnabled=false

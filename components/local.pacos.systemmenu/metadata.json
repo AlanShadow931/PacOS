@@ -1,7 +1,7 @@
 {
   "KPackageStructure": "Plasma/Applet",
   "KPlugin": {
-    "Id": "local.asomya.systemmenu",
+    "Id": "local.pacos.systemmenu",
     "Name": "PacOS System Menu",
     "Description": "System shortcuts, recent items and native session actions",
     "Icon": "computer-symbolic",

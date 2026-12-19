@@ -821,7 +821,7 @@ PlasmoidItem {
         property Item panelHost: null
         function syncPanel() {
             let item = parent
-            while (item && typeof item.asomyaSetDockGeometry !== "function") item = item.parent
+            while (item && typeof item.pacosSetDockGeometry !== "function") item = item.parent
             if (!item) return
             panelHost = item
             const point = plate.mapToItem(item,0,0)
@@ -830,7 +830,7 @@ PlasmoidItem {
             const top = Math.floor(point.y)
             const right = Math.ceil(point.x + plate.width)
             const bottom = Math.ceil(point.y + plate.height)
-            item.asomyaSetDockGeometry(Qt.rect(left,top,right-left,bottom-top),dockHeight,
+            item.pacosSetDockGeometry(Qt.rect(left,top,right-left,bottom-top),dockHeight,
                                        idlePlateWidth,needsHoverSpace)
         }
         Connections {
@@ -845,6 +845,6 @@ PlasmoidItem {
         onHeightChanged: Qt.callLater(syncPanel)
         onWidthChanged: Qt.callLater(syncPanel)
         Component.onCompleted: { Qt.callLater(syncPanel); recentDelay.restart() }
-        Component.onDestruction: { if (panelHost) panelHost.asomyaSetDockGeometry(Qt.rect(0,0,0,0),0,0,false) }
+        Component.onDestruction: { if (panelHost) panelHost.pacosSetDockGeometry(Qt.rect(0,0,0,0),0,0,false) }
     }
 }

@@ -1,7 +1,7 @@
 /*
     SPDX-FileCopyrightText: 2012 Marco Martin <mart@kde.org>
 
-    SPDX-FileCopyrightText: 2026 Asomya (PacOS modifications)
+    SPDX-FileCopyrightText: 2026 AlanShadow931 (PacOS modifications)
 
     SPDX-License-Identifier: GPL-2.0-or-later
 
@@ -32,10 +32,10 @@ Item {
 
     // The dock publishes its visual plate separately from its transparent icon headroom.
     property rect dockPlate: Qt.rect(0,0,0,0)
-    readonly property bool isAsomyaDock: dockPlate.width > 0 && dockPlate.height > 0
+    readonly property bool isPacosDock: dockPlate.width > 0 && dockPlate.height > 0
     property int dockIdleWidth: 0
     property bool dockNeedsHoverSpace: false
-    readonly property bool dockCanCompact: isAsomyaDock && bottomEdge && !verticalPanel
+    readonly property bool dockCanCompact: isPacosDock && bottomEdge && !verticalPanel
         && !floating && panel.visibilityMode !== Panel.NormalPanel && !panel.userConfiguring
         && dockIdleWidth > 0 && !dockNeedsHoverSpace
     property bool dockCompactEdge: false
@@ -64,7 +64,7 @@ Item {
             if (panel.visibilityMode === Panel.NormalPanel) dockFirstCompact = true
         }
     }
-    function asomyaSetDockGeometry(rect, thickness, idleWidth, needsHoverSpace) {
+    function pacosSetDockGeometry(rect, thickness, idleWidth, needsHoverSpace) {
         if (dockPlate !== rect) dockPlate = rect
         dockIdleWidth = idleWidth
         dockNeedsHoverSpace = needsHoverSpace
@@ -129,23 +129,23 @@ Item {
     // Plasma's PanelView listens to panelMaskChanged, but not to the mask offset.
     // Refresh the region even when the shape is unchanged and only its position moves.
     onFloatingTranslucentItemOffsetChanged: {
-        if (root.isAsomyaDock) Qt.callLater(refreshDockMask)
+        if (root.isPacosDock) Qt.callLater(refreshDockMask)
     }
     function refreshDockMask() {
-        if (isAsomyaDock) panelMaskChanged()
+        if (isPacosDock) panelMaskChanged()
     }
     onDockPlateChanged: Qt.callLater(refreshDockMask)
 
     // Reserve only the visible dock plate; magnified icons use transparent
     // headroom above it. Plasma remains in charge of autohide and edit mode.
     readonly property int dockExclusiveZone: Math.max(1, Math.ceil(height - dockPlate.y))
-    readonly property var dockLayer: isAsomyaDock ? panel.LayerShell.Window : null
+    readonly property var dockLayer: isPacosDock ? panel.LayerShell.Window : null
     function syncDockExclusiveZone() {
-        if (!isAsomyaDock || !dockLayer || panel.visibilityMode !== Panel.NormalPanel
+        if (!isPacosDock || !dockLayer || panel.visibilityMode !== Panel.NormalPanel
             || panel.userConfiguring || dockLayer.exclusionZone <= 0) return
         if (dockLayer.exclusionZone !== dockExclusiveZone) {
             dockLayer.exclusionZone = dockExclusiveZone
-            console.info("AsomyaDockReserve",dockExclusiveZone,"panelHeight",height,"plateTop",dockPlate.y)
+            console.info("PacosDockReserve",dockExclusiveZone,"panelHeight",height,"plateTop",dockPlate.y)
         }
     }
     onDockExclusiveZoneChanged: Qt.callLater(syncDockExclusiveZone)
@@ -239,24 +239,24 @@ Item {
         visible: root.floatingness === 0 && root.panelOpacity !== 1
         enabledBorders: panel.enabledBorders
         anchors.fill: floatingTranslucentItem
-        imagePath: !root.isAsomyaDock && root.containment?.plasmoid?.backgroundHints === PlasmaCore.Types.NoBackground ? "" : "widgets/panel-background"
+        imagePath: !root.isPacosDock && root.containment?.plasmoid?.backgroundHints === PlasmaCore.Types.NoBackground ? "" : "widgets/panel-background"
     }
     KSvg.FrameSvgItem {
         id: floatingTranslucentItem
         visible: root.floatingness !== 0 && root.panelOpacity !== 1
-        x: root.isAsomyaDock ? Math.round((root.width - root.dockPlate.width) / 2) : root.normalPanelX
-        y: root.isAsomyaDock ? root.dockPlate.y : root.normalPanelY
-        width: root.isAsomyaDock ? root.dockPlate.width : root.normalPanelWidth
-        height: root.isAsomyaDock ? root.dockPlate.height : root.normalPanelHeight
+        x: root.isPacosDock ? Math.round((root.width - root.dockPlate.width) / 2) : root.normalPanelX
+        y: root.isPacosDock ? root.dockPlate.y : root.normalPanelY
+        width: root.isPacosDock ? root.dockPlate.width : root.normalPanelWidth
+        height: root.isPacosDock ? root.dockPlate.height : root.normalPanelHeight
 
-        imagePath: !root.isAsomyaDock && root.containment?.plasmoid?.backgroundHints === PlasmaCore.Types.NoBackground ? "" : "widgets/panel-background"
+        imagePath: !root.isPacosDock && root.containment?.plasmoid?.backgroundHints === PlasmaCore.Types.NoBackground ? "" : "widgets/panel-background"
     }
     KSvg.FrameSvgItem {
         id: floatingOpaqueItem
         visible: root.floatingness !== 0 && root.panelOpacity !== 0
         opacity: root.panelOpacity
         anchors.fill: floatingTranslucentItem
-        imagePath: !root.isAsomyaDock && root.containment?.plasmoid?.backgroundHints === PlasmaCore.Types.NoBackground ? "" : "solid/widgets/panel-background"
+        imagePath: !root.isPacosDock && root.containment?.plasmoid?.backgroundHints === PlasmaCore.Types.NoBackground ? "" : "solid/widgets/panel-background"
     }
     KSvg.FrameSvgItem {
         id: opaqueItem
@@ -264,7 +264,7 @@ Item {
         opacity: root.panelOpacity
         enabledBorders: panel.enabledBorders
         anchors.fill: floatingTranslucentItem
-        imagePath: !root.isAsomyaDock && root.containment?.plasmoid?.backgroundHints === PlasmaCore.Types.NoBackground ? "" : "solid/widgets/panel-background"
+        imagePath: !root.isPacosDock && root.containment?.plasmoid?.backgroundHints === PlasmaCore.Types.NoBackground ? "" : "solid/widgets/panel-background"
     }
 
     Keys.onEscapePressed: {
@@ -453,13 +453,13 @@ Item {
     }
     Item {
         id: containmentParent
-        anchors.centerIn: root.isAsomyaDock ? undefined : (root.isOpaque ? floatingOpaqueItem : floatingTranslucentItem)
-        x: root.isAsomyaDock ? Math.round(root.normalPanelX + (root.normalPanelWidth-width)/2) : 0
-        y: root.isAsomyaDock ? Math.round(root.normalPanelY + (root.normalPanelHeight-height)/2) : 0
+        anchors.centerIn: root.isPacosDock ? undefined : (root.isOpaque ? floatingOpaqueItem : floatingTranslucentItem)
+        x: root.isPacosDock ? Math.round(root.normalPanelX + (root.normalPanelWidth-width)/2) : 0
+        y: root.isPacosDock ? Math.round(root.normalPanelY + (root.normalPanelHeight-height)/2) : 0
         // Keep the applet's layout centered at its full width inside the compact
         // native window, so revealing it does not shift the icon coordinates.
         width: root.verticalPanel ? panel.thickness :
-            (root.isAsomyaDock ? Math.max(root.width, root.containment.Layout.preferredWidth) : root.width)
+            (root.isPacosDock ? Math.max(root.width, root.containment.Layout.preferredWidth) : root.width)
             - root.fixedLeftFloatingPadding - root.fixedRightFloatingPadding
         height: root.verticalPanel ? root.height - root.fixedBottomFloatingPadding - root.fixedTopFloatingPadding : panel.thickness
     }

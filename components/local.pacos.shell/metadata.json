@@ -1,7 +1,7 @@
 {
   "KPackageStructure": "Plasma/Shell",
   "KPlugin": {
-    "Id": "local.asomya.desktop",
+    "Id": "local.pacos.shell",
     "Name": "PacOS Desktop",
     "Description": "Plasma shell with PacOS panels and Dock rendering",
     "License": "GPL-2.0-or-later",

@@ -61,7 +61,7 @@
     "Category": "",
     "Description": "Translucent Plasma panel and dialog backgrounds for PacOS",
     "EnabledByDefault": false,
-    "Id": "asomya-glass",
+    "Id": "pacos-glass",
     "License": "LGPL-2.1-or-later",
     "Name": "PacOS Glass",
     "Version": "1.0.0",
