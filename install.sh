@@ -19,7 +19,7 @@ esac
 backup="$state/backups/$(date +%Y%m%d-%H%M%S)-$$"
 mkdir -p "$backup"
 chmod 700 "$backup"
-for name in kdeglobals plasmarc plasmashellrc kwinrc kcminputrc plasma-local.pacos.shell-appletsrc plasma-org.kde.plasma.desktop-appletsrc; do
+for name in kdeglobals plasmarc plasmashellrc kwinrc kcminputrc plasma-local.asomya.desktop-appletsrc plasma-local.pacos.shell-appletsrc plasma-org.kde.plasma.desktop-appletsrc; do
     if [[ -f "$config/$name" ]]; then cp -a "$config/$name" "$backup/"; fi
 done
 
@@ -39,16 +39,42 @@ install_package KWin/Script pacos-spaces kwin/scripts "$root/components/pacos-sp
 python3 "$root/components/pacos-glass/build.py" /usr/share/plasma/desktoptheme/default "$data/plasma/desktoptheme/pacos-glass"
 install_package Plasma/LookAndFeel local.pacos.desktop plasma/look-and-feel "$root/local.pacos.desktop"
 
+disable_legacy_script() {
+    # Disable and unload the old script before enabling its replacement.
+    kwriteconfig6 --file kwinrc --group Plugins --key asomya-spacesEnabled false
+    if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded asomya-spaces) == true ]]; then
+        qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript asomya-spaces
+    fi
+}
+
 if $apply; then
-    kwriteconfig6 --file plasmashellrc --group Shell --key ShellPackage local.pacos.shell
-    # Global Theme is registered before changing the live appearance.
-    # Desktop layout reset is a separate, explicit operation.
+    active_shell=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.shell)
+
+    if [[ "$active_shell" == local.asomya.desktop ]] && ! $reset_layout; then
+        # Stop the old shell so it flushes its latest layout before copying it.
+        # Resume Plasma even if migration fails.
+        systemctl --user stop plasma-plasmashell.service
+        trap 'systemctl --user start plasma-plasmashell.service' EXIT
+        python3 "$root/scripts/migrate-layout.py" "$config" "$backup"
+        disable_legacy_script
+        kwriteconfig6 --file plasmashellrc --group Shell --key ShellPackage local.pacos.shell
+        systemctl --user start plasma-plasmashell.service
+        trap - EXIT
+    else
+        disable_legacy_script
+        kwriteconfig6 --file plasmashellrc --group Shell --key ShellPackage local.pacos.shell
+        if [[ "$active_shell" != local.pacos.shell ]]; then
+            systemctl --user restart plasma-plasmashell.service
+        fi
+    fi
+
+    # Only an explicit layout reset recreates the panels.
     if $reset_layout; then
-        systemctl --user restart plasma-plasmashell.service
         plasma-apply-lookandfeel --apply local.pacos.desktop --resetLayout
     else
         plasma-apply-lookandfeel --apply local.pacos.desktop
     fi
+    kwriteconfig6 --file plasmarc --group Theme --key name pacos-glass
     kwriteconfig6 --file kdeglobals --group Sounds --key Theme ocean
     kwriteconfig6 --file kdeglobals --group Sounds --key Enable true
     kwriteconfig6 --file kwinrc --group Plugins --key pacos-spacesEnabled true
