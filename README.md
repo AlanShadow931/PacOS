@@ -13,6 +13,7 @@ PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, 
 | PacOS Desktop | Panel geometry, aligned reveal edge, native KWin blur |
 | PacOS Spaces | Dedicated desktops for maximized windows, window routing |
 | PacOS Window Decoration | Left-aligned red/yellow/green window controls, rounded corners, centered title. QML Aurorae decoration derived from KDE Plastik; an optional native C++ plugin is available |
+| PacOS Inner Corners | Optional KWin effect that rounds the client-side corners of the QML decoration; shares its `cornerRadius` setting (`--inner-corners`) |
 | PacOS Glass | Translucent Breeze-derived panel and dialog backgrounds generated from the installed Plasma style |
 | Ocean | Built-in KDE sound theme |
 
@@ -20,7 +21,9 @@ The published package leaves system fonts and the cursor theme to the user's exi
 
 ## Installation
 
-Requires KDE Plasma 6, KWin, `kpackagetool6`, `plasma-apply-lookandfeel`, Python 3, and the Breeze Plasma style installed. The window decoration is a QML Aurorae theme and needs no compilation. For true rounded window corners you can instead build the optional native C++ plugin with `--native-decoration` (e.g. `./install.sh --apply --native-decoration`); it needs `cmake`, a C++20 compiler, `extra-cmake-modules` and the KDecoration3 headers (`kdecoration` on Arch), falls back to the QML decoration if they are missing, and requires a logout/login so KWin picks up its plugin path. Tested on Arch Plasma 6.8.4; fresh installations on other systems still need validation.
+Requires KDE Plasma 6, KWin, `kpackagetool6`, `plasma-apply-lookandfeel`, Python 3, and the Breeze Plasma style installed. The window decoration is a QML Aurorae theme and needs no compilation. For true rounded window corners you can instead build the optional native C++ plugin with `--native-decoration` (e.g. `./install.sh --apply --native-decoration`); it needs `cmake`, a C++20 compiler, `extra-cmake-modules` and the KDecoration3 headers (`kdecoration` on Arch), falls back to the QML decoration if they are missing, and requires a logout/login so KWin picks up its plugin path.
+
+The optional `--inner-corners` flag builds the PacOS Inner Corners KWin effect (same build requirements, plus the KWin headers) and enables it with `--apply`. It rounds the inside corners of the QML decoration so the frame looks concentric. The corner radius defaults to half the title bar height; to change it for both the decoration and the effect, set `cornerRadius=<px>` in the `[kwin4_decoration_qml_pacos]` group of `~/.config/auroraerc` and reselect the decoration. Tested on Arch Plasma 6.8.4; fresh installations on other systems still need validation.
 
 ```bash
 ./install.sh --install-only

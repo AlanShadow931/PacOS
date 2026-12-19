@@ -10,12 +10,15 @@ apply=false
 reset_layout=false
 native_decoration=false
 want_native=false
-usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--native-decoration]' >&2; exit 2; }
+want_corners=false
+inner_corners=false
+usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--native-decoration] [--inner-corners]' >&2; exit 2; }
 mode=--install-only
 for arg in "$@"; do
     case $arg in
         --install-only|--apply|--reset-layout) mode=$arg ;;
         --native-decoration) want_native=true ;;
+        --inner-corners) want_corners=true ;;
         *) usage ;;
     esac
 done
@@ -51,31 +54,50 @@ mkdir -p "$data/kwin/decorations"
 rm -rf "$data/kwin/decorations/kwin4_decoration_qml_pacos"
 cp -a "$root/components/kwin4_decoration_qml_pacos" "$data/kwin/decorations/"
 
-# Optional native decoration plugin (--native-decoration): real rounded client
-# corners need C++, but it must be compiled. The QML decoration is the default.
-build_decoration() {
+# Optional compiled parts, both opt-in because they need a toolchain:
+#   --native-decoration  C++ window decoration (real rounded window corners)
+#   --inner-corners      KWin effect rounding the client corners of the QML decoration
+plugin_root="$HOME/.local/lib/qt6/plugins"
+build_plugin() { # source-dir built-file destination-subdir
     command -v cmake >/dev/null || return 1
-    local build="$state/build/pacos-decoration" plugins="$HOME/.local/lib/qt6/plugins/org.kde.kdecoration3"
-    cmake -S "$root/components/pacos-decoration" -B "$build" -DCMAKE_BUILD_TYPE=Release >/dev/null || return 1
+    local build="$state/build/$(basename "$1")" dest="$plugin_root/$3"
+    cmake -S "$1" -B "$build" -DCMAKE_BUILD_TYPE=Release >/dev/null || return 1
     cmake --build "$build" >/dev/null || return 1
-    mkdir -p "$plugins"
+    mkdir -p "$dest"
     # Replace via rename: overwriting a plugin KWin has mapped can crash it.
-    cp "$build/org.kde.pacos.so" "$plugins/.org.kde.pacos.so.new"
-    mv -f "$plugins/.org.kde.pacos.so.new" "$plugins/org.kde.pacos.so"
-    # KWin must see the user plugin path when it starts.
-    mkdir -p "$config/systemd/user/plasma-kwin_wayland.service.d" "$config/plasma-workspace/env"
-    printf '[Service]\nEnvironment=QT_PLUGIN_PATH=%%h/.local/lib/qt6/plugins\n' > "$config/systemd/user/plasma-kwin_wayland.service.d/pacos.conf"
-    printf '# PacOS: let KWin find the user-installed window decoration plugin.\nexport QT_PLUGIN_PATH="$HOME/.local/lib/qt6/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"\n' > "$config/plasma-workspace/env/pacos.sh"
+    cp "$build/$2" "$dest/.$2.new"
+    mv -f "$dest/.$2.new" "$dest/$2"
+}
+# KWin must see the user plugin path when it starts. A later drop-in replaces
+# an earlier QT_PLUGIN_PATH, so keep any path other drop-ins already add.
+ensure_plugin_path() {
+    local dropins="$config/systemd/user/plasma-kwin_wayland.service.d" path="%h/.local/lib/qt6/plugins" other
+    mkdir -p "$dropins" "$config/plasma-workspace/env"
+    local f
+    for f in "$dropins"/*.conf; do
+        [[ -e $f && $(basename "$f") != zz-pacos.conf && $(basename "$f") != pacos.conf ]] || continue
+        for other in $(sed -n 's/^Environment=QT_PLUGIN_PATH=//p' "$f"); do path="$path:$other"; done
+    done
+    printf '[Service]\nEnvironment=QT_PLUGIN_PATH=%s\n' "$path" > "$dropins/zz-pacos.conf"
+    rm -f "$dropins/pacos.conf"
+    printf '# PacOS: let KWin find user-installed plugins.\nexport QT_PLUGIN_PATH="$HOME/.local/lib/qt6/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"\n' > "$config/plasma-workspace/env/pacos.sh"
     systemctl --user daemon-reload
 }
-if ! $want_native; then
-    native_decoration=false
-elif build_decoration; then
-    native_decoration=true
-else
-    native_decoration=false
-    echo 'Native PacOS decoration not built (needs cmake, a C++ compiler and KDecoration3 headers); using the QML decoration.' >&2
+if $want_native; then
+    if build_plugin "$root/components/pacos-decoration" org.kde.pacos.so org.kde.kdecoration3; then
+        native_decoration=true
+    else
+        echo 'Native PacOS decoration not built (needs cmake, a C++ compiler and KDecoration3 headers); using the QML decoration.' >&2
+    fi
 fi
+if $want_corners; then
+    if build_plugin "$root/components/pacos-corners" pacosinner.so kwin/effects/plugins; then
+        inner_corners=true
+    else
+        echo 'PacOS Inner Corners not built (needs cmake, a C++ compiler and KWin/KDecoration3 headers).' >&2
+    fi
+fi
+if $native_decoration || $inner_corners; then ensure_plugin_path; fi
 
 install_package Plasma/LookAndFeel local.pacos.desktop plasma/look-and-feel "$root/local.pacos.desktop"
 
@@ -126,6 +148,9 @@ if $apply; then
     fi
     kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XIA
     kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ''
+    if $inner_corners; then
+        kwriteconfig6 --file kwinrc --group Plugins --key pacosinnerEnabled true
+    fi
     kwriteconfig6 --file kwinrc --group Plugins --key pacos-spacesEnabled true
     kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
     kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled true

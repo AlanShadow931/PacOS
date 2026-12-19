@@ -51,7 +51,7 @@ Decoration {
             break;
         }
         // Keep the rectangular client inside the circular corner.
-        const inset = Math.ceil(root.lightCenter * (1 - Math.SQRT1_2)) + 1;
+        const inset = Math.ceil(root.cornerRadius * (1 - Math.SQRT1_2)) + 1;
         borders.left = Math.max(borders.left, inset);
         borders.right = Math.max(borders.right, inset);
         borders.bottom = Math.max(borders.bottom, inset);
@@ -87,10 +87,14 @@ Decoration {
     id: root
     alpha: true
     readonly property int lightCenter: Math.round(top.height / 2)
+    // Outer corner radius. Override with `cornerRadius=<px>` in the
+    // [kwin4_decoration_qml_pacos] group of ~/.config/auroraerc. The optional
+    // PacOS Inner Corners effect reads the same key to round the client corners.
+    readonly property int cornerRadius: Math.max(0, Math.round(Number(decoration.readConfig("cornerRadius", lightCenter))))
     Rectangle {
         anchors.fill: parent
         color: root.titleBarColor
-        topLeftRadius: decoration.client.maximized ? 0 : root.lightCenter
+        topLeftRadius: decoration.client.maximized ? 0 : root.cornerRadius
         topRightRadius: topLeftRadius
         bottomLeftRadius: topLeftRadius
         bottomRightRadius: bottomLeftRadius

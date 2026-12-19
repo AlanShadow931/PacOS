@@ -6,6 +6,7 @@
 - PacOS Glass uses the installed Breeze Plasma style and adjusts the opacity of four SVG backgrounds. Breeze artwork is maintained by the KDE Visual Design Group; the original files are provided by the local KDE installation. The build copies upstream files and retains attribution in metadata, and the original artwork retains its upstream LGPL license. Upstream: https://invent.kde.org/plasma/libplasma
 - PacOS native window decoration (`components/pacos-decoration`): LGPL-2.1-or-later, authored for PacOS against the KDecoration3 API.
 - PacOS QML window decoration (`kwin4_decoration_qml_pacos`): GPL-2.0-or-later. Derived from the KDE Plastik QML decoration (Copyright 2012 Martin Gräßlin); `PlastikButton.qml` is unmodified upstream. Upstream: https://invent.kde.org/plasma/kwin
+- PacOS Inner Corners (`components/pacos-corners`): GPL-2.0-or-later, built against KWin and KDecoration3 headers.
 - Ocean is the existing KDE sound theme, used as a system dependency.
 
 This repository contains the portable PacOS components and a neutral layout illustration. User-specific typography, audio, cursor files and configuration backups are excluded.
