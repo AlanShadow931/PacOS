@@ -13,7 +13,9 @@ want_native=true
 want_corners=false
 inner_corners=false
 want_dock_input=false
-usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--qml-decoration] [--inner-corners] [--dock-input]' >&2; exit 2; }
+want_standalone_dock=false
+standalone_dock=false
+usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--qml-decoration] [--inner-corners] [--dock-input] [--standalone-dock]' >&2; exit 2; }
 mode=--install-only
 for arg in "$@"; do
     case $arg in
@@ -22,6 +24,7 @@ for arg in "$@"; do
         --qml-decoration) want_native=false ;;
         --inner-corners) want_corners=true ;;
         --dock-input) want_dock_input=true ;;
+        --standalone-dock) want_standalone_dock=true ;;
         *) usage ;;
     esac
 done
@@ -57,9 +60,10 @@ mkdir -p "$data/kwin/decorations"
 rm -rf "$data/kwin/decorations/kwin4_decoration_qml_pacos"
 cp -a "$root/components/kwin4_decoration_qml_pacos" "$data/kwin/decorations/"
 
-# Optional compiled parts, both opt-in because they need a toolchain:
+# Compiled parts; all but the decoration are opt-in:
 #   --qml-decoration     use the QML Aurorae decoration instead of the C++ one
 #   --inner-corners      KWin effect rounding the client corners of the QML decoration
+#   --standalone-dock    layer-shell Dock program replacing the Plasma Dock panel
 plugin_root="$HOME/.local/lib/qt6/plugins"
 build_plugin() { # source-dir built-file destination-subdir
     command -v cmake >/dev/null || return 1
@@ -122,6 +126,31 @@ if $want_dock_input; then
         systemctl --user daemon-reload
     else
         echo 'PacOS Dock input helper not built (needs cmake, a C++ compiler and Qt 6 Quick headers); the Dock still works.' >&2
+    fi
+fi
+
+# Optional standalone Dock: a layer-shell program replacing the Plasma Dock
+# panel. KWin grants it window management only through a desktop file whose
+# Exec names its absolute path.
+if $want_standalone_dock; then
+    dock_build="$state/build/pacos-dock" dock_bin="$HOME/.local/bin/pacos-dock"
+    if command -v cmake >/dev/null \
+        && cmake -S "$root/components/pacos-dock" -B "$dock_build" -DCMAKE_BUILD_TYPE=Release >/dev/null \
+        && cmake --build "$dock_build" >/dev/null; then
+        mkdir -p "$(dirname "$dock_bin")" "$data/applications" "$config/systemd/user"
+        # Replace via rename: the running Dock has the old binary mapped.
+        cp "$dock_build/pacos-dock" "$dock_bin.new"
+        chmod 755 "$dock_bin.new"
+        mv -f "$dock_bin.new" "$dock_bin"
+        printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=PacOS Dock' "Exec=$dock_bin" \
+            'Icon=view-app-grid-symbolic' 'NoDisplay=true' \
+            'X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_plasma_activation_feedback' \
+            > "$data/applications/local.pacos.dock.desktop"
+        cp "$root/components/pacos-dock/pacos-dock.service" "$config/systemd/user/pacos-dock.service"
+        systemctl --user daemon-reload
+        standalone_dock=true
+    else
+        echo 'PacOS standalone Dock not built (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers); keeping the Plasma Dock.' >&2
     fi
 fi
 
@@ -190,5 +219,19 @@ if $apply; then
     fi
     qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$data/kwin/scripts/pacos-spaces/contents/code/main.js" pacos-spaces
     qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start
+
+    if $standalone_dock; then
+        # Start the Dock first: on its first run it copies the Plasma Dock's
+        # launchers and settings, which go with the panel.
+        systemctl --user enable pacos-dock.service
+        systemctl --user restart pacos-dock.service
+        sleep 2
+        for _ in $(seq 20); do
+            qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
+                'panels().forEach(function(p) { if (p.widgets("local.pacos.dock").length) p.remove(); })' \
+                >/dev/null 2>&1 && break
+            sleep 1
+        done
+    fi
 fi
 printf 'PacOS installed. Previous configuration backup: %s\n' "$backup"
