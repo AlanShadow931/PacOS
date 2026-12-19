@@ -23,7 +23,9 @@ Window {
     title: "PacOS Dock"
     visible: true
 
-    LayerShell.Window.scope: "pacos-dock"
+    // KWin types layer surfaces by scope: "dock" keeps the Dock out of Show
+    // Desktop, Overview and window rules meant for normal windows.
+    LayerShell.Window.scope: "dock"
     // Above the full-screen launchpad while it is open, so apps can be
     // dragged from it onto the Dock.
     LayerShell.Window.layer: launchpad.visible ? LayerShell.Window.LayerOverlay : LayerShell.Window.LayerTop
