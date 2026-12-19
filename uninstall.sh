@@ -104,6 +104,7 @@ if [[ $(qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded pacosin
 fi
 run kwriteconfig6 --file auroraerc --group kwin4_decoration_qml_pacos --key innerCorners --delete
 run kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key SpacePrefix --delete
+run kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key ExcludedClasses --delete
 
 echo 'Removing PacOS packages'
 remove_package() { # type id directory

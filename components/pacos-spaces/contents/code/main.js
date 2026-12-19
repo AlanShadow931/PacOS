@@ -8,6 +8,17 @@ const knownPrefixes = ["獨享 · ", "独享 · ", "Space · "];
 const prefix = String(readConfig("SpacePrefix", knownPrefixes[0]));
 function isSpaceName(name){ return name.startsWith(prefix) || knownPrefixes.some(p=>name.startsWith(p)); }
 function spaceOwnedBy(name, cls){ return [prefix].concat(knownPrefixes).some(p=>name.startsWith(p+cls+" · ")); }
+// Apps that never get a Space or a work-area correction: a comma-separated
+// list of window classes (case-insensitive, partial match), set with
+// kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key ExcludedClasses.
+// VirtualBox is excluded by default: it re-measures the screen with a
+// maximized helper window whenever the work area changes, and crashes in it.
+const excluded = String(readConfig("ExcludedClasses", "virtualbox")).toLowerCase()
+    .split(",").map(c=>c.trim()).filter(c=>c.length>0);
+function isExcluded(w){
+    const ids=[String(w.resourceClass||""), String(w.resourceName||"")].map(c=>c.toLowerCase());
+    return excluded.some(c=>ids.some(id=>id.indexOf(c)>=0));
+}
 let busy = false, hidden = null;
 function later(ms,fn) {
     const t = new QTimer();
@@ -83,7 +94,7 @@ function finish(e,reason) {
     });
 }
 function join(w) {
-    if(busy || record(w) || w.fullScreen || w.minimized || w.transient || w.skipTaskbar ||
+    if(busy || record(w) || isExcluded(w) || w.fullScreen || w.minimized || w.transient || w.skipTaskbar ||
         w.desktops.length!==1 || !at(w,current()) || workspace.activeWindow!==w) return;
     const home=current(), n=workspace.desktops.length;
     if(exclusiveAt(home)) return;
@@ -108,7 +119,7 @@ function join(w) {
 function keepInWorkArea(w) {
     // Layer-shell surfaces (the Dock itself) also report normalWindow, but
     // cannot be moved; they are placed by their anchors.
-    if(!w || !w.normalWindow || !w.moveable || w.specialWindow || w.fullScreen || w.maximizeMode!==0 || record(w)) return;
+    if(!w || !w.normalWindow || !w.moveable || w.specialWindow || w.fullScreen || w.maximizeMode!==0 || record(w) || isExcluded(w)) return;
     const a=workspace.clientArea(KWin.MaximizeArea,w), g=w.frameGeometry;
     const bottom=a.y+a.height;
     if(g.y+g.height<=bottom) return;

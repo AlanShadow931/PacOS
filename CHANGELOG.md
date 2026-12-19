@@ -43,6 +43,10 @@ The first public version of PacOS, a modular macOS-inspired desktop for KDE Plas
 - The interface is in English, Traditional Chinese and Simplified Chinese (`po/`), following the language set in System Settings.
 - `uninstall.sh` removes PacOS and switches Plasma back to its defaults. It first saves a backup, and can also restore the configuration saved before PacOS was installed. `--dry-run` lists what it would do.
 
+### Spaces
+
+- Apps listed in `ExcludedClasses` never get a Space. VirtualBox is excluded by default, because opening or closing a Space crashed it.
+
 ### Known limitations
 
 - The native decoration and the standalone Dock need a C++ toolchain and the KDE development headers. Without them, the installer falls back to the QML decoration and the Plasma Dock.
