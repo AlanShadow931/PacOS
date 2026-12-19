@@ -1,14 +1,14 @@
 {
   "KPackageStructure": "KWin/Script",
   "KPlugin": {
-    "Id": "asomya-spaces",
+    "Id": "pacos-spaces",
     "Name": "PacOS Spaces",
     "Description": "Dedicated workspaces for maximized windows and edge-reveal panels",
     "Version": "1.0",
     "License": "MIT",
     "Authors": [
       {
-        "Name": "Local"
+        "Name": "AlanShadow931"
       }
     ],
     "Name[zh_TW]": "PacOS 獨占桌面",

@@ -37,7 +37,7 @@ For a new desktop where you explicitly want the PacOS two-panel layout:
 ./install.sh --reset-layout
 ```
 
-The last option uses KDE's layout reset and replaces the existing panel and widget arrangement. Configuration backups are stored under `$XDG_STATE_HOME/pacos/backups` (or `~/.local/state/pacos/backups`). Existing PacOS pinned apps remain intact when using `--apply`.
+The last option uses KDE's layout reset and replaces the existing panel and widget arrangement. Configuration backups are stored under `$XDG_STATE_HOME/pacos/backups` (or `~/.local/state/pacos/backups`). Existing PacOS pinned apps remain intact when using `--apply`. Upgrading a running legacy Asomya/PacOS shell migrates its existing panel layout to the renamed PacOS shell, preserves applet IDs and configuration, and disables the legacy KWin Spaces script before enabling the replacement. The legacy configuration and any previously created destination layout are backed up.
 
 ## Source and licensing
 

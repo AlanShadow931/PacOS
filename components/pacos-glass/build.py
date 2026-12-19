@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Build PacOS Glass using the user's installed Breeze style assets."""
 import gzip
 import json

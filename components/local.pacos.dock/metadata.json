@@ -1,7 +1,7 @@
 {
   "KPackageStructure": "Plasma/Applet",
   "KPlugin": {
-    "Id": "local.asomya.dock",
+    "Id": "local.pacos.dock",
     "Name": "PacOS Dock",
     "Description": "Centered Dock, application launcher and smooth magnification",
     "Icon": "preferences-desktop",

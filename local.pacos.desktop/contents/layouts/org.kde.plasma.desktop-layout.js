@@ -9,7 +9,7 @@ top.floatingApplets = false;
 top.opacity = "translucent";
 top.hiding = "none";
 [
-    "local.asomya.systemmenu", "org.kde.plasma.appmenu", "org.kde.plasma.panelspacer",
+    "local.pacos.systemmenu", "org.kde.plasma.appmenu", "org.kde.plasma.panelspacer",
     "org.kde.plasma.pager", "org.kde.plasma.marginsseparator", "org.kde.plasma.systemtray",
     "org.kde.plasma.digitalclock", "org.kde.plasma.showdesktop"
 ].forEach(function(id) { top.addWidget(id); });
@@ -23,7 +23,7 @@ bottom.floating = false;
 bottom.floatingApplets = false;
 bottom.opacity = "translucent";
 bottom.hiding = "none";
-var dock = bottom.addWidget("local.asomya.dock");
+var dock = bottom.addWidget("local.pacos.dock");
 dock.currentConfigGroup = ["General"];
 dock.writeConfig("launchers", "applications:systemsettings.desktop,applications:org.kde.discover.desktop,preferred://filemanager,preferred://terminal,preferred://browser,applications:org.kde.kate.desktop,applications:org.kde.spectacle.desktop,applications:org.kde.ark.desktop,applications:org.kde.plasma-systemmonitor.desktop");
 dock.writeConfig("iconSize", 48);

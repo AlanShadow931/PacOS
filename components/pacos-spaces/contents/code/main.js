@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 "use strict";
 const entries = [];
 const prefix = "獨享 · ";
@@ -54,7 +55,7 @@ function panels() {
     if (next===hidden) return;
     hidden=next;
     const mode=next?"autohide":"none";
-    const code='panels().forEach(function(p){const types=p.widgets().map(w=>w.type);const pacosPanel=types.includes("local.asomya.dock")||types.includes("local.asomya.systemmenu");if(pacosPanel){const target="'+mode+'";if(p.hiding!==target)p.hiding=target;}})';
+    const code='panels().forEach(function(p){const types=p.widgets().map(w=>w.type);const pacosPanel=types.includes("local.pacos.dock")||types.includes("local.pacos.systemmenu");if(pacosPanel){const target="'+mode+'";if(p.hiding!==target)p.hiding=target;}})';
     callDBus("org.kde.plasmashell","/PlasmaShell","org.kde.PlasmaShell","evaluateScript",code);
 }
 function finish(e,reason) {
