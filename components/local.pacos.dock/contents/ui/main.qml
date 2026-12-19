@@ -102,8 +102,16 @@ PlasmoidItem {
         }
         property Item hoveredTile: null
         property var contextMenu: null
+        // The panel is wider and taller than the glass plate (headroom for magnified icons),
+        // so only the plate itself, with a small margin, starts the magnification. Raised
+        // icons are covered by hoveredTile once the pointer is on them.
+        readonly property real hitMargin: 4
+        readonly property bool pointerOverPlate: hover.hovered
+            && hover.point.position.x >= plate.x - hitMargin
+            && hover.point.position.x <= plate.x + plate.width + hitMargin
+            && hover.point.position.y >= plate.y - hitMargin
         property real amount: !dragging && !settling && (contextMenu !== null || hoveredTile !== null
-            || (hoverReady && hover.hovered && hover.point.position.y > height - dockHeight)) ? 1 : 0
+            || (hoverReady && pointerOverPlate)) ? 1 : 0
         Behavior on amount { NumberAnimation { duration: 115; easing.type: Easing.OutCubic } }
         function updateCursor(point) {
             if (contextMenu !== null) return
