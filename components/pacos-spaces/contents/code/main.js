@@ -96,6 +96,19 @@ function join(w) {
         panels();
     } finally {busy=false;}
 }
+// An ordinary window stays within the work area: after it is moved, resized
+// or placed, its bottom edge is pulled back above a Dock that reserves the
+// screen bottom. Maximized windows have their own desktop and are left alone.
+function keepInWorkArea(w) {
+    // Layer-shell surfaces (the Dock itself) also report normalWindow, but
+    // cannot be moved; they are placed by their anchors.
+    if(!w || !w.normalWindow || !w.moveable || w.specialWindow || w.fullScreen || w.maximizeMode!==0 || record(w)) return;
+    const a=workspace.clientArea(KWin.MaximizeArea,w), g=w.frameGeometry;
+    const bottom=a.y+a.height;
+    if(g.y+g.height<=bottom) return;
+    const height=Math.min(g.height,a.height);
+    w.frameGeometry={x:g.x,y:Math.max(a.y,bottom-height),width:g.width,height:height};
+}
 function watch(w) {
     if(!w.normalWindow || w.specialWindow) return;
     let alive=true, was=w.maximizeMode===3;
@@ -111,6 +124,7 @@ function watch(w) {
             } else finish(record(w),"restore");
         });
     });
+    w.interactiveMoveResizeFinished.connect(function(){keepInWorkArea(w);});
     w.fullScreenChanged.connect(function(){
         if(!w.fullScreen && w.maximizeMode!==3) finish(record(w),"restore");
     });
@@ -145,6 +159,7 @@ workspace.windowAdded.connect(function(w){
         if(workspace.windowList().indexOf(w)<0) return;
         routeWindow(w);
         if(w.normalWindow && w.maximizeMode===3) join(w);
+        else keepInWorkArea(w);
     });
 });
 workspace.windowActivated.connect(function(w){
