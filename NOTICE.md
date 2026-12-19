@@ -7,6 +7,7 @@
 - PacOS native window decoration (`components/pacos-decoration`): LGPL-2.1-or-later, authored for PacOS against the KDecoration3 API.
 - PacOS QML window decoration (`kwin4_decoration_qml_pacos`): GPL-2.0-or-later. Derived from the KDE Plastik QML decoration (Copyright 2012 Martin Gräßlin); `PlastikButton.qml` is unmodified upstream. Upstream: https://invent.kde.org/plasma/kwin
 - PacOS Inner Corners (`components/pacos-corners`): GPL-2.0-or-later, built against KWin and KDecoration3 headers.
+- PacOS Dock input helper (`components/pacos-dockinput`): GPL-3.0-or-later, built against Qt 6 Quick.
 - Ocean is the existing KDE sound theme, used as a system dependency.
 
 This repository contains the portable PacOS components and a neutral layout illustration. User-specific typography, audio, cursor files and configuration backups are excluded.

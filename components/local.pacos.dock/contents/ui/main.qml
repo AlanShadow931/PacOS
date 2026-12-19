@@ -590,6 +590,36 @@ PlasmoidItem {
             anchors.bottom: parent.bottom
         }
 
+        // The panel window is wider and taller than the plate, to leave room for
+        // magnified icons. Let only the plate take the pointer, so resting in the
+        // transparent area counts as leaving the panel and autohide can hide it.
+        // A thin strip along the screen edge stays live for the edge reveal.
+        Loader {
+            id: inputRegion
+            anchors.fill: parent
+            source: "DockInputRegion.qml"
+            readonly property bool wide: dock.dragging || dock.settling || dock.contextMenu !== null
+                || Plasmoid.userConfiguring || (Plasmoid.containment?.corona?.editMode ?? false)
+            readonly property bool raised: dock.amount > 0 || dock.hoveredTile !== null
+            readonly property real margin: 4
+        }
+        Binding {
+            target: inputRegion.item
+            when: inputRegion.status === Loader.Ready
+            property: "active"
+            value: !inputRegion.wide
+        }
+        Binding {
+            target: inputRegion.item
+            when: inputRegion.status === Loader.Ready
+            property: "rects"
+            value: [
+                Qt.rect(plate.x - inputRegion.margin, inputRegion.raised ? 0 : plate.y - inputRegion.margin,
+                        plate.width + 2 * inputRegion.margin, dock.height),
+                Qt.rect(-100000, dock.height - 2, 200000, 1000)
+            ]
+        }
+
         component Tile: Item {
             id: tile
             required property int slotIndex

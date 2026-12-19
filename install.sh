@@ -12,13 +12,15 @@ native_decoration=false
 want_native=false
 want_corners=false
 inner_corners=false
-usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--native-decoration] [--inner-corners]' >&2; exit 2; }
+want_dock_input=false
+usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--native-decoration] [--inner-corners] [--dock-input]' >&2; exit 2; }
 mode=--install-only
 for arg in "$@"; do
     case $arg in
         --install-only|--apply|--reset-layout) mode=$arg ;;
         --native-decoration) want_native=true ;;
         --inner-corners) want_corners=true ;;
+        --dock-input) want_dock_input=true ;;
         *) usage ;;
     esac
 done
@@ -98,6 +100,27 @@ if $want_corners; then
     fi
 fi
 if $native_decoration || $inner_corners; then ensure_plugin_path; fi
+
+# Optional QML module that limits the Dock panel's pointer input to its plate,
+# so the autohiding Dock hides when the pointer rests beside it.
+if $want_dock_input; then
+    dock_build="$state/build/pacos-dockinput" dock_dest="$HOME/.local/lib/qt6/qml/org/pacos/dock"
+    if command -v cmake >/dev/null \
+        && cmake -S "$root/components/pacos-dockinput" -B "$dock_build" -DCMAKE_BUILD_TYPE=Release >/dev/null \
+        && cmake --build "$dock_build" >/dev/null; then
+        mkdir -p "$dock_dest"
+        for f in qmldir pacosdockinput.qmltypes; do cp "$dock_build/qml/org/pacos/dock/$f" "$dock_dest/"; done
+        # Replace via rename: plasmashell may have the old library mapped.
+        cp "$dock_build/qml/org/pacos/dock/libpacosdockinput.so" "$dock_dest/.libpacosdockinput.so.new"
+        mv -f "$dock_dest/.libpacosdockinput.so.new" "$dock_dest/libpacosdockinput.so"
+        dropins="$config/systemd/user/plasma-plasmashell.service.d"
+        mkdir -p "$dropins"
+        printf '[Service]\nEnvironment=QML_IMPORT_PATH=%%h/.local/lib/qt6/qml\n' > "$dropins/zz-pacos.conf"
+        systemctl --user daemon-reload
+    else
+        echo 'PacOS Dock input helper not built (needs cmake, a C++ compiler and Qt 6 Quick headers); the Dock still works.' >&2
+    fi
+fi
 
 install_package Plasma/LookAndFeel local.pacos.desktop plasma/look-and-feel "$root/local.pacos.desktop"
 
