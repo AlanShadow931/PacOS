@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "dockconfig.h"
+
+#include <KConfig>
+
+DockConfig::DockConfig(QObject *parent)
+    : QObject(parent)
+    , m_config(KSharedConfig::openConfig(QStringLiteral("pacos-dockrc")))
+    , m_group(m_config, QStringLiteral("General"))
+{
+    if (!m_group.hasKey("launchers"))
+        importFromPlasmoid();
+}
+
+void DockConfig::importFromPlasmoid()
+{
+    const QStringList files = {QStringLiteral("plasma-local.pacos.shell-appletsrc"),
+                               QStringLiteral("plasma-org.kde.plasma.desktop-appletsrc")};
+    for (const QString &file : files) {
+        KConfig applets(file, KConfig::SimpleConfig);
+        const KConfigGroup containments(&applets, QStringLiteral("Containments"));
+        for (const QString &c : containments.groupList()) {
+            const KConfigGroup list = containments.group(c).group(QStringLiteral("Applets"));
+            for (const QString &a : list.groupList()) {
+                const KConfigGroup applet = list.group(a);
+                if (applet.readEntry("plugin") != QLatin1String("local.pacos.dock"))
+                    continue;
+                const KConfigGroup general = applet.group(QStringLiteral("Configuration")).group(QStringLiteral("General"));
+                m_group.writeEntry("launchers", general.readEntry("launchers", QStringList()));
+                m_group.writeEntry("iconSize", general.readEntry("iconSize", 48));
+                m_group.writeEntry("magnificationSize", general.readEntry("magnificationSize", 80));
+                m_group.writeEntry("launcherCategories", general.readEntry("launcherCategories", false));
+                m_group.syncNow();
+                return;
+            }
+        }
+    }
+}
+
+template<typename T>
+bool DockConfig::write(const char *key, const T &value)
+{
+    if (m_group.readEntry(key, T()) == value && m_group.hasKey(key))
+        return false;
+    m_group.writeEntry(key, value);
+    m_group.syncLater();
+    return true;
+}
+
+QStringList DockConfig::launchers() const
+{
+    return m_group.readEntry("launchers", QStringList());
+}
+
+void DockConfig::setLaunchers(const QStringList &launchers)
+{
+    if (write("launchers", launchers))
+        Q_EMIT launchersChanged();
+}
+
+int DockConfig::iconSize() const
+{
+    return std::clamp(m_group.readEntry("iconSize", 48), 32, 64);
+}
+
+void DockConfig::setIconSize(int size)
+{
+    if (write("iconSize", size))
+        Q_EMIT iconSizeChanged();
+}
+
+int DockConfig::magnificationSize() const
+{
+    return std::clamp(m_group.readEntry("magnificationSize", 80), 32, 96);
+}
+
+void DockConfig::setMagnificationSize(int size)
+{
+    if (write("magnificationSize", size))
+        Q_EMIT magnificationSizeChanged();
+}
+
+bool DockConfig::autoHide() const
+{
+    return m_group.readEntry("autoHide", true);
+}
+
+void DockConfig::setAutoHide(bool autoHide)
+{
+    if (write("autoHide", autoHide))
+        Q_EMIT autoHideChanged();
+}
+
+bool DockConfig::launcherCategories() const
+{
+    return m_group.readEntry("launcherCategories", false);
+}
+
+void DockConfig::setLauncherCategories(bool categories)
+{
+    if (write("launcherCategories", categories))
+        Q_EMIT launcherCategoriesChanged();
+}

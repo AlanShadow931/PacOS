@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# PacOS Dock as its own program: a wlr-layer-shell surface that owns its size,
+# input region and autohide, instead of a plasmoid inside a Plasma panel.
+cmake_minimum_required(VERSION 3.20)
+project(pacos-dock LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Qml Quick)
+find_package(KF6Config REQUIRED)
+find_package(KF6WindowSystem REQUIRED)
+find_package(Plasma REQUIRED)
+qt_standard_project_setup(REQUIRES 6.5)
+qt_policy(SET QTP0004 NEW)
+
+qt_add_executable(pacos-dock src/main.cpp)
+
+set(PACOS_DOCK_INPUT ${CMAKE_CURRENT_SOURCE_DIR}/../pacos-dockinput/src)
+set_source_files_properties(
+    ${CMAKE_CURRENT_SOURCE_DIR}/../local.pacos.dock/contents/images/launchpad.svg
+    PROPERTIES QT_RESOURCE_ALIAS qml/launchpad.svg)
+
+qt_add_qml_module(pacos-dock
+    URI org.pacos.dockapp
+    VERSION 1.0
+    # Qt is shared here: the imports are found at run time, not linked in.
+    NO_IMPORT_SCAN
+    QML_FILES qml/Main.qml qml/Launchpad.qml
+    RESOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../local.pacos.dock/contents/images/launchpad.svg
+    SOURCES
+        src/dockconfig.h src/dockconfig.cpp
+        src/windowblur.h src/windowblur.cpp
+        ${PACOS_DOCK_INPUT}/windowinputregion.h ${PACOS_DOCK_INPUT}/windowinputregion.cpp
+)
+target_include_directories(pacos-dock PRIVATE src ${PACOS_DOCK_INPUT})
+target_link_libraries(pacos-dock PRIVATE
+    Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick
+    KF6::ConfigCore KF6::WindowSystem Plasma::Plasma)
+
+install(TARGETS pacos-dock RUNTIME DESTINATION bin)
