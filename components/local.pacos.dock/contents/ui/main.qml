@@ -593,7 +593,8 @@ PlasmoidItem {
         // The panel window is wider and taller than the plate, to leave room for
         // magnified icons. Let only the plate take the pointer, so resting in the
         // transparent area counts as leaving the panel and autohide can hide it.
-        // A thin strip along the screen edge stays live for the edge reveal.
+        // The edge reveal still lands on the plate: when hidden, the panel is
+        // only as wide as the plate, and the plate sits on the screen edge.
         Loader {
             id: inputRegion
             anchors.fill: parent
@@ -615,8 +616,7 @@ PlasmoidItem {
             property: "rects"
             value: [
                 Qt.rect(plate.x - inputRegion.margin, inputRegion.raised ? 0 : plate.y - inputRegion.margin,
-                        plate.width + 2 * inputRegion.margin, dock.height),
-                Qt.rect(-100000, dock.height - 2, 200000, 1000)
+                        plate.width + 2 * inputRegion.margin, dock.height)
             ]
         }
 

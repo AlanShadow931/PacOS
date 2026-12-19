@@ -41,10 +41,14 @@ Item {
     property bool dockCompactEdge: false
     property bool dockFirstCompact: true
     // Register the first edge with the idle plate width immediately. Later
-    // retractions retain the delay that prevents visible resize flash.
+    // retractions wait until the panel has slid out: resizing it while it is
+    // visible flashes. KWin resizes the reveal edge (and its glow) with the
+    // window, so keep this wait no longer than the slide-out itself
+    // (Plasma asks to hide 50 ms after the pointer leaves; KWin slides for
+    // about one longDuration).
     Timer {
         id: dockCompactDelay
-        interval: Math.max(450, 2 * Kirigami.Units.longDuration + 100)
+        interval: Math.max(260, Kirigami.Units.longDuration + 60)
         onTriggered: if (root.dockCanCompact) root.dockCompactEdge = true
     }
     onDockNeedsHoverSpaceChanged: {
