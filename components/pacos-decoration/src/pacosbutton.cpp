@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+#include "pacosbutton.h"
+
+#include <KDecoration3/DecoratedWindow>
+#include <KDecoration3/Decoration>
+
+#include <QPainter>
+#include <QPainterPath>
+
+namespace PacOS
+{
+using KDecoration3::DecorationButtonType;
+
+Button::Button(DecorationButtonType type, KDecoration3::Decoration *decoration, QObject *parent)
+    : KDecoration3::DecorationButton(type, decoration, parent)
+{
+    setGeometry(QRectF(0, 0, Diameter, Diameter));
+}
+
+Button *Button::create(DecorationButtonType type, KDecoration3::Decoration *decoration, QObject *parent)
+{
+    return new Button(type, decoration, parent);
+}
+
+static QPainterPath triangle(const QPointF &a, const QPointF &b, const QPointF &c)
+{
+    QPainterPath path(a);
+    path.lineTo(b);
+    path.lineTo(c);
+    path.closeSubpath();
+    return path;
+}
+
+void Button::paint(QPainter *painter, const QRectF &)
+{
+    const auto type = this->type();
+    const bool traffic = type == DecorationButtonType::Close || type == DecorationButtonType::Minimize
+        || type == DecorationButtonType::Maximize;
+    const bool active = decoration()->window()->isActive();
+    const bool showGlyph = isHovered() || isPressed();
+
+    QColor fill;
+    switch (type) {
+    case DecorationButtonType::Close: fill = QColor("#ff5f57"); break;
+    case DecorationButtonType::Minimize: fill = QColor("#febc2e"); break;
+    case DecorationButtonType::Maximize: fill = QColor("#28c840"); break;
+    default: fill = isChecked() ? decoration()->window()->palette().highlight().color()
+                                : decoration()->window()->palette().mid().color();
+    }
+    // Unfocused windows grey their controls out, like macOS, unless hovered.
+    if (traffic && !active && !showGlyph) {
+        fill = decoration()->window()->palette().mid().color();
+        fill.setAlphaF(0.55);
+    }
+    if (!isEnabled()) fill.setAlphaF(0.35);
+    if (isPressed()) fill = fill.darker(125);
+
+    painter->save();
+    painter->translate(geometry().topLeft());
+    painter->setRenderHint(QPainter::Antialiasing);
+    painter->setPen(QPen(QColor(0, 0, 0, 26), 1));
+    painter->setBrush(fill);
+    painter->drawEllipse(QRectF(0.5, 0.5, Diameter - 1, Diameter - 1));
+
+    if (traffic && showGlyph && isEnabled()) {
+        const QColor glyph = fill.darker(280);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(glyph);
+        // Glyphs are drawn in a 12x12 box centred in the circle.
+        painter->translate((Diameter - 12) / 2, (Diameter - 12) / 2);
+        if (type == DecorationButtonType::Maximize) {
+            if (isChecked()) { // inward triangles: restore
+                painter->drawPath(triangle({6.5, 1.5}, {10.5, 5.5}, {6.5, 5.5}));
+                painter->drawPath(triangle({5.5, 10.5}, {1.5, 6.5}, {5.5, 6.5}));
+            } else { // outward triangles: zoom
+                painter->drawPath(triangle({4.5, 2.5}, {9.5, 2.5}, {9.5, 7.5}));
+                painter->drawPath(triangle({7.5, 9.5}, {2.5, 9.5}, {2.5, 4.5}));
+            }
+        } else if (type == DecorationButtonType::Minimize) {
+            painter->drawRoundedRect(QRectF(2, 5, 8, 2), 1, 1);
+        } else {
+            painter->translate(6, 6);
+            painter->rotate(45);
+            painter->drawRoundedRect(QRectF(-5, -1, 10, 2), 1, 1);
+            painter->drawRoundedRect(QRectF(-1, -5, 2, 10), 1, 1);
+        }
+    }
+    painter->restore();
+}
+}
+
+#include "moc_pacosbutton.cpp"

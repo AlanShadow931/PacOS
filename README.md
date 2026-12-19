@@ -12,7 +12,7 @@ PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, 
 | PacOS System Menu | System shortcuts, recent items, force-quit selector |
 | PacOS Desktop | Panel geometry, aligned reveal edge, native KWin blur |
 | PacOS Spaces | Dedicated desktops for maximized windows, window routing |
-| PacOS Window Decoration | Left-aligned red/yellow/green window controls, rounded corners, centered title (QML decoration derived from KDE Plastik) |
+| PacOS Window Decoration | Left-aligned red/yellow/green window controls, rounded corners, centered title. Native C++ KDecoration3 plugin, with a QML fallback derived from KDE Plastik |
 | PacOS Glass | Translucent Breeze-derived panel and dialog backgrounds generated from the installed Plasma style |
 | Ocean | Built-in KDE sound theme |
 
@@ -20,7 +20,7 @@ The published package leaves system fonts and the cursor theme to the user's exi
 
 ## Installation
 
-Requires KDE Plasma 6, KWin, `kpackagetool6`, `plasma-apply-lookandfeel`, Python 3, and the Breeze Plasma style installed. Tested on Arch Plasma 6.8.4; fresh installations on other systems still need validation.
+Requires KDE Plasma 6, KWin, `kpackagetool6`, `plasma-apply-lookandfeel`, Python 3, and the Breeze Plasma style installed. The native window decoration additionally needs `cmake`, a C++20 compiler, `extra-cmake-modules` and the KDecoration3 headers (`kdecoration` on Arch); without them the installer falls back to the QML decoration. The first login after installing the native plugin needs a logout/login so KWin picks up its plugin path. Tested on Arch Plasma 6.8.4; fresh installations on other systems still need validation.
 
 ```bash
 ./install.sh --install-only

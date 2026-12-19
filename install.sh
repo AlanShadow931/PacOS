@@ -8,6 +8,7 @@ config=${XDG_CONFIG_HOME:-$HOME/.config}
 state=${XDG_STATE_HOME:-$HOME/.local/state}/pacos
 apply=false
 reset_layout=false
+native_decoration=false
 if [[ $# -gt 1 ]]; then echo 'Usage: install.sh [--install-only|--apply|--reset-layout]' >&2; exit 2; fi
 case ${1:---install-only} in
     --install-only) ;;
@@ -41,6 +42,31 @@ python3 "$root/components/pacos-glass/build.py" /usr/share/plasma/desktoptheme/d
 mkdir -p "$data/kwin/decorations"
 rm -rf "$data/kwin/decorations/kwin4_decoration_qml_pacos"
 cp -a "$root/components/kwin4_decoration_qml_pacos" "$data/kwin/decorations/"
+
+# Native decoration plugin (rounded client corners need C++). Optional: without
+# a toolchain the QML decoration above is used instead.
+build_decoration() {
+    command -v cmake >/dev/null || return 1
+    local build="$state/build/pacos-decoration" plugins="$HOME/.local/lib/qt6/plugins/org.kde.kdecoration3"
+    cmake -S "$root/components/pacos-decoration" -B "$build" -DCMAKE_BUILD_TYPE=Release >/dev/null || return 1
+    cmake --build "$build" >/dev/null || return 1
+    mkdir -p "$plugins"
+    # Replace via rename: overwriting a plugin KWin has mapped can crash it.
+    cp "$build/org.kde.pacos.so" "$plugins/.org.kde.pacos.so.new"
+    mv -f "$plugins/.org.kde.pacos.so.new" "$plugins/org.kde.pacos.so"
+    # KWin must see the user plugin path when it starts.
+    mkdir -p "$config/systemd/user/plasma-kwin_wayland.service.d" "$config/plasma-workspace/env"
+    printf '[Service]\nEnvironment=QT_PLUGIN_PATH=%%h/.local/lib/qt6/plugins\n' > "$config/systemd/user/plasma-kwin_wayland.service.d/pacos.conf"
+    printf '# PacOS: let KWin find the user-installed window decoration plugin.\nexport QT_PLUGIN_PATH="$HOME/.local/lib/qt6/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"\n' > "$config/plasma-workspace/env/pacos.sh"
+    systemctl --user daemon-reload
+}
+if build_decoration; then
+    native_decoration=true
+else
+    native_decoration=false
+    echo 'Native PacOS decoration not built (needs cmake, a C++ compiler and KDecoration3 headers); using the QML decoration.' >&2
+fi
+
 install_package Plasma/LookAndFeel local.pacos.desktop plasma/look-and-feel "$root/local.pacos.desktop"
 
 disable_legacy_script() {
@@ -81,8 +107,13 @@ if $apply; then
     kwriteconfig6 --file plasmarc --group Theme --key name pacos-glass
     kwriteconfig6 --file kdeglobals --group Sounds --key Theme ocean
     kwriteconfig6 --file kdeglobals --group Sounds --key Enable true
-    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
-    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme kwin4_decoration_qml_pacos
+    if $native_decoration; then
+        kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.pacos
+        kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme PacOS
+    else
+        kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
+        kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme kwin4_decoration_qml_pacos
+    fi
     kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XIA
     kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ''
     kwriteconfig6 --file kwinrc --group Plugins --key pacos-spacesEnabled true
