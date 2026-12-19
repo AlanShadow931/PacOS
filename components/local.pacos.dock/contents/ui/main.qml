@@ -697,7 +697,7 @@ PlasmoidItem {
         Tile {
             id: launcher
             slotIndex: 0
-            iconSource: "view-grid"
+            iconSource: Qt.resolvedUrl("../images/launchpad.svg")
             label: "PacOS 啟動台"
             onActivate: dock.toggleLauncher()
         }
