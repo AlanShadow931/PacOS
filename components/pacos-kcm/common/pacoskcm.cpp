@@ -3,12 +3,24 @@
 
 #include <KConfigGroup>
 #include <KSharedConfig>
+#include <kconfig_version.h>
 
 #include <algorithm>
 
 static KConfigGroup dockGroup()
 {
     return KConfigGroup(KSharedConfig::openConfig(QStringLiteral("pacos-dockrc")), QStringLiteral("General"));
+}
+
+// KConfig 6.33 split sync() into syncNow() and syncLater(); older
+// Frameworks, still shipped by most distributions, only have sync().
+static void writeNow(KConfigGroup &group)
+{
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    group.syncNow();
+#else
+    group.sync();
+#endif
 }
 
 PacosKcm::PacosKcm(QObject *parent, const KPluginMetaData &data, QList<Entry> entries)
@@ -68,7 +80,7 @@ void PacosKcm::save()
     const auto flags = KConfig::Notify | KConfig::Persistent;
     for (const Entry &entry : m_entries)
         group.writeEntry(entry.key.toUtf8().constData(), m_values.value(entry.key).toInt(), flags);
-    group.syncNow();
+    writeNow(group);
     m_saved = m_values;
     setValues(m_values);
 }

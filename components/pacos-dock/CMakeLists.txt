@@ -12,7 +12,9 @@ find_package(KF6I18n REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
 find_package(Plasma REQUIRED)
 qt_standard_project_setup(REQUIRES 6.5)
-qt_policy(SET QTP0004 NEW)
+if(QT_KNOWN_POLICY_QTP0004)
+    qt_policy(SET QTP0004 NEW)
+endif()
 
 qt_add_executable(pacos-dock src/main.cpp)
 

@@ -2,7 +2,28 @@
 #include "dockconfig.h"
 
 #include <KConfig>
+#include <kconfig_version.h>
 #include <QProcess>
+
+// KConfig 6.33 split sync() into syncNow() and syncLater(); older
+// Frameworks, still shipped by most distributions, only have sync().
+static void writeNow(KConfigGroup &group)
+{
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    group.syncNow();
+#else
+    group.sync();
+#endif
+}
+
+static void writeLater(KConfigGroup &group)
+{
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    group.syncLater();
+#else
+    group.sync();
+#endif
+}
 
 DockConfig::DockConfig(QObject *parent)
     : QObject(parent)
@@ -82,7 +103,7 @@ void DockConfig::importFromPlasmoid()
                 m_group.writeEntry("iconSize", general.readEntry("iconSize", 48));
                 m_group.writeEntry("magnificationSize", general.readEntry("magnificationSize", 80));
                 m_group.writeEntry("launcherCategories", general.readEntry("launcherCategories", false));
-                m_group.syncNow();
+                writeNow(m_group);
                 return;
             }
         }
@@ -95,7 +116,7 @@ bool DockConfig::write(const char *key, const T &value)
     if (m_group.readEntry(key, T()) == value && m_group.hasKey(key))
         return false;
     m_group.writeEntry(key, value);
-    m_group.syncLater();
+    writeLater(m_group);
     return true;
 }
 
