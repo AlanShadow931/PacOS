@@ -1,0 +1,18 @@
+{
+  "KPackageStructure": "KWin/Script",
+  "KPlugin": {
+    "Id": "asomya-spaces",
+    "Name": "PacOS Spaces",
+    "Description": "Dedicated workspaces for maximized windows and edge-reveal panels",
+    "Version": "1.0",
+    "License": "MIT",
+    "Authors": [
+      {
+        "Name": "Local"
+      }
+    ],
+    "Name[zh_TW]": "PacOS 獨占桌面",
+    "Description[zh_TW]": "最大化視窗獨占桌面及面板邊緣喚出"
+  },
+  "X-Plasma-API": "javascript"
+}

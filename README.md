@@ -1,2 +1,44 @@
 # PacOS
-PacOS — modular Plasma 6 desktop theme with a centered Dock, system menu and dedicated workspaces.
+
+PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, with a centered Dock, application launcher, system menu, translucent panels and dedicated workspaces.
+
+![PacOS layout illustration](local.pacos.desktop/contents/previews/preview.png)
+
+## Components
+
+| Component | Purpose |
+| --- | --- |
+| PacOS Dock | Searchable launcher, pinned and recent apps, magnification, animated reordering |
+| PacOS System Menu | System shortcuts, recent items, force-quit selector |
+| PacOS Desktop | Panel geometry, aligned reveal edge, native KWin blur |
+| PacOS Spaces | Dedicated desktops for maximized windows, window routing |
+| PacOS Glass | Translucent Breeze-derived panel and dialog backgrounds generated from the installed Plasma style |
+| Ocean | Built-in KDE sound theme |
+
+The published package leaves system fonts, cursor theme and window decorations to the user's existing KDE configuration. It contains no Apple audio, font binaries, cursor files or custom window decorations. The Ocean sound theme is provided by KDE.
+
+## Installation
+
+Requires KDE Plasma 6, KWin, `kpackagetool6`, `plasma-apply-lookandfeel`, Python 3, and the Breeze Plasma style installed. Tested on Arch Plasma 6.8.4; fresh installations on other systems still need validation.
+
+```bash
+./install.sh --install-only
+```
+
+This registers the packages at user level. To apply PacOS and its custom desktop shell:
+
+```bash
+./install.sh --apply
+```
+
+For a new desktop where you explicitly want the PacOS two-panel layout:
+
+```bash
+./install.sh --reset-layout
+```
+
+The last option uses KDE's layout reset and replaces the existing panel and widget arrangement. Configuration backups are stored under `$XDG_STATE_HOME/pacos/backups` (or `~/.local/state/pacos/backups`). Existing PacOS pinned apps remain intact when using `--apply`.
+
+## Source and licensing
+
+See [LICENSES](LICENSES/) and [NOTICE](NOTICE.md) for individual component licenses and upstream attribution. PacOS Glass builds from the user's installed Breeze files, so upstream artwork is not duplicated here.

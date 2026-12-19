@@ -1,0 +1,17 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Id": "local.pacos.desktop",
+    "Name": "PacOS",
+    "Description": "Plasma-inspired desktop with a centered fluid Dock, glass panels and dedicated workspaces",
+    "Authors": [
+      {
+        "Name": "Asomya"
+      }
+    ],
+    "Version": "1.0.0",
+    "License": "GPL-3.0-or-later",
+    "Icon": "preferences-desktop-theme"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}
