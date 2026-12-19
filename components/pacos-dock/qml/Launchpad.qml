@@ -7,7 +7,6 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import org.kde.kitemmodels as KItemModels
 import org.kde.plasma.private.kicker as Kicker
-import org.kde.ksvg as KSvg
 import org.kde.layershell as LayerShell
 import org.pacos.dockapp
 
@@ -41,20 +40,29 @@ Window {
     }
 
     // A blurred glass panel in the middle of the free screen area.
-    KSvg.FrameSvgItem {
+    Rectangle {
         id: frame
-        imagePath: "widgets/panel-background"
         // KWin already keeps the surface clear of the panels' reserved
         // strips, so its own middle is the middle of the free area.
         width: Math.min(1100, launcher.width - 80)
         height: Math.min(740, launcher.height - 80)
         x: Math.round((launcher.width - width) / 2)
         y: Math.round((launcher.height - height) / 2)
+        // Glass like the Dock's, with the window decoration's corner radius.
+        radius: DockConfig.cornerRadius
+        Kirigami.Theme.colorSet: Kirigami.Theme.Window
+        Kirigami.Theme.inherit: false
+        color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
+                       Kirigami.Theme.backgroundColor.b, 0.6)
+        border.width: 1
+        border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g,
+                              Kirigami.Theme.textColor.b, 0.14)
+        readonly property real inset: Math.round(radius / 2)
 
         WindowBlur {
             anchors.fill: parent
             active: launcher.visible
-            mask: frame.mask
+            radius: frame.radius
         }
         // Clicks inside the panel do not close it.
         MouseArea {
@@ -63,10 +71,7 @@ Window {
 
         Loader {
             anchors.fill: parent
-            anchors.leftMargin: frame.margins.left
-            anchors.rightMargin: frame.margins.right
-            anchors.topMargin: frame.margins.top
-            anchors.bottomMargin: frame.margins.bottom
+            anchors.margins: frame.inset
             active: launcher.visible
             focus: true
             sourceComponent: Item {

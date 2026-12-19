@@ -7,7 +7,6 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
-import org.kde.ksvg as KSvg
 import org.kde.plasma.extras as Extras
 import org.kde.taskmanager as TM
 import org.kde.plasma.private.kicker as Kicker
@@ -434,16 +433,25 @@ Window {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: dock.plateMargin
             }
-            KSvg.FrameSvgItem {
+            // Glass in the colours of the Plasma theme, with the window
+            // decoration's corner radius.
+            Rectangle {
                 id: glass
                 x: Math.floor(plate.x)
                 y: Math.floor(plate.y)
                 width: Math.ceil(plate.width)
                 height: Math.ceil(plate.height)
-                imagePath: "widgets/panel-background"
+                radius: Math.min(DockConfig.cornerRadius, height / 2)
+                Kirigami.Theme.colorSet: Kirigami.Theme.Window
+                Kirigami.Theme.inherit: false
+                color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
+                               Kirigami.Theme.backgroundColor.b, 0.6)
+                border.width: 1
+                border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g,
+                                      Kirigami.Theme.textColor.b, 0.14)
                 WindowBlur {
                     anchors.fill: parent
-                    mask: glass.mask
+                    radius: glass.radius
                 }
             }
 

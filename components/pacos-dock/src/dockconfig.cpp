@@ -10,6 +10,19 @@ DockConfig::DockConfig(QObject *parent)
 {
     if (!m_group.hasKey("launchers"))
         importFromPlasmoid();
+
+    m_decorationWatcher = KConfigWatcher::create(KSharedConfig::openConfig(QStringLiteral("pacosdecorationrc")));
+    connect(m_decorationWatcher.data(), &KConfigWatcher::configChanged, this, [this](const KConfigGroup &group) {
+        if (group.name() == QLatin1String("General"))
+            Q_EMIT cornerRadiusChanged();
+    });
+}
+
+int DockConfig::cornerRadius() const
+{
+    // The same default and bounds as the decoration.
+    const KConfigGroup group(m_decorationWatcher->config(), QStringLiteral("General"));
+    return qBound(14, group.readEntry("CornerRadius", 22), 40);
 }
 
 void DockConfig::importFromPlasmoid()

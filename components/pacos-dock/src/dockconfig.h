@@ -2,6 +2,7 @@
 #pragma once
 
 #include <KConfigGroup>
+#include <KConfigWatcher>
 #include <KSharedConfig>
 #include <QObject>
 #include <QStringList>
@@ -24,6 +25,9 @@ class DockConfig : public QObject
     // reaches the screen edge.
     Q_PROPERTY(QString visibility READ visibility WRITE setVisibility NOTIFY visibilityChanged)
     Q_PROPERTY(bool launcherCategories READ launcherCategories WRITE setLauncherCategories NOTIFY launcherCategoriesChanged)
+    // Corner radius of the PacOS window decoration (pacosdecorationrc), so
+    // the plate's corners match the windows'. Follows changes to that file.
+    Q_PROPERTY(int cornerRadius READ cornerRadius NOTIFY cornerRadiusChanged)
 
 public:
     explicit DockConfig(QObject *parent = nullptr);
@@ -38,6 +42,7 @@ public:
     void setVisibility(const QString &visibility);
     bool launcherCategories() const;
     void setLauncherCategories(bool categories);
+    int cornerRadius() const;
 
 Q_SIGNALS:
     void launchersChanged();
@@ -45,6 +50,7 @@ Q_SIGNALS:
     void magnificationSizeChanged();
     void visibilityChanged();
     void launcherCategoriesChanged();
+    void cornerRadiusChanged();
 
 private:
     void importFromPlasmoid();
@@ -53,4 +59,5 @@ private:
 
     KSharedConfig::Ptr m_config;
     KConfigGroup m_group;
+    KConfigWatcher::Ptr m_decorationWatcher;
 };
