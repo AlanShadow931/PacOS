@@ -19,6 +19,9 @@ public:
 
     // Outer corner radius of a normal window, from pacosdecorationrc.
     qreal radius() const { return m_radius; }
+    // Whether the pointer is over any window control: like macOS, all the
+    // traffic lights then show their glyphs.
+    bool controlsHovered() const;
 
 private:
     void reconfigure();

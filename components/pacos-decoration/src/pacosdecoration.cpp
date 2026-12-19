@@ -78,6 +78,19 @@ void Decoration::reconfigure()
     updateShadow();
 }
 
+bool Decoration::controlsHovered() const
+{
+    for (const auto *group : {m_left, m_right}) {
+        if (!group)
+            continue;
+        for (const auto *button : group->buttons()) {
+            if (button->isHovered())
+                return true;
+        }
+    }
+    return false;
+}
+
 qreal Decoration::titleHeight() const
 {
     return window()->isMaximized() ? MaximizedTitleHeight : 2 * m_radius;

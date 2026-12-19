@@ -2,7 +2,7 @@
 #include "pacosbutton.h"
 
 #include <KDecoration3/DecoratedWindow>
-#include <KDecoration3/Decoration>
+#include "pacosdecoration.h"
 
 #include <QPainter>
 #include <QPainterPath>
@@ -19,7 +19,11 @@ Button::Button(DecorationButtonType type, KDecoration3::Decoration *decoration, 
 
 Button *Button::create(DecorationButtonType type, KDecoration3::Decoration *decoration, QObject *parent)
 {
-    return new Button(type, decoration, parent);
+    auto *button = new Button(type, decoration, parent);
+    // Hovering one light shows the glyphs of all of them.
+    QObject::connect(button, &KDecoration3::DecorationButton::hoveredChanged, decoration,
+                     qOverload<>(&KDecoration3::Decoration::update));
+    return button;
 }
 
 static QPainterPath triangle(const QPointF &a, const QPointF &b, const QPointF &c)
@@ -37,7 +41,7 @@ void Button::paint(QPainter *painter, const QRectF &)
     const bool traffic = type == DecorationButtonType::Close || type == DecorationButtonType::Minimize
         || type == DecorationButtonType::Maximize;
     const bool active = decoration()->window()->isActive();
-    const bool showGlyph = isHovered() || isPressed();
+    const bool showGlyph = isPressed() || static_cast<const Decoration *>(decoration())->controlsHovered();
 
     QColor fill;
     switch (type) {
@@ -63,7 +67,13 @@ void Button::paint(QPainter *painter, const QRectF &)
     painter->drawEllipse(QRectF(0.5, 0.5, Diameter - 1, Diameter - 1));
 
     if (traffic && showGlyph && isEnabled()) {
-        const QColor glyph = fill.darker(280);
+        // The glyph colours of macOS: deep tints of each light.
+        QColor glyph;
+        switch (type) {
+        case DecorationButtonType::Close: glyph = QColor("#4d0000"); break;
+        case DecorationButtonType::Minimize: glyph = QColor("#995700"); break;
+        default: glyph = QColor("#006500"); break;
+        }
         painter->setPen(Qt::NoPen);
         painter->setBrush(glyph);
         // Glyphs are drawn in a 12x12 box centred in the circle, scaled to
@@ -72,20 +82,22 @@ void Button::paint(QPainter *painter, const QRectF &)
         painter->scale(0.8, 0.8);
         painter->translate(-6, -6);
         if (type == DecorationButtonType::Maximize) {
-            if (isChecked()) { // inward triangles: restore
-                painter->drawPath(triangle({6.5, 1.5}, {10.5, 5.5}, {6.5, 5.5}));
-                painter->drawPath(triangle({5.5, 10.5}, {1.5, 6.5}, {5.5, 6.5}));
-            } else { // outward triangles: zoom
-                painter->drawPath(triangle({4.5, 2.5}, {9.5, 2.5}, {9.5, 7.5}));
-                painter->drawPath(triangle({7.5, 9.5}, {2.5, 9.5}, {2.5, 4.5}));
+            // Two right triangles with legs of 5 on the top-right to
+            // bottom-left diagonal; restoring turns them to face each other.
+            if (isChecked()) { // right angles meeting in the middle: restore
+                painter->drawPath(triangle({6.5, 5.5}, {6.5, 0.5}, {11.5, 5.5}));
+                painter->drawPath(triangle({5.5, 6.5}, {5.5, 11.5}, {0.5, 6.5}));
+            } else { // right angles in the corners: zoom
+                painter->drawPath(triangle({9.5, 2.5}, {4.5, 2.5}, {9.5, 7.5}));
+                painter->drawPath(triangle({2.5, 9.5}, {7.5, 9.5}, {2.5, 4.5}));
             }
         } else if (type == DecorationButtonType::Minimize) {
-            painter->drawRoundedRect(QRectF(2, 5, 8, 2), 1, 1);
+            painter->drawRoundedRect(QRectF(1.5, 5.25, 9, 1.5), 0.75, 0.75);
         } else {
             painter->translate(6, 6);
             painter->rotate(45);
-            painter->drawRoundedRect(QRectF(-5, -1, 10, 2), 1, 1);
-            painter->drawRoundedRect(QRectF(-1, -5, 2, 10), 1, 1);
+            painter->drawRoundedRect(QRectF(-4.5, -0.75, 9, 1.5), 0.75, 0.75);
+            painter->drawRoundedRect(QRectF(-0.75, -4.5, 1.5, 9), 0.75, 0.75);
         }
     }
     painter->restore();
