@@ -1,0 +1,21 @@
+{
+  "KPackageStructure": "KWin/Decoration",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "AlanShadow931"
+      },
+      {
+        "Email": "mgraesslin@kde.org",
+        "Name": "Martin Gräßlin (Plastik, upstream)"
+      }
+    ],
+    "Description": "Left-aligned three-color window controls and rounded corners",
+    "Description[zh_TW]": "左側三色視窗按鈕與圓角",
+    "Id": "kwin4_decoration_qml_pacos",
+    "License": "GPL-2.0-or-later",
+    "Name": "PacOS Window Decoration",
+    "Name[zh_TW]": "PacOS 視窗裝飾"
+  },
+  "X-KWin-Config-TranslationDomain": "aurorae"
+}

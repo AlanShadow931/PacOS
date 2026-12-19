@@ -12,10 +12,11 @@ PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, 
 | PacOS System Menu | System shortcuts, recent items, force-quit selector |
 | PacOS Desktop | Panel geometry, aligned reveal edge, native KWin blur |
 | PacOS Spaces | Dedicated desktops for maximized windows, window routing |
+| PacOS Window Decoration | Left-aligned red/yellow/green window controls, rounded corners, centered title (QML decoration derived from KDE Plastik) |
 | PacOS Glass | Translucent Breeze-derived panel and dialog backgrounds generated from the installed Plasma style |
 | Ocean | Built-in KDE sound theme |
 
-The published package leaves system fonts, cursor theme and window decorations to the user's existing KDE configuration. It contains no Apple audio, font binaries, cursor files or custom window decorations. The Ocean sound theme is provided by KDE.
+The published package leaves system fonts and the cursor theme to the user's existing KDE configuration. `--apply` selects the PacOS window decoration and moves the window buttons to the left (close, minimize, maximize); `--install-only` only registers it. It contains no Apple audio, font binaries or cursor files. The Ocean sound theme is provided by KDE.
 
 ## Installation
 

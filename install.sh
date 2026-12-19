@@ -37,6 +37,10 @@ install_package Plasma/Applet local.pacos.systemmenu plasma/plasmoids "$root/com
 install_package Plasma/Shell local.pacos.shell plasma/shells "$root/components/local.pacos.shell"
 install_package KWin/Script pacos-spaces kwin/scripts "$root/components/pacos-spaces"
 python3 "$root/components/pacos-glass/build.py" /usr/share/plasma/desktoptheme/default "$data/plasma/desktoptheme/pacos-glass"
+# kpackagetool6 rejects QML window decorations, so copy the package into place.
+mkdir -p "$data/kwin/decorations"
+rm -rf "$data/kwin/decorations/kwin4_decoration_qml_pacos"
+cp -a "$root/components/kwin4_decoration_qml_pacos" "$data/kwin/decorations/"
 install_package Plasma/LookAndFeel local.pacos.desktop plasma/look-and-feel "$root/local.pacos.desktop"
 
 disable_legacy_script() {
@@ -77,6 +81,10 @@ if $apply; then
     kwriteconfig6 --file plasmarc --group Theme --key name pacos-glass
     kwriteconfig6 --file kdeglobals --group Sounds --key Theme ocean
     kwriteconfig6 --file kdeglobals --group Sounds --key Enable true
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme kwin4_decoration_qml_pacos
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XIA
+    kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ''
     kwriteconfig6 --file kwinrc --group Plugins --key pacos-spacesEnabled true
     kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
     kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled true
