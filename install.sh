@@ -232,11 +232,13 @@ if $apply; then
         fi
     fi
 
-    # Only an explicit layout reset recreates the panels.
+    # Only an explicit layout reset recreates the panels. Run from / because
+    # plasma-apply-lookandfeel treats a name that is also a folder in the
+    # current directory (this repository has one) as a path, and fails.
     if $reset_layout; then
-        plasma-apply-lookandfeel --apply local.pacos.desktop --resetLayout
+        (cd / && plasma-apply-lookandfeel --apply local.pacos.desktop --resetLayout)
     else
-        plasma-apply-lookandfeel --apply local.pacos.desktop
+        (cd / && plasma-apply-lookandfeel --apply local.pacos.desktop)
     fi
     kwriteconfig6 --file plasmarc --group Theme --key name pacos-glass
     kwriteconfig6 --file kdeglobals --group Sounds --key Theme ocean
