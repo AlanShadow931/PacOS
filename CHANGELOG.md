@@ -2,7 +2,7 @@
 
 ## 0.1.0 (pre-release)
 
-The first public version of PacOS, a modular macOS-inspired desktop for KDE Plasma 6. It has been tested on Arch Linux with Plasma 6.8.4 and KWin on Wayland. Installations on other systems have not been validated yet.
+The first public version of PacOS, a modular macOS-inspired desktop for KDE Plasma 6. It has been tested on Wayland on Arch Linux and openSUSE Tumbleweed (Plasma 6.8), Fedora KDE, and Debian 13 (Plasma 6.3, the oldest supported).
 
 ### Desktop
 

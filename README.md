@@ -2,7 +2,7 @@
 
 PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, with a centered Dock, application launcher, system menu, translucent panels and dedicated workspaces.
 
-> **Pre-release.** PacOS has not reached 0.1.0 yet and has been tested on Arch Linux (Plasma 6.8) and Fedora KDE, on Wayland. The installer changes your Plasma shell, theme, window decoration and panel layout; it saves a backup first, and `./uninstall.sh` switches Plasma back (see [Uninstallation](#uninstallation)). Reports from other distributions are welcome in the issue tracker.
+> **Pre-release.** PacOS has not reached 0.1.0 yet and has been tested on Arch Linux (Plasma 6.8), Fedora KDE, openSUSE Tumbleweed and Debian 13 (Plasma 6.3), on Wayland. The installer changes your Plasma shell, theme, window decoration and panel layout; it saves a backup first, and `./uninstall.sh` switches Plasma back (see [Uninstallation](#uninstallation)). Reports from other distributions are welcome in the issue tracker.
 
 ![PacOS layout illustration](local.pacos.desktop/contents/previews/preview.png)
 
@@ -73,7 +73,7 @@ sudo dnf install gcc-c++ cmake extra-cmake-modules qt6-qtbase-devel qt6-qtdeclar
 
 Add `kwin-devel` for `--inner-corners`.
 
-openSUSE Tumbleweed (package names checked against the Tumbleweed repository):
+openSUSE Tumbleweed (package names checked against the Tumbleweed repository and tested in a fresh installation):
 
 ```bash
 sudo zypper install gcc-c++ cmake kf6-extra-cmake-modules qt6-base-devel qt6-declarative-devel qt6-wayland-devel kdecoration6-devel libplasma6-devel layer-shell-qt6-devel layer-shell-qt6-imports kf6-kconfig-devel kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kwindowsystem-devel kf6-kcmutils-devel
