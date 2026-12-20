@@ -61,6 +61,14 @@ sudo apt install build-essential cmake extra-cmake-modules qt6-base-dev qt6-decl
 
 Add `kwin-dev` for `--inner-corners`.
 
+Fedora KDE (package names checked for Fedora 44 and 45):
+
+```bash
+sudo dnf install gcc-c++ cmake extra-cmake-modules qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtwayland-devel kdecoration-devel libplasma-devel layer-shell-qt-devel kf6-kconfig-devel kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kwindowsystem-devel kf6-kcmutils-devel
+```
+
+Add `kwin-devel` for `--inner-corners`.
+
 Arch Linux (KDE packages ship their headers):
 
 ```bash
