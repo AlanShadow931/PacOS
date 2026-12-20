@@ -77,7 +77,19 @@ kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key SpacePrefix "$spac
 install_package Plasma/Applet local.pacos.dock plasma/plasmoids "$root/components/local.pacos.dock"
 install_package Plasma/Applet local.pacos.systemmenu plasma/plasmoids "$root/components/local.pacos.systemmenu"
 install_package Plasma/Applet local.pacos.appname plasma/plasmoids "$root/components/local.pacos.appname"
-install_package Plasma/Shell local.pacos.shell plasma/shells "$root/components/local.pacos.shell"
+# The PacOS panel view is derived from Plasma 6.8's and uses API that Plasma
+# 6.3 lacks, so the panels fail to load there. Before Plasma 6.4 the shell
+# goes without it and falls back to Plasma's own panel view.
+plasma_version=$(plasmashell --version 2>/dev/null | awk '{print $2}')
+if [[ -n "$plasma_version" && $(printf '%s\n' "$plasma_version" 6.4 | sort -V | head -n 1) != 6.4 ]]; then
+    shell_source=$(mktemp -d)
+    cp -r "$root/components/local.pacos.shell/." "$shell_source/"
+    rm -f "$shell_source/contents/views/Panel.qml"
+    install_package Plasma/Shell local.pacos.shell plasma/shells "$shell_source"
+    rm -rf "$shell_source"
+else
+    install_package Plasma/Shell local.pacos.shell plasma/shells "$root/components/local.pacos.shell"
+fi
 install_package KWin/Script pacos-spaces kwin/scripts "$root/components/pacos-spaces"
 python3 "$root/components/pacos-glass/build.py" /usr/share/plasma/desktoptheme/default "$data/plasma/desktoptheme/pacos-glass"
 # kpackagetool6 rejects QML window decorations, so copy the package into place.
