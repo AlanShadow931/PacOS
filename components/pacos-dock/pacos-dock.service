@@ -3,10 +3,12 @@
 Description=PacOS Dock
 PartOf=graphical-session.target
 After=plasma-kwin_wayland.service plasma-plasmashell.service
+# Keep retrying while the session is on a text console.
+StartLimitIntervalSec=0
 
 [Service]
 ExecStart=%h/.local/bin/pacos-dock
-Restart=on-failure
+Restart=always
 RestartSec=2
 
 [Install]
