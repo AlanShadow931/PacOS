@@ -49,6 +49,26 @@ For a new desktop where you explicitly want the PacOS two-panel layout:
 
 The last option uses KDE's layout reset and replaces the existing panel and widget arrangement. Configuration backups are stored under `$XDG_STATE_HOME/pacos/backups` (or `~/.local/state/pacos/backups`). Existing PacOS pinned apps remain intact when using `--apply`. Upgrading a running legacy Asomya/PacOS shell migrates its existing panel layout to the renamed PacOS shell, preserves applet IDs and configuration, and disables the legacy KWin Spaces script before enabling the replacement. The legacy configuration and any previously created destination layout are backed up.
 
+## Build dependencies
+
+The native decoration, the standalone Dock and its System Settings pages, and the optional Inner Corners effect are compiled from source. Without these packages the installer skips them and falls back to the QML decoration and the Plasma Dock.
+
+KDE neon (package names checked against the neon archive):
+
+```bash
+sudo apt install build-essential cmake extra-cmake-modules qt6-base-dev qt6-declarative-dev qt6-wayland-dev libkdecorations3-dev libplasma-dev liblayershellqtinterface-dev libkf6config-dev libkf6coreaddons-dev libkf6i18n-dev libkf6windowsystem-dev libkf6kcmutils-dev
+```
+
+Add `kwin-dev` for `--inner-corners`.
+
+Arch Linux (KDE packages ship their headers):
+
+```bash
+sudo pacman -S --needed base-devel cmake extra-cmake-modules
+```
+
+`gettext` is optional on every distribution: without `msgfmt` the installer compiles the translations itself.
+
 ## Apps left out of Spaces
 
 Some apps should not get a Space of their own when maximized. List their window classes (case-insensitive, partial match, comma-separated) in `ExcludedClasses`; such windows stay on the current desktop and are not moved above the Dock. The default is `virtualbox`: VirtualBox measures the screen with a hidden maximized window whenever the work area changes, and that helper crashes VirtualBox when a Space opens or closes.

@@ -117,7 +117,7 @@ if $want_native; then
     if build_plugin "$root/components/pacos-decoration" org.kde.pacos.so org.kde.kdecoration3; then
         native_decoration=true
     else
-        echo 'Native PacOS decoration not built (needs cmake, a C++ compiler and KDecoration3 headers); using the QML decoration.' >&2
+        echo 'Native PacOS decoration not built (needs cmake, a C++ compiler and KDecoration3 headers); using the QML decoration. See "Build dependencies" in README.md.' >&2
     fi
 fi
 if $want_corners; then
@@ -190,7 +190,7 @@ if $want_standalone_dock; then
             echo 'PacOS settings pages not built (needs the KF6 KCMUtils headers); the Dock still works.' >&2
         fi
     else
-        echo 'PacOS standalone Dock not built (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers); keeping the Plasma Dock.' >&2
+        echo 'PacOS standalone Dock not built (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers); keeping the Plasma Dock. See "Build dependencies" in README.md.' >&2
     fi
 fi
 
