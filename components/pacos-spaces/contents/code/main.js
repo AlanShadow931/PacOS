@@ -19,6 +19,11 @@ function isExcluded(w){
     const ids=[String(w.resourceClass||""), String(w.resourceName||"")].map(c=>c.toLowerCase());
     return excluded.some(c=>ids.some(id=>id.indexOf(c)>=0));
 }
+// A full-screen excluded app (a VM that takes the keyboard) gets a desktop of
+// its own so the user's desktop stays reachable. It is not a Space: the Dock
+// keeps its reserved strip and the panels stay, so the work area never changes.
+const stagePrefix = "⛶ ";
+function isStageName(name){ return name.startsWith(stagePrefix); }
 let busy = false, hidden = null;
 function later(ms,fn) {
     const t = new QTimer();
@@ -33,7 +38,7 @@ function at(w,d) {return w.desktops.indexOf(d)>=0;}
 function exclusiveAt(d) {return entries.find(e=>e.d===d);}
 function ordinaryDesktop(e) {
     if(e && exists(e.home) && !exclusiveAt(e.home)) return e.home;
-    return workspace.desktops.find(d=>!exclusiveAt(d) && !isSpaceName(d.name));
+    return workspace.desktops.find(d=>!exclusiveAt(d) && !isSpaceName(d.name) && !isStageName(d.name));
 }
 // Only the owner and its attached dialogs belong to an exclusive desktop.
 function routeWindow(w) {
@@ -68,7 +73,7 @@ function routeWindow(w) {
     panels();
 }
 function panels() {
-    const next=entries.some(e=>e.d===current() && !e.w.minimized);
+    const next=entries.some(e=>!e.stage && e.d===current() && !e.w.minimized);
     if (next===hidden) return;
     hidden=next;
     const mode=next?"autohide":"none";
@@ -92,6 +97,24 @@ function finish(e,reason) {
         if(workspace.windowList().some(w=>!w.specialWindow && at(w,e.d))) return;
         workspace.removeDesktop(e.d);
     });
+}
+function stage(w) {
+    if(busy || record(w) || !w.fullScreen || w.minimized || w.desktops.length!==1 || !at(w,current())) return;
+    const home=current(), n=workspace.desktops.length;
+    if(exclusiveAt(home)) return;
+    const name=stagePrefix+(w.resourceClass||"App").slice(0,32)+" · "+(n+1);
+    busy=true;
+    try {
+        workspace.createDesktop(n,name);
+        const d=workspace.desktops[n];
+        if(!d || d.name!==name) return;
+        const e={w:w,d:d,home:home,name:name,stage:true};
+        entries.push(e);
+        w.desktops=[d];
+        if(!at(w,d)) {finish(e,"move");return;}
+        workspace.currentDesktop=d;
+        workspace.activeWindow=w;
+    } finally {busy=false;}
 }
 function join(w) {
     if(busy || record(w) || isExcluded(w) || w.fullScreen || w.minimized || w.transient || w.skipTaskbar ||
@@ -143,7 +166,10 @@ function watch(w) {
     });
     w.interactiveMoveResizeFinished.connect(function(){keepInWorkArea(w);});
     w.fullScreenChanged.connect(function(){
-        if(!w.fullScreen && w.maximizeMode!==3) finish(record(w),"restore");
+        const e=record(w);
+        if(w.fullScreen) {
+            if(isExcluded(w)) later(50,function(){if(alive && w.fullScreen) stage(w);});
+        } else if(e && (e.stage || w.maximizeMode!==3)) finish(e,"restore");
     });
     w.desktopsChanged.connect(function(){
         const e=record(w);
@@ -162,8 +188,13 @@ function watch(w) {
     });
 }
 // Recover dedicated desktops after a script reload.
-const fallbackHome=workspace.desktops.find(d=>!isSpaceName(d.name));
+const fallbackHome=workspace.desktops.find(d=>!isSpaceName(d.name) && !isStageName(d.name));
 if(fallbackHome) workspace.desktops.forEach(d=>{
+    if(isStageName(d.name)) {
+        const owners=workspace.windowList().filter(w=>w.fullScreen && w.desktops.length===1 && at(w,d));
+        if(owners.length===1) entries.push({w:owners[0],d:d,home:fallbackHome,name:d.name,stage:true});
+        return;
+    }
     if(!isSpaceName(d.name)) return;
     const candidates=workspace.windowList().filter(w=>w.normalWindow && w.desktops.length===1 && at(w,d) && w.maximizeMode===3 && spaceOwnedBy(d.name, (w.resourceClass||"App").slice(0,32)));
     if(candidates.length===1) entries.push({w:candidates[0],d:d,home:fallbackHome,name:d.name});
@@ -175,7 +206,8 @@ workspace.windowAdded.connect(function(w){
     later(50,function(){
         if(workspace.windowList().indexOf(w)<0) return;
         routeWindow(w);
-        if(w.normalWindow && w.maximizeMode===3) join(w);
+        if(w.fullScreen && isExcluded(w)) stage(w);
+        else if(w.normalWindow && w.maximizeMode===3) join(w);
         else keepInWorkArea(w);
     });
 });

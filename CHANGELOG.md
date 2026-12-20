@@ -46,6 +46,7 @@ The first public version of PacOS, a modular macOS-inspired desktop for KDE Plas
 ### Spaces
 
 - Apps listed in `ExcludedClasses` never get a Space. VirtualBox is excluded by default, because opening or closing a Space crashed it.
+- An excluded app in full screen moves to a desktop of its own, so the previous desktop stays reachable; the Dock and panels stay put there.
 
 ### Known limitations
 

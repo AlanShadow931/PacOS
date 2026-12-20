@@ -53,6 +53,8 @@ The last option uses KDE's layout reset and replaces the existing panel and widg
 
 Some apps should not get a Space of their own when maximized. List their window classes (case-insensitive, partial match, comma-separated) in `ExcludedClasses`; such windows stay on the current desktop and are not moved above the Dock. The default is `virtualbox`: VirtualBox measures the screen with a hidden maximized window whenever the work area changes, and that helper crashes VirtualBox when a Space opens or closes.
 
+When an excluded app goes full screen it gets a desktop of its own, named `⛶ <app> · N`, so your desktop stays one switch away; it is removed when the app leaves full screen. Unlike a Space, it keeps the Dock's reserved strip and the panels, so the work area does not change. A VM in full screen takes the keyboard: press its host key (VirtualBox: Right Ctrl) first, then switch desktops with Ctrl+Meta+Left/Right.
+
 ```bash
 kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key ExcludedClasses 'virtualbox,steam'
 qdbus6 org.kde.KWin /KWin reconfigure
