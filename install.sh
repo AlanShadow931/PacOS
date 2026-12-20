@@ -88,11 +88,22 @@ cp -a "$root/components/kwin4_decoration_qml_pacos" "$data/kwin/decorations/"
 #   --inner-corners      KWin effect rounding the client corners of the QML decoration
 #   --standalone-dock    layer-shell Dock program replacing the Plasma Dock panel
 plugin_root="$HOME/.local/lib/qt6/plugins"
-build_plugin() { # source-dir built-file destination-subdir
+# Configure and build a CMake project quietly. On failure the full output stays
+# in BUILD-DIR.log and its last lines are shown.
+cmake_build() { # source-dir build-dir
     command -v cmake >/dev/null || return 1
+    mkdir -p "$(dirname "$2")"
+    if cmake -S "$1" -B "$2" -DCMAKE_BUILD_TYPE=Release >"$2.log" 2>&1 \
+        && cmake --build "$2" >>"$2.log" 2>&1; then
+        return 0
+    fi
+    echo "Building $(basename "$1") failed; last lines of $2.log:" >&2
+    grep -E 'error|Error|not found|Could not find|CMake Error' "$2.log" | head -15 >&2 || tail -15 "$2.log" >&2
+    return 1
+}
+build_plugin() { # source-dir built-file destination-subdir
     local build="$state/build/$(basename "$1")" dest="$plugin_root/$3"
-    cmake -S "$1" -B "$build" -DCMAKE_BUILD_TYPE=Release >/dev/null || return 1
-    cmake --build "$build" >/dev/null || return 1
+    cmake_build "$1" "$build" || return 1
     mkdir -p "$dest"
     # Replace via rename: overwriting a plugin KWin has mapped can crash it.
     cp "$build/$2" "$dest/.$2.new"
@@ -135,9 +146,7 @@ if $native_decoration || $inner_corners; then ensure_plugin_path; fi
 # so the autohiding Dock hides when the pointer rests beside it.
 if $want_dock_input; then
     dock_build="$state/build/pacos-dockinput" dock_dest="$HOME/.local/lib/qt6/qml/org/pacos/dock"
-    if command -v cmake >/dev/null \
-        && cmake -S "$root/components/pacos-dockinput" -B "$dock_build" -DCMAKE_BUILD_TYPE=Release >/dev/null \
-        && cmake --build "$dock_build" >/dev/null; then
+    if cmake_build "$root/components/pacos-dockinput" "$dock_build"; then
         mkdir -p "$dock_dest"
         for f in qmldir pacosdockinput.qmltypes; do cp "$dock_build/qml/org/pacos/dock/$f" "$dock_dest/"; done
         # Replace via rename: plasmashell may have the old library mapped.
@@ -157,9 +166,7 @@ fi
 # Exec names its absolute path.
 if $want_standalone_dock; then
     dock_build="$state/build/pacos-dock" dock_bin="$HOME/.local/bin/pacos-dock"
-    if command -v cmake >/dev/null \
-        && cmake -S "$root/components/pacos-dock" -B "$dock_build" -DCMAKE_BUILD_TYPE=Release >/dev/null \
-        && cmake --build "$dock_build" >/dev/null; then
+    if cmake_build "$root/components/pacos-dock" "$dock_build"; then
         mkdir -p "$(dirname "$dock_bin")" "$data/applications" "$config/systemd/user"
         # Replace via rename: the running Dock has the old binary mapped.
         cp "$dock_build/pacos-dock" "$dock_bin.new"
@@ -174,8 +181,7 @@ if $want_standalone_dock; then
         standalone_dock=true
         # Its pages in System Settings: Dock (size, magnification) and Glass.
         kcm_build="$state/build/pacos-kcm" kcm_dest="$plugin_root/plasma/kcms/systemsettings"
-        if cmake -S "$root/components/pacos-kcm" -B "$kcm_build" -DCMAKE_BUILD_TYPE=Release >/dev/null \
-            && cmake --build "$kcm_build" >/dev/null; then
+        if cmake_build "$root/components/pacos-kcm" "$kcm_build"; then
             mkdir -p "$kcm_dest"
             for page in dock glass; do
                 cp "$kcm_build/bin/plasma/kcms/systemsettings/kcm_pacos_$page.so" "$kcm_dest/.kcm_pacos_$page.so.new"
