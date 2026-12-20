@@ -102,7 +102,7 @@ void Decoration::updateLayout()
     const qreal width = window()->width();
     const qreal title = titleHeight();
     const qreal frame = max ? 0 : Frame;
-    const qreal r = max ? 0 : m_radius;
+    [[maybe_unused]] const qreal r = max ? 0 : m_radius;
     setBorders(QMarginsF(frame, title, frame, frame));
     setResizeOnlyBorders(max ? QMarginsF() : QMarginsF(5, 5, 5, 5));
 #ifdef PACOS_HAVE_BORDER_RADIUS
@@ -128,6 +128,31 @@ void Decoration::updateShadow()
     setShadow(window()->isActive() ? m_activeShadow : m_inactiveShadow);
 }
 
+// Before Plasma 6.5 KWin cannot round the window contents, so the lower
+// corners of the frame and shadow stay square to meet them.
+#ifdef PACOS_HAVE_BORDER_RADIUS
+static constexpr bool RoundedBottom = true;
+#else
+static constexpr bool RoundedBottom = false;
+#endif
+
+// A rectangle with corner radius top above and bottom below.
+static QPainterPath roundedRect(const QRectF &rect, qreal top, qreal bottom)
+{
+    QPainterPath path;
+    const QRectF r = rect;
+    path.moveTo(r.left(), r.top() + top);
+    path.arcTo(QRectF(r.left(), r.top(), 2 * top, 2 * top), 180, -90);
+    path.lineTo(r.right() - top, r.top());
+    path.arcTo(QRectF(r.right() - 2 * top, r.top(), 2 * top, 2 * top), 90, -90);
+    path.lineTo(r.right(), r.bottom() - bottom);
+    path.arcTo(QRectF(r.right() - 2 * bottom, r.bottom() - 2 * bottom, 2 * bottom, 2 * bottom), 0, -90);
+    path.lineTo(r.left() + bottom, r.bottom());
+    path.arcTo(QRectF(r.left(), r.bottom() - 2 * bottom, 2 * bottom, 2 * bottom), 270, -90);
+    path.closeSubpath();
+    return path;
+}
+
 std::shared_ptr<KDecoration3::DecorationShadow> Decoration::makeShadow(qreal strength) const
 {
     // One image holding the nine tiles; the 1x1 centre is stretched by KWin.
@@ -149,7 +174,7 @@ std::shared_ptr<KDecoration3::DecorationShadow> Decoration::makeShadow(qreal str
             p.setBrush(QColor(0, 0, 0, qBound(0, int(alpha * 255), 255)));
             const QRectF r = QRectF(ShadowPad, ShadowPad + 8, size - 2 * ShadowPad, size - 2 * ShadowPad - 8)
                                  .adjusted(-i, -i, i, i);
-            p.drawRoundedRect(r, radius + i, radius + i);
+            p.drawPath(roundedRect(r, radius + i, (RoundedBottom ? radius : 0) + i));
         }
     }
     auto shadow = std::make_shared<KDecoration3::DecorationShadow>();
@@ -171,8 +196,7 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
     painter->setRenderHint(QPainter::Antialiasing);
     const QColor frameColor = w->color(active ? ColorGroup::Active : ColorGroup::Inactive, ColorRole::TitleBar);
     // Title bar and frame in one rounded shape; the client covers the middle.
-    QPainterPath path;
-    path.addRoundedRect(outer, r, r);
+    const QPainterPath path = roundedRect(outer, r, RoundedBottom ? r : 0);
     painter->setPen(Qt::NoPen);
     painter->setBrush(frameColor);
     painter->drawPath(path);
