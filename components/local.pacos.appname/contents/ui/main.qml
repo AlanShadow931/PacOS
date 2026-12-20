@@ -58,13 +58,16 @@ PlasmoidItem {
             // A widget shown in full on the panel (global menu, pager) is
             // always expanded; only one shown as an icon opens a popup. The
             // system tray is shown in full and keeps the state of its own
-            // popup in systemTrayState.
+            // popup in systemTrayState; in Plasma 6.3 the panel's item
+            // is a wrapper that holds the tray in internalSystray.
             readonly property bool open: {
                 if (item === null || item === root) {
                     return false;
                 }
-                if (item.systemTrayState) {
-                    return item.systemTrayState.expanded === true;
+                const tray = item.systemTrayState ? item : item.internalSystray;
+                if (tray) {
+                    return tray.systemTrayState ? tray.systemTrayState.expanded === true
+                                                : tray.expanded === true;
                 }
                 return item.expanded === true && item.compactRepresentationItem !== null
                     && item.compactRepresentationItem.visible;
