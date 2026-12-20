@@ -81,6 +81,24 @@ msgstr "选择…"
 msgid "Reset to Default"
 msgstr "重置为默认值"
 
+msgid "File Manager"
+msgstr "文件管理器"
+
+msgid "New File Manager Window"
+msgstr "新建文件管理器窗口"
+
+msgid "Hide %1"
+msgstr "隐藏 %1"
+
+msgid "Hide Others"
+msgstr "隐藏其他"
+
+msgid "Show All"
+msgstr "全部显示"
+
+msgid "Quit %1"
+msgstr "退出 %1"
+
 msgid "Dock size:"
 msgstr "Dock 大小："
 

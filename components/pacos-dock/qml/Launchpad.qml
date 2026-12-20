@@ -16,6 +16,9 @@ Window {
     color: "transparent"
     visible: false
     title: i18n("PacOS Launchpad")
+    // main.cpp owns the local.pacos.Launchpad D-Bus name while this is
+    // open, so the App name widget in the top bar keeps the last app.
+    objectName: "pacosLaunchpad"
 
     // Full screen, under the Dock, which rises above it while it is open
     // so apps can be dragged onto it.

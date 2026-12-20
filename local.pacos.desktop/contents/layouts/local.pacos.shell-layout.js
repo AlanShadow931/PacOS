@@ -9,7 +9,7 @@ top.floatingApplets = false;
 top.opacity = "translucent";
 top.hiding = "none";
 [
-    "local.pacos.systemmenu", "org.kde.plasma.appmenu", "org.kde.plasma.panelspacer",
+    "local.pacos.systemmenu", "local.pacos.appname", "org.kde.plasma.appmenu", "org.kde.plasma.panelspacer",
     "org.kde.plasma.pager", "org.kde.plasma.marginsseparator", "org.kde.plasma.systemtray",
     "org.kde.plasma.digitalclock", "org.kde.plasma.showdesktop"
 ].forEach(function(id) { top.addWidget(id); });

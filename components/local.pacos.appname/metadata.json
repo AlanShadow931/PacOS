@@ -1,0 +1,17 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "local.pacos.appname",
+    "Name": "PacOS App Name",
+    "Description": "The active app's name in bold, with the macOS app menu",
+    "Icon": "application-menu",
+    "Version": "0.1.0",
+    "License": "GPL-3.0-or-later",
+    "Category": "Windows and Tasks",
+    "Name[zh_CN]": "PacOS 应用名称",
+    "Name[zh_TW]": "PacOS App 名稱",
+    "Description[zh_CN]": "以粗体显示当前应用名称，并提供 macOS 风格的应用菜单",
+    "Description[zh_TW]": "以粗體顯示目前 App 的名稱，並提供 macOS 風格的 App 選單"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

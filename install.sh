@@ -76,6 +76,7 @@ kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key SpacePrefix "$spac
 
 install_package Plasma/Applet local.pacos.dock plasma/plasmoids "$root/components/local.pacos.dock"
 install_package Plasma/Applet local.pacos.systemmenu plasma/plasmoids "$root/components/local.pacos.systemmenu"
+install_package Plasma/Applet local.pacos.appname plasma/plasmoids "$root/components/local.pacos.appname"
 install_package Plasma/Shell local.pacos.shell plasma/shells "$root/components/local.pacos.shell"
 install_package KWin/Script pacos-spaces kwin/scripts "$root/components/pacos-spaces"
 python3 "$root/components/pacos-glass/build.py" /usr/share/plasma/desktoptheme/default "$data/plasma/desktoptheme/pacos-glass"

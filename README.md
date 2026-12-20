@@ -12,6 +12,7 @@ PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, 
 | --- | --- |
 | PacOS Dock | Searchable launcher, pinned and recent apps, magnification, animated reordering |
 | PacOS System Menu | The macOS Apple menu: About This Computer, settings, recent items, Force Quit, sleep, restart, shut down, lock and log out; built on the cascading menus of Plasma's Application Menu (Kicker) |
+| PacOS App Name | The bold name of the active app beside the system menu, as in the macOS menu bar, with an app menu to hide it, hide the others, show all and quit; on the desktop it reads "File Manager", like Finder. It keeps the last app while a top-bar popup or the launchpad is open |
 | PacOS Desktop | Panel geometry, aligned reveal edge, native KWin blur |
 | PacOS Spaces | Dedicated desktops for maximized windows, window routing |
 | PacOS Window Decoration | Native C++ (KDecoration3) decoration with concentric corners: the title bar is twice the corner radius tall, so the first red/yellow/green light sits at the centre of the corner arc, and a 1 px frame keeps the client corners concentric. The QML Aurorae decoration derived from KDE Plastik remains as a fallback |

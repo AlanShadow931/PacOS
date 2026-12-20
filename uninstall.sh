@@ -116,6 +116,7 @@ remove_package Plasma/LookAndFeel local.pacos.desktop plasma/look-and-feel
 remove_package Plasma/Shell local.pacos.shell plasma/shells
 remove_package Plasma/Applet local.pacos.dock plasma/plasmoids
 remove_package Plasma/Applet local.pacos.systemmenu plasma/plasmoids
+remove_package Plasma/Applet local.pacos.appname plasma/plasmoids
 remove_package KWin/Script pacos-spaces kwin/scripts
 
 echo 'Removing PacOS files'

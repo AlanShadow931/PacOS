@@ -2,6 +2,7 @@
 #include <KLocalizedQmlContext>
 #include <KLocalizedString>
 #include <QApplication>
+#include <QDBusConnection>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
 #include <QScreen>
@@ -47,6 +48,19 @@ int main(int argc, char *argv[])
         QObject::connect(dock, &QWindow::visibleChanged, dock, [restore](bool visible) {
             if (!visible)
                 restore();
+        });
+    }
+    // Own a D-Bus name while the launchpad is open. Its surface takes the
+    // keyboard but is no task, so the App name widget in the top bar would
+    // otherwise take it for the desktop and name the file manager.
+    auto *launchpad = dock ? dock->findChild<QWindow *>(QStringLiteral("pacosLaunchpad")) : nullptr;
+    if (launchpad) {
+        QObject::connect(launchpad, &QWindow::visibleChanged, launchpad, [](bool visible) {
+            const QString name = QStringLiteral("local.pacos.Launchpad");
+            if (visible)
+                QDBusConnection::sessionBus().registerService(name);
+            else
+                QDBusConnection::sessionBus().unregisterService(name);
         });
     }
     return app.exec();
