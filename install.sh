@@ -217,7 +217,11 @@ disable_legacy_script() {
 }
 
 if $apply; then
-    active_shell=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.shell)
+    # plasmashell reports its shell over D-Bus only since Plasma 6.4; before
+    # that, read the configured one (empty means Plasma's default).
+    active_shell=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.shell 2>/dev/null) \
+        || active_shell=$(kreadconfig6 --file plasmashellrc --group Shell --key ShellPackage)
+    active_shell=${active_shell:-org.kde.plasma.desktop}
 
     if [[ "$active_shell" == local.asomya.desktop ]] && ! $reset_layout; then
         # Stop the old shell so it flushes its latest layout before copying it.
