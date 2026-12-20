@@ -446,7 +446,6 @@ PlasmoidItem {
                             showAllAppsCategorized: false
                             showRecentApps: false
                             showRecentDocs: false
-                            showRecentFolders: false
                             showPowerSession: false
                             showFavoritesPlaceholder: false
                             appletInterface: root
