@@ -1,16 +1,24 @@
 {
   "KPackageStructure": "Plasma/Applet",
   "KPlugin": {
+    "Authors": [
+      { "Name": "Eike Hein", "Email": "hein@kde.org" },
+      { "Name": "Asomya" }
+    ],
     "Id": "local.pacos.systemmenu",
     "Name": "PacOS System Menu",
-    "Description": "System shortcuts, recent items and native session actions",
-    "Icon": "computer-symbolic",
+    "Description": "The macOS Apple menu, built on Plasma's Application Menu",
+    "Icon": "start-here-kde-symbolic",
     "Version": "0.1.0",
-    "License": "GPL-3.0-or-later",
+    "License": "GPL-2.0-or-later",
+    "Category": "Application Launchers",
     "Name[zh_CN]": "PacOS 系统菜单",
     "Name[zh_TW]": "PacOS 系統選單",
-    "Description[zh_CN]": "系统快捷方式、最近项目与会话操作",
-    "Description[zh_TW]": "系統捷徑、最近項目與工作階段操作"
+    "Description[zh_CN]": "以 Plasma 应用程序菜单打造的 macOS 苹果菜单",
+    "Description[zh_TW]": "以 Plasma 應用程式選單打造的 macOS 蘋果選單"
   },
-  "X-Plasma-API-Minimum-Version": "6.0"
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Plasma-Provides": [
+    "org.kde.plasma.launchermenu"
+  ]
 }

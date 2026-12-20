@@ -39,9 +39,6 @@ msgstr "搜索 App"
 msgid "Show Categories"
 msgstr "显示分类"
 
-msgid "PacOS System Menu"
-msgstr "PacOS 系统菜单"
-
 msgid "About This Computer"
 msgstr "关于本机"
 
@@ -51,20 +48,38 @@ msgstr "系统设置…"
 msgid "Software Center…"
 msgstr "软件中心…"
 
-msgid "System Monitor…"
-msgstr "系统监视器…"
+msgid "Recent Items"
+msgstr "最近使用的项目"
 
-msgid "Recent Items…"
-msgstr "最近使用的项目…"
+msgid "Force Quit…"
+msgstr "强制退出…"
 
-msgid "Force Quit App…"
-msgstr "强制退出 App…"
+msgid "Sleep"
+msgstr "睡眠"
 
-msgid "Back to System Menu"
-msgstr "返回系统菜单"
+msgid "Restart…"
+msgstr "重新启动…"
 
-msgid "No Recent Items"
-msgstr "暂无最近使用的项目"
+msgid "Shut Down…"
+msgstr "关机…"
+
+msgid "Lock Screen"
+msgstr "锁定屏幕"
+
+msgid "Log Out…"
+msgstr "注销…"
+
+msgid "General"
+msgstr "常规"
+
+msgid "Icon:"
+msgstr "图标："
+
+msgid "Choose…"
+msgstr "选择…"
+
+msgid "Reset to Default"
+msgstr "重置为默认值"
 
 msgid "Dock size:"
 msgstr "Dock 大小："

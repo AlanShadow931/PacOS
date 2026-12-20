@@ -6,7 +6,7 @@ The first public version of PacOS, a modular macOS-inspired desktop for KDE Plas
 
 ### Desktop
 
-- PacOS Desktop shell with a top panel and PacOS System Menu: system shortcuts, recent items and a force-quit selector.
+- PacOS Desktop shell with a top panel and PacOS System Menu: the items of the macOS Apple menu, on the cascading menus of Plasma's Application Menu (Kicker).
 - PacOS Spaces KWin script. A maximized window gets a desktop of its own. Windows that are not maximized can only be moved up to the top of the Dock.
 - PacOS Glass Plasma style: translucent panel and dialog backgrounds generated from the installed Breeze style.
 
