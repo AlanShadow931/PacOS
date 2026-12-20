@@ -242,6 +242,12 @@ if $apply; then
     else
         disable_legacy_script
         kwriteconfig6 --file plasmashellrc --group Shell --key ShellPackage local.pacos.shell
+        # A shell without a layout of its own yet builds its first panels from
+        # the current look-and-feel. Select PacOS's before Plasma restarts, or
+        # it gets Plasma's single default panel instead of the top bar and Dock.
+        if [[ ! -s "$config/plasma-local.pacos.shell-appletsrc" ]]; then
+            kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage local.pacos.desktop
+        fi
         if [[ "$active_shell" != local.pacos.shell ]]; then
             systemctl --user restart plasma-plasmashell.service
         fi
