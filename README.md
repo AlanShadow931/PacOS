@@ -58,7 +58,7 @@ The native decoration, the standalone Dock and its System Settings pages, and th
 KDE neon and Debian 13 (package names checked against both archives):
 
 ```bash
-sudo apt install build-essential cmake extra-cmake-modules qt6-base-dev qt6-declarative-dev qt6-wayland-dev libkdecorations3-dev libplasma-dev liblayershellqtinterface-dev libkf6config-dev libkf6coreaddons-dev libkf6i18n-dev libkf6windowsystem-dev libkf6kcmutils-dev
+sudo apt install build-essential cmake extra-cmake-modules gettext qt6-base-dev qt6-declarative-dev qt6-wayland-dev libkdecorations3-dev libplasma-dev liblayershellqtinterface-dev libkf6config-dev libkf6coreaddons-dev libkf6i18n-dev libkf6windowsystem-dev libkf6kcmutils-dev
 ```
 
 Add `kwin-dev` for `--inner-corners`.
