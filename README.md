@@ -62,7 +62,7 @@ qdbus6 org.kde.KWin /KWin reconfigure
 
 ## Languages
 
-The interface is in English, Traditional Chinese and Simplified Chinese, following the language set in System Settings. The translations are in `po/` and are compiled by the installer with `msgfmt` (gettext) into `~/.local/share/locale`; without `msgfmt` PacOS is shown in English. KWin scripts cannot translate, so the installer names PacOS Spaces desktops for the current language (`Space · `, `獨享 · ` or `独享 · `); run it again after changing the language.
+The interface is in English, Traditional Chinese and Simplified Chinese, following the language set in System Settings. The translations are in `po/` and are compiled by the installer into `~/.local/share/locale`, with `msgfmt` (gettext) when it is installed and otherwise with `scripts/compile-po.py`. KWin scripts cannot translate, so the installer names PacOS Spaces desktops for the current language (`Space · `, `獨享 · ` or `独享 · `); run it again after changing the language.
 
 ## Uninstallation
 

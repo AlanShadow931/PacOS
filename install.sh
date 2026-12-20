@@ -52,15 +52,16 @@ install_package() {
 
 # Interface translations, shared by the plasmoids, the standalone Dock and the
 # System Settings pages (domain "pacos"); English is built in.
-if command -v msgfmt >/dev/null; then
-    for po in "$root"/po/*.po; do
-        lang=$(basename "$po" .po)
-        mkdir -p "$data/locale/$lang/LC_MESSAGES"
+# msgfmt (gettext) when installed, otherwise the bundled Python compiler.
+for po in "$root"/po/*.po; do
+    lang=$(basename "$po" .po)
+    mkdir -p "$data/locale/$lang/LC_MESSAGES"
+    if command -v msgfmt >/dev/null; then
         msgfmt -o "$data/locale/$lang/LC_MESSAGES/pacos.mo" "$po"
-    done
-else
-    echo 'msgfmt (gettext) not found: PacOS is shown in English.' >&2
-fi
+    else
+        python3 "$root/scripts/compile-po.py" "$po" "$data/locale/$lang/LC_MESSAGES/pacos.mo"
+    fi
+done
 # KWin scripts cannot translate: name PacOS Spaces desktops for the language
 # Plasma uses.
 language=$(kreadconfig6 --file plasma-localerc --group Translations --key LANGUAGE 2>/dev/null || true)
