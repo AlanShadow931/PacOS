@@ -92,9 +92,11 @@ plugin_root="$HOME/.local/lib/qt6/plugins"
 # Configure and build a CMake project quietly. On failure the full output stays
 # in BUILD-DIR.log and its last lines are shown.
 cmake_warned=false
+# Why a component was skipped; already said once when cmake is missing.
+not_built() { $cmake_warned || echo "$1" >&2; }
 cmake_build() { # source-dir build-dir
     if ! command -v cmake >/dev/null; then
-        $cmake_warned || echo 'cmake not found: the C++ components are skipped. Install the packages under "Build dependencies" in README.md.' >&2
+        $cmake_warned || echo 'cmake not found: the C++ components are skipped, so PacOS uses the QML decoration and the Plasma Dock. Install the packages under "Build dependencies" in README.md.' >&2
         cmake_warned=true
         return 1
     fi
@@ -134,7 +136,7 @@ if $want_native; then
     if build_plugin "$root/components/pacos-decoration" org.kde.pacos.so org.kde.kdecoration3; then
         native_decoration=true
     else
-        echo 'Native PacOS decoration not built (needs cmake, a C++ compiler and KDecoration3 headers); using the QML decoration. See "Build dependencies" in README.md.' >&2
+        not_built 'Native PacOS decoration not built (needs cmake, a C++ compiler and KDecoration3 headers); using the QML decoration. See "Build dependencies" in README.md.'
     fi
 fi
 if $want_corners; then
@@ -143,7 +145,7 @@ if $want_corners; then
         # The decoration keeps a thin frame when the effect rounds the client.
         kwriteconfig6 --file auroraerc --group kwin4_decoration_qml_pacos --key innerCorners true
     else
-        echo 'PacOS Inner Corners not built (needs cmake, a C++ compiler and KWin/KDecoration3 headers).' >&2
+        not_built 'PacOS Inner Corners not built (needs cmake, a C++ compiler and KWin/KDecoration3 headers).'
     fi
 fi
 if $native_decoration || $inner_corners; then ensure_plugin_path; fi
@@ -163,7 +165,7 @@ if $want_dock_input; then
         printf '[Service]\nEnvironment=QML_IMPORT_PATH=%%h/.local/lib/qt6/qml\n' > "$dropins/zz-pacos.conf"
         systemctl --user daemon-reload
     else
-        echo 'PacOS Dock input helper not built (needs cmake, a C++ compiler and Qt 6 Quick headers); the Dock still works.' >&2
+        not_built 'PacOS Dock input helper not built (needs cmake, a C++ compiler and Qt 6 Quick headers); the Dock still works.'
     fi
 fi
 
@@ -199,10 +201,10 @@ if $want_standalone_dock; then
             cp "$root/components/pacos-kcm/settings-pacos.desktop" "$data/systemsettings/categories/"
             ensure_plugin_path
         else
-            echo 'PacOS settings pages not built (needs the KF6 KCMUtils headers); the Dock still works.' >&2
+            not_built 'PacOS settings pages not built (needs the KF6 KCMUtils headers); the Dock still works.'
         fi
     else
-        echo 'PacOS standalone Dock not built (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers); keeping the Plasma Dock. See "Build dependencies" in README.md.' >&2
+        not_built 'PacOS standalone Dock not built (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers); keeping the Plasma Dock. See "Build dependencies" in README.md.'
     fi
 fi
 
