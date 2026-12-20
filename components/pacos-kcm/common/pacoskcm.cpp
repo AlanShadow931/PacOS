@@ -68,8 +68,18 @@ void PacosKcm::load()
     KSharedConfig::openConfig(QStringLiteral("pacos-dockrc"))->reparseConfiguration();
     const KConfigGroup group = dockGroup();
     QVariantMap values;
-    for (const Entry &entry : m_entries)
-        values[entry.key] = group.readEntry(entry.key.toUtf8().constData(), entry.defaultValue);
+    for (const Entry &entry : m_entries) {
+        const QByteArray name = entry.key.toUtf8();
+        const char *key = name.constData();
+        if (entry.flag) {
+            values[entry.key] = group.readEntry(key, entry.defaultValue != 0) ? 1 : 0;
+        } else if (!entry.choices.isEmpty()) {
+            const int index = entry.choices.indexOf(group.readEntry(key, entry.choices.value(entry.defaultValue)));
+            values[entry.key] = index >= 0 ? index : entry.defaultValue;
+        } else {
+            values[entry.key] = group.readEntry(key, entry.defaultValue);
+        }
+    }
     m_saved = bounded(values);
     setValues(m_saved);
 }
@@ -78,8 +88,16 @@ void PacosKcm::save()
 {
     KConfigGroup group = dockGroup();
     const auto flags = KConfig::Notify | KConfig::Persistent;
-    for (const Entry &entry : m_entries)
-        group.writeEntry(entry.key.toUtf8().constData(), m_values.value(entry.key).toInt(), flags);
+    for (const Entry &entry : m_entries) {
+        const QByteArray key = entry.key.toUtf8();
+        const int value = m_values.value(entry.key).toInt();
+        if (entry.flag)
+            group.writeEntry(key.constData(), value != 0, flags);
+        else if (!entry.choices.isEmpty())
+            group.writeEntry(key.constData(), entry.choices.value(value), flags);
+        else
+            group.writeEntry(key.constData(), value, flags);
+    }
     writeNow(group);
     m_saved = m_values;
     setValues(m_values);

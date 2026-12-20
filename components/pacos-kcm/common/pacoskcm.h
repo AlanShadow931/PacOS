@@ -2,12 +2,14 @@
 #pragma once
 
 #include <KQuickConfigModule>
+#include <QStringList>
 #include <QVariantMap>
 
-// A System Settings page over whole-number settings in the [General] group
-// of ~/.config/pacos-dockrc. It writes them with change notification, so
-// the running Dock follows on Apply. QML reads kcm.values.<key> and calls
-// kcm.set("<key>", value).
+// A System Settings page over settings in the [General] group of
+// ~/.config/pacos-dockrc: whole numbers, switches and choices. It writes
+// them with change notification, so the running Dock follows on Apply. QML
+// reads kcm.values.<key> and calls kcm.set("<key>", value); a switch's
+// value is 0 or 1 and a choice's is the index of its word.
 class PacosKcm : public KQuickConfigModule
 {
     Q_OBJECT
@@ -19,7 +21,19 @@ public:
         int defaultValue;
         int minimum;
         int maximum;
+        // Stored as true/false rather than a number.
+        bool flag = false;
+        // Stored as one of these words; the value is its index.
+        QStringList choices = {};
     };
+    static Entry flag(const QString &key, bool defaultValue)
+    {
+        return {key, defaultValue ? 1 : 0, 0, 1, true};
+    }
+    static Entry choice(const QString &key, const QStringList &choices, int defaultValue = 0)
+    {
+        return {key, defaultValue, 0, int(choices.size()) - 1, false, choices};
+    }
 
     PacosKcm(QObject *parent, const KPluginMetaData &data, QList<Entry> entries);
 

@@ -25,6 +25,12 @@ class DockConfig : public QObject
     // reaches the screen edge.
     Q_PROPERTY(QString visibility READ visibility WRITE setVisibility NOTIFY visibilityChanged)
     Q_PROPERTY(bool launcherCategories READ launcherCategories WRITE setLauncherCategories NOTIFY launcherCategoriesChanged)
+    // Screen edge the Dock sits on: "bottom", "left" or "right".
+    Q_PROPERTY(QString position READ position NOTIFY positionChanged)
+    // Recently used apps after the pinned ones, as macOS shows them.
+    Q_PROPERTY(bool showRecent READ showRecent NOTIFY showRecentChanged)
+    // A dot under the icon of each open app.
+    Q_PROPERTY(bool showIndicators READ showIndicators NOTIFY showIndicatorsChanged)
     // Opacity of the Dock and launchpad glass, in percent (20-100).
     Q_PROPERTY(int glassOpacity READ glassOpacity WRITE setGlassOpacity NOTIFY glassOpacityChanged)
     // Corner radius of the PacOS window decoration (pacosdecorationrc), so
@@ -47,6 +53,9 @@ public:
     void setVisibility(const QString &visibility);
     bool launcherCategories() const;
     void setLauncherCategories(bool categories);
+    QString position() const;
+    bool showRecent() const;
+    bool showIndicators() const;
     int glassOpacity() const;
     void setGlassOpacity(int opacity);
     int cornerRadius() const;
@@ -60,6 +69,9 @@ Q_SIGNALS:
     void magnificationSizeChanged();
     void visibilityChanged();
     void launcherCategoriesChanged();
+    void positionChanged();
+    void showRecentChanged();
+    void showIndicatorsChanged();
     void glassOpacityChanged();
     void cornerRadiusChanged();
 

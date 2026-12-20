@@ -37,11 +37,70 @@ KCM.SimpleKCM {
             }
         }
 
+        Item {
+            Kirigami.FormData.isSection: true
+        }
+
+        // Left, Bottom, Right, in screen order; stored as bottom, left, right.
+        RowLayout {
+            Kirigami.FormData.label: i18nd("pacos", "Position on screen:")
+            QQC2.ButtonGroup { id: positionGroup }
+            Repeater {
+                model: [
+                    {text: i18nd("pacos", "Left"), index: 1},
+                    {text: i18nd("pacos", "Bottom"), index: 0},
+                    {text: i18nd("pacos", "Right"), index: 2}
+                ]
+                delegate: QQC2.RadioButton {
+                    required property var modelData
+                    text: modelData.text
+                    QQC2.ButtonGroup.group: positionGroup
+                    checked: kcm.values.position === modelData.index
+                    onToggled: if (checked) kcm.set("position", modelData.index)
+                }
+            }
+        }
+
+        QQC2.ComboBox {
+            Kirigami.FormData.label: i18nd("pacos", "Visibility:")
+            model: [
+                i18nd("pacos", "Hide only on a Space"),
+                i18nd("pacos", "Always show"),
+                i18nd("pacos", "Automatically hide and show")
+            ]
+            currentIndex: kcm.values.visibility
+            onActivated: index => kcm.set("visibility", index)
+        }
+
+        Item {
+            Kirigami.FormData.isSection: true
+        }
+
+        QQC2.CheckBox {
+            Kirigami.FormData.label: i18nd("pacos", "Dock:")
+            text: i18nd("pacos", "Show indicators for open apps")
+            checked: kcm.values.showIndicators === 1
+            onToggled: kcm.set("showIndicators", checked ? 1 : 0)
+        }
+
+        QQC2.CheckBox {
+            text: i18nd("pacos", "Show recent apps in Dock")
+            checked: kcm.values.showRecent === 1
+            onToggled: kcm.set("showRecent", checked ? 1 : 0)
+        }
+
+        QQC2.CheckBox {
+            Kirigami.FormData.label: i18nd("pacos", "Launchpad:")
+            text: i18nd("pacos", "Group apps by category")
+            checked: kcm.values.launcherCategories === 1
+            onToggled: kcm.set("launcherCategories", checked ? 1 : 0)
+        }
+
         QQC2.Label {
             Layout.maximumWidth: Kirigami.Units.gridUnit * 22
             wrapMode: Text.Wrap
             opacity: 0.7
-            text: i18nd("pacos", "The Dock updates as soon as you click Apply. When the screen is too narrow, the Dock shrinks its icons to fit.")
+            text: i18nd("pacos", "The Dock updates as soon as you click Apply. When the screen edge is too short, the Dock shrinks its icons to fit.")
         }
     }
 }

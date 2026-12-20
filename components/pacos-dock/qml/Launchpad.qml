@@ -15,7 +15,7 @@ Window {
     required property Item dock
     color: "transparent"
     visible: false
-    title: i18n("PacOS Launchpad")
+    title: i18n("Launchpad")
     // main.cpp owns the local.pacos.Launchpad D-Bus name while this is
     // open, so the App name widget in the top bar keeps the last app.
     objectName: "pacosLaunchpad"
@@ -185,7 +185,8 @@ Window {
                     }
                     Controls.TextField {
                         id: searchField
-                        width: Math.min(340, Math.max(140, parent.width - 2 * (categorySwitch.implicitWidth + 24)))
+                        // Clear of the back button, which names the open category.
+                        width: Math.min(340, Math.max(140, parent.width - 2 * 180))
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
                         placeholderText: i18n("Search Apps")
@@ -193,18 +194,6 @@ Window {
                         onTextChanged: appGrid.positionViewAtBeginning()
                         onAccepted: if (page.searching) page.launchSearchResult(0)
                         Keys.onEscapePressed: launcher.visible = false
-                    }
-                    Controls.Switch {
-                        id: categorySwitch
-                        text: i18n("Show Categories")
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        checked: page.categoriesMode
-                        onToggled: {
-                            if (DockConfig.launcherCategories === checked && page.categoryStack.length > 0)
-                                page.refreshApplications()
-                            DockConfig.launcherCategories = checked
-                        }
                     }
                 }
                 GridView {

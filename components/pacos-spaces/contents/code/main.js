@@ -138,16 +138,22 @@ function join(w) {
 }
 // An ordinary window stays within the work area: after it is moved, resized
 // or placed, its bottom edge is pulled back above a Dock that reserves the
-// screen bottom. Maximized windows have their own desktop and are left alone.
+// screen bottom, and its sides out of a Dock that reserves the left or right
+// edge. Maximized windows have their own desktop and are left alone.
 function keepInWorkArea(w) {
     // Layer-shell surfaces (the Dock itself) also report normalWindow, but
     // cannot be moved; they are placed by their anchors.
     if(!w || !w.normalWindow || !w.moveable || w.specialWindow || w.fullScreen || w.maximizeMode!==0 || record(w) || isExcluded(w)) return;
-    const a=workspace.clientArea(KWin.MaximizeArea,w), g=w.frameGeometry;
-    const bottom=a.y+a.height;
-    if(g.y+g.height<=bottom) return;
-    const height=Math.min(g.height,a.height);
-    w.frameGeometry={x:g.x,y:Math.max(a.y,bottom-height),width:g.width,height:height};
+    const a=workspace.clientArea(KWin.MaximizeArea,w), s=workspace.clientArea(KWin.ScreenArea,w), g=w.frameGeometry;
+    let x=g.x, y=g.y, width=g.width, height=g.height;
+    const bottom=a.y+a.height, right=a.x+a.width;
+    if(y+height>bottom){height=Math.min(height,a.height); y=Math.max(a.y,bottom-height);}
+    // Only an edge something reserves: elsewhere a window may hang off the
+    // screen side, as before.
+    if(a.x>s.x && x<a.x){width=Math.min(width,a.width); x=a.x;}
+    if(right<s.x+s.width && x+width>right){width=Math.min(width,a.width); x=Math.max(a.x,right-width);}
+    if(x===g.x && y===g.y && width===g.width && height===g.height) return;
+    w.frameGeometry={x:x,y:y,width:width,height:height};
 }
 function watch(w) {
     if(!w.normalWindow || w.specialWindow) return;

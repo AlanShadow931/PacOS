@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// PacOS Dock as a layer-shell surface. The surface spans the bottom of the
-// screen at a fixed size and never resizes: hiding slides the content inside
-// it, and the input region (only the glass plate, or a thin strip on the
-// screen edge while hidden) decides where it takes the pointer.
+// PacOS Dock as a layer-shell surface. The surface spans one screen edge
+// (bottom, left or right) at a fixed size and never resizes: hiding slides
+// the content inside it, and the input region (only the glass plate, or a
+// thin strip on the screen edge while hidden) decides where it takes the
+// pointer. The content is laid out as a bottom Dock and turned onto the left
+// or right edge, with its icons and labels turned back upright.
 import QtQuick
 import QtQuick.Window
 import QtQuick.Controls as Controls
@@ -17,8 +19,8 @@ Window {
     id: win
     readonly property alias dock: dock
     color: "transparent"
-    width: Screen.width
-    height: dock.dockHeight
+    width: dock.vertical ? dock.dockHeight : Screen.width
+    height: dock.vertical ? Screen.height : dock.dockHeight
     title: "PacOS Dock"
     visible: true
 
@@ -28,24 +30,61 @@ Window {
     // Above the full-screen launchpad while it is open, so apps can be
     // dragged from it onto the Dock.
     LayerShell.Window.layer: launchpad.visible ? LayerShell.Window.LayerOverlay : LayerShell.Window.LayerTop
-    LayerShell.Window.anchors: LayerShell.Window.AnchorBottom | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
+    LayerShell.Window.anchors: dock.edge === "left"
+        ? LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
+        : dock.edge === "right"
+        ? LayerShell.Window.AnchorRight | LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
+        : LayerShell.Window.AnchorBottom | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
     // A shown Dock keeps windows clear of the plate: maximized windows end
-    // at its top. On a Spaces desktop the window gets the whole screen.
+    // at its edge. On a Spaces desktop the window gets the whole screen.
     LayerShell.Window.exclusionZone: dock.reserves ? dock.reservedHeight : 0
 
     Item {
         id: dock
-        anchors.fill: parent
+        // The screen edge, and the turn from a bottom Dock onto it: a
+        // quarter turn clockwise puts the bottom of the content on the left
+        // edge with its first icon at the top. For the right edge the
+        // content is first mirrored top to bottom, so the first icon stays
+        // at the top, as on macOS.
+        readonly property string edge: DockConfig.position
+        readonly property bool vertical: edge !== "bottom"
+        readonly property bool mirrored: edge === "right"
+        width: vertical ? win.height : win.width
+        height: vertical ? win.width : win.height
+        // Whole pixels, so icons at rest are not resampled.
+        x: Math.round((win.width - width) / 2)
+        y: Math.round((win.height - height) / 2)
+        // In this order: Qt Quick applies the rotation property before the
+        // transform list, so both steps live in the list.
+        transform: [
+            Scale {
+                origin.x: dock.width / 2
+                origin.y: dock.height / 2
+                yScale: dock.mirrored ? -1 : 1
+            },
+            Rotation {
+                origin.x: dock.width / 2
+                origin.y: dock.height / 2
+                angle: dock.vertical ? 90 : 0
+            }
+        ]
 
-        readonly property int recentLimit: 3
-        readonly property int count: tasks.count + recentApps.length + 2
+        readonly property int recentLimit: DockConfig.showRecent ? 3 : 0
+        onRecentLimitChanged: recentDelay.restart()
+        readonly property int count: tasks.count + sideRecents.count + 2
+        // Where the apps that are not kept in the Dock begin. As on macOS,
+        // with recent apps shown a divider sets them apart with the recent
+        // ones; otherwise they follow the kept apps.
+        readonly property int splitSlot: taskOrder.pinnedRows.length + 1
+        readonly property int dividerSlot: DockConfig.showRecent ? splitSlot : tasks.count + 1
         readonly property real gap: 7
         readonly property real separatorGap: 10
         readonly property real padding: 5
         readonly property real plateMargin: 0
-        // Room above the magnified icons for an app's name.
-        readonly property real labelSpace: 34
+        // Room above the magnified icons for an app's name; beside a Dock on
+        // a side edge the upright name lies across this room.
+        readonly property real labelSpace: vertical ? 220 : 34
         readonly property int reservedHeight: Math.ceil(plateHeight + plateMargin)
         readonly property real range: 2.2
         // Icons shrink when the row would not fit the screen, keeping room on
@@ -54,18 +93,26 @@ Window {
         readonly property real sideMargin: 16
         readonly property real magnifyReserve: range * 16 / 15
         readonly property int slots: count + (dropping ? 1 : 0)
-        readonly property real separatorsWidth: separatorGap * (recentApps.length ? 3 : 2)
+        readonly property real separatorsWidth: separatorGap * new Set([1, dividerSlot, count - 1]).size
+        // Magnification is off when its size is not above the icon size,
+        // as the settings page sets it; then a shrunken Dock must not grow
+        // its icons back to the set size either.
+        readonly property bool magnifies: DockConfig.magnificationSize > DockConfig.iconSize
         readonly property real fitSize: {
             const room = width - 2 * sideMargin - 24 - separatorsWidth + gap
+            if (!magnifies) return Math.floor((room - slots * gap) / slots)
             const peak = DockConfig.magnificationSize
             if (slots <= magnifyReserve + 1) return DockConfig.iconSize
             return Math.floor((room - slots * gap - magnifyReserve * peak) / (slots - magnifyReserve))
         }
         readonly property real baseSize: Math.max(16, Math.min(DockConfig.iconSize, fitSize))
-        readonly property real peakSize: Math.max(baseSize, DockConfig.magnificationSize)
+        readonly property real peakSize: magnifies ? Math.max(baseSize, DockConfig.magnificationSize) : baseSize
         readonly property real slot: baseSize + gap
         readonly property real baseWidth: slots * slot - gap + separatorsWidth
-        readonly property real plateHeight: baseSize + 2 * padding + 6
+        // The icon sits 7 px from the inner edge of the plate and 9 px from
+        // the outer one, where the open-app dot is. Beside a side Dock the
+        // plate is 2 px thicker, so the upright icon is centred in it.
+        readonly property real plateHeight: baseSize + 2 * padding + (vertical ? 8 : 6)
         readonly property real dockHeight: Math.ceil(labelSpace + peakSize + padding * 2 + 14 + plateMargin)
 
         // ---- visibility -----------------------------------------------------
@@ -134,7 +181,7 @@ Window {
         function updateDrag(x) {
             if (!dragging) return
             const firstCenter = (width - baseWidth) / 2 + slot + separatorGap + baseSize / 2
-            const lastCenter = firstCenter + (tasks.count - 1) * slot
+            const lastCenter = firstCenter + (taskOrder.pinnedRows.length - 1) * slot
             dragCenter = Math.max(firstCenter, Math.min(lastCenter, x - dragGrabOffset))
             dragTarget = 1 + Math.round((dragCenter - firstCenter) / slot)
         }
@@ -153,6 +200,68 @@ Window {
             settleDelay.restart()
         }
         property Item hoveredTile: null
+        // ---- bounce ---------------------------------------------------------
+        // Bounces are kept here by app and computed from the clock, not in
+        // the tiles: when an app's window appears, the task manager replaces
+        // its startup row, and the new tile picks the bounce up where it is
+        // now. A bounce that stops finishes its fall first.
+        property var bounces: ({})
+        property int bounceCount: 0
+        property real bounceTime: 0
+        property int nextTileId: 0
+        readonly property int bounceRise: 280
+        readonly property int bounceFall: 280
+        function bouncePeriod(e) { return bounceRise + bounceFall + (e.launch ? 60 : 700) }
+        function setBouncing(key, tileId, on, launch) {
+            const now = Date.now()
+            let e = bounces[key]
+            if (on) {
+                if (!e) {
+                    e = {start: now, holders: {}, stopAt: -1, launch: launch}
+                    bounces[key] = e
+                    bounceCount++
+                }
+                e.holders[tileId] = true
+                e.stopAt = -1
+                e.launch = launch
+            } else if (e) {
+                delete e.holders[tileId]
+                if (Object.keys(e.holders).length === 0 && e.stopAt < 0) {
+                    const into = (now - e.start) % bouncePeriod(e)
+                    e.stopAt = into >= bounceRise + bounceFall ? now : now - into + bounceRise + bounceFall
+                }
+            }
+            bounceTime = now
+        }
+        function liftFor(key, time) {
+            const e = bounces[key]
+            if (!e) return 0
+            const into = (time - e.start) % bouncePeriod(e)
+            const height = Math.round(baseSize * 0.5)
+            if (into < bounceRise) {
+                const q = 1 - into / bounceRise
+                return height * (1 - q * q)
+            }
+            if (into < bounceRise + bounceFall) {
+                const q = (into - bounceRise) / bounceFall
+                return height * (1 - q * q)
+            }
+            return 0
+        }
+        FrameAnimation {
+            running: dock.bounceCount > 0
+            onTriggered: {
+                const now = Date.now()
+                for (const key in dock.bounces) {
+                    const e = dock.bounces[key]
+                    if (e.stopAt >= 0 && now >= e.stopAt) {
+                        delete dock.bounces[key]
+                        dock.bounceCount--
+                    }
+                }
+                dock.bounceTime = now
+            }
+        }
         property var contextMenu: null
         readonly property real hitMargin: 4
         readonly property bool pointerOverPlate: hover.hovered
@@ -162,6 +271,9 @@ Window {
         property real amount: shown && !dragging && !settling && !dropping
             && (contextMenu !== null || hoveredTile !== null || pointerOverPlate) ? 1 : 0
         Behavior on amount { NumberAnimation { duration: 115; easing.type: Easing.OutCubic } }
+        // Nothing magnified or moving: icons are drawn at their own size, on
+        // whole pixels, so they stay sharp.
+        readonly property bool atRest: amount === 0 && !dragging && !settling && !dropping
 
         function trackTilePointer(tile, x, y) {
             if (contextMenu !== null) return
@@ -193,7 +305,7 @@ Window {
         }
 
         function separatorBefore(i) {
-            return i === 1 || i === tasks.count + 1 || i === count - 1
+            return i === 1 || i === dividerSlot || i === count - 1
         }
         // Sizes follow the pointer over the unscaled row, so moving icons
         // never shift the reference they are measured against.
@@ -203,13 +315,13 @@ Window {
             for (let i = 0; i < count; ++i) {
                 // The landing gap goes after the first separator but before
                 // the one that ends the task row.
-                if (i === gapAt && i === tasks.count + 1) { total += slot; baseline += slot }
+                if (i === gapAt && i === dividerSlot) { total += slot; baseline += slot }
                 if (separatorBefore(i)) {
                     separators.push(total - gap / 2 + separatorGap / 2)
                     total += separatorGap
                     baseline += separatorGap
                 }
-                if (i === gapAt && i !== tasks.count + 1) { total += slot; baseline += slot }
+                if (i === gapAt && i !== dividerSlot) { total += slot; baseline += slot }
                 const d = Math.min(1, Math.abs(cursor - (baseline + baseSize / 2)) / (range * slot))
                 const f = (1 - d * d) * (1 - d * d)
                 const size = baseSize + (peakSize - baseSize) * f * amount
@@ -239,6 +351,90 @@ Window {
             onLauncherListChanged: DockConfig.launchers = launcherList
         }
         property var recentApps: []
+        // The Dock's order: the apps kept in the Dock first, in their own
+        // order, then the open apps that are not kept and the recent ones.
+        // That second part keeps each app's place by its key: an app opened
+        // from the recent apps takes over its recent icon's place, and one
+        // that quits stays where it was as a recent app. slots[row] is a
+        // task row's place; a recent app's place is in sideRecents, which
+        // is changed one entry at a time so the other icons are kept.
+        property var taskOrder: ({slots: [], pinnedRows: []})
+        property var sideOrder: []
+        ListModel { id: sideRecents }
+        // Icons of the recent apps by key, read once by each icon.
+        property var recentIcons: ({})
+        function syncSideRecents(shown) {
+            for (let i = sideRecents.count - 1; i >= 0; i--) {
+                const key = sideRecents.get(i).key
+                if (!shown.some(e => e.key === key)) sideRecents.remove(i)
+            }
+            shown.forEach((e, i) => {
+                recentIcons[e.key] = e.icon
+                let at = -1
+                for (let j = i; j < sideRecents.count && at < 0; j++)
+                    if (sideRecents.get(j).key === e.key) at = j
+                if (at < 0) {
+                    sideRecents.insert(i, {key: e.key, label: e.label, url: e.url, place: e.place})
+                    return
+                }
+                if (at !== i) sideRecents.move(at, i, 1)
+                const item = sideRecents.get(i)
+                if (item.place !== e.place) sideRecents.setProperty(i, "place", e.place)
+                if (item.label !== e.label) sideRecents.setProperty(i, "label", e.label)
+                if (item.url !== e.url) sideRecents.setProperty(i, "url", e.url)
+            })
+        }
+        // Open apps that are not kept, by key, so one that quits can stay
+        // in its place until the recent apps are read again.
+        property var sideTasks: ({})
+        property var quitApps: ({})
+        function rebuildTaskOrder() {
+            const pinnedRows = [], others = [], slots = [], kept = new Set()
+            for (const url of tasks.launcherList) kept.add(keyFor(url))
+            for (let r = 0; r < taskReader.count; r++) {
+                const info = taskReader.objectAt(r)
+                if (info && info.pinned) {
+                    pinnedRows.push(r)
+                    kept.add(info.key); kept.add(info.appKey)
+                } else {
+                    others.push({row: r, key: info ? (info.key || info.appKey || "task:" + r) : "task:" + r,
+                                 info: info})
+                }
+            }
+            const taskKeys = new Set(others.map(o => o.key))
+            const tasksNow = {}
+            for (const o of others) {
+                if (o.info) tasksNow[o.key] = {key: o.key, row: -1, label: o.info.label, icon: o.info.icon,
+                                               url: o.info.url}
+            }
+            if (DockConfig.showRecent) {
+                for (const key in sideTasks)
+                    if (!taskKeys.has(key) && !kept.has(key)) quitApps[key] = sideTasks[key]
+            }
+            sideTasks = tasksNow
+            const recents = [], seen = new Set()
+            const candidates = recentApps.concat(Object.values(quitApps))
+            for (const e of candidates) {
+                if (!e.key || taskKeys.has(e.key) || kept.has(e.key) || seen.has(e.key)) continue
+                seen.add(e.key)
+                recents.push(e)
+            }
+            const order = sideOrder.filter(key => taskKeys.has(key) || seen.has(key))
+            for (const o of others) if (!order.includes(o.key)) order.push(o.key)
+            for (const e of recents) if (!order.includes(e.key)) order.push(e.key)
+            pinnedRows.forEach((row, place) => slots[row] = place)
+            for (const o of others) slots[o.row] = pinnedRows.length + order.indexOf(o.key)
+            const shown = recents.map(e => Object.assign({}, e, {place: pinnedRows.length + order.indexOf(e.key)}))
+            sideOrder = order
+            if (slots.join() !== taskOrder.slots.join() || pinnedRows.join() !== taskOrder.pinnedRows.join())
+                taskOrder = {slots: slots, pinnedRows: pinnedRows}
+            syncSideRecents(shown)
+        }
+        // The model row at a place among the kept apps.
+        function pinnedRowAt(place) {
+            const rows = taskOrder.pinnedRows
+            return rows.length ? rows[Math.max(0, Math.min(rows.length - 1, place))] : 0
+        }
         function keyFor(value) {
             let key = String(value || "").split("?")[0].replace(/^(applications:|file:\/\/)/, "")
             key = key.substring(key.lastIndexOf("/") + 1)
@@ -276,7 +472,7 @@ Window {
             // Measured on the row without the gap, so the gap cannot move it.
             const rowLeft = (width - (count * slot - gap + separatorsWidth)) / 2
             const b = x - rowLeft - slot - separatorGap
-            dropIndex = Math.max(0, Math.min(tasks.count, Math.round(b / slot)))
+            dropIndex = Math.max(0, Math.min(taskOrder.pinnedRows.length, Math.round(b / slot)))
         }
         function launcherRow(url) {
             const key = keyFor(url)
@@ -290,7 +486,7 @@ Window {
         function moveLauncher(url, index) {
             const row = launcherRow(url)
             if (row < 0) return
-            const target = Math.max(0, Math.min(tasks.count - 1, row < index ? index - 1 : index))
+            const target = pinnedRowAt(Math.max(0, Math.min(taskOrder.pinnedRows.length - 1, row < index ? index - 1 : index)))
             if (row !== target && tasks.move(row, target)) tasks.syncLaunchers()
         }
         function pinAt(urls, index) {
@@ -335,12 +531,17 @@ Window {
             if (amount > 0.02 || dragging || settling) { recentDelay.restart(); return }
             const blocked = new Set()
             for (const url of tasks.launcherList) blocked.add(keyFor(url))
+            // The open apps that are not kept share the three places after
+            // the divider with the recent ones.
+            let open = 0
             for (let i = 0; i < taskReader.count; i++) {
                 const info = taskReader.objectAt(i)
                 if (info) { blocked.add(info.key); blocked.add(info.appKey) }
+                if (info && !info.pinned) open++
             }
+            const limit = Math.max(0, recentLimit - open)
             const list = []
-            for (let i = 0; i < recentReader.count && list.length < recentLimit; i++) {
+            for (let i = 0; i < recentReader.count && list.length < limit; i++) {
                 const info = recentReader.objectAt(i)
                 if (!info || !info.key || blocked.has(info.key)) continue
                 blocked.add(info.key)
@@ -348,6 +549,8 @@ Window {
             }
             if (list.map(x => x.key + ":" + x.row).join("|") !== recentApps.map(x => x.key + ":" + x.row).join("|"))
                 recentApps = list
+            quitApps = ({})
+            rebuildTaskOrder()
         }
         Timer {
             id: recentDelay
@@ -365,11 +568,18 @@ Window {
                 required property var model
                 readonly property string key: dock.keyFor(model.LauncherUrlWithoutIcon || model.LauncherUrl)
                 readonly property string appKey: dock.keyFor(model.AppId)
-                onKeyChanged: recentDelay.restart()
+                readonly property bool pinned: model.IsLauncher === true || model.HasLauncher === true
+                readonly property string label: String(model.AppName || model.display || "")
+                readonly property var icon: model.decoration
+                readonly property string url: String(model.LauncherUrlWithoutIcon || model.LauncherUrl || "")
+                onKeyChanged: { recentDelay.restart(); Qt.callLater(dock.rebuildTaskOrder) }
                 onAppKeyChanged: recentDelay.restart()
+                onPinnedChanged: Qt.callLater(dock.rebuildTaskOrder)
             }
-            onObjectAdded: recentDelay.restart()
-            onObjectRemoved: recentDelay.restart()
+            // At once, so the Dock never draws a frame with the app gone
+            // and its recent icon not yet in its place.
+            onObjectAdded: { recentDelay.restart(); dock.rebuildTaskOrder() }
+            onObjectRemoved: { recentDelay.restart(); dock.rebuildTaskOrder() }
         }
         Instantiator {
             id: recentReader
@@ -388,9 +598,16 @@ Window {
             onObjectAdded: recentDelay.restart()
             onObjectRemoved: recentDelay.restart()
         }
+        onRecentAppsChanged: Qt.callLater(rebuildTaskOrder)
+        Connections {
+            target: DockConfig
+            function onShowRecentChanged() { dock.quitApps = ({}); Qt.callLater(dock.rebuildTaskOrder) }
+        }
         Connections {
             target: tasks
-            function onLauncherListChanged() { recentDelay.restart() }
+            function onLauncherListChanged() { recentDelay.restart(); Qt.callLater(dock.rebuildTaskOrder) }
+            function onRowsMoved() { Qt.callLater(dock.rebuildTaskOrder) }
+            function onModelReset() { Qt.callLater(dock.rebuildTaskOrder) }
         }
         Connections {
             target: recentModel
@@ -483,8 +700,16 @@ Window {
                                Kirigami.Theme.backgroundColor.b, 0.92)
                 border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g,
                                       Kirigami.Theme.textColor.b, 0.12)
-                x: tile ? Math.max(4, Math.min(dock.width - width - 4, tile.x + tile.width / 2 - width / 2)) : 0
-                y: tile ? Math.max(2, tile.y - height - 6) : 0
+                // Its extent along the row and toward the screen, once
+                // turned upright.
+                readonly property real across: dock.vertical ? height : width
+                readonly property real depth: dock.vertical ? width : height
+                readonly property real centerX: tile
+                    ? Math.max(4 + across / 2, Math.min(dock.width - across / 2 - 4, tile.x + tile.width / 2)) : 0
+                readonly property real centerY: tile ? Math.max(2 + depth / 2, tile.y - 6 - depth / 2) : 0
+                x: centerX - width / 2
+                y: centerY - height / 2
+                transform: [UprightTurn { target: nameLabel }, UprightMirror { target: nameLabel }]
                 z: 30
                 Text {
                     id: nameText
@@ -498,7 +723,7 @@ Window {
                 slotIndex: 0
                 iconSource: Qt.resolvedUrl("launchpad.svg")
                 id: launcherTile
-                label: i18n("PacOS Launchpad")
+                label: i18n("Launchpad")
                 onActivate: (button, px, py) => {
                     if (button === Qt.RightButton)
                         dock.openContextMenu(launcherMenu, launcherTile, px, py)
@@ -519,7 +744,8 @@ Window {
                     required property var model
                     readonly property var taskIndex: tasks.makeModelIndex(index)
                     readonly property bool pinned: model.IsLauncher === true || model.HasLauncher === true
-                    slotIndex: index + 1
+                    slotIndex: 1 + (dock.taskOrder.slots[index] ?? index)
+                    appKey: dock.keyFor(model.LauncherUrlWithoutIcon || model.LauncherUrl || model.AppId)
                     canReorder: pinned
                     iconSource: model.decoration
                     label: model.AppName || model.display || ""
@@ -531,6 +757,7 @@ Window {
                         if (button === Qt.RightButton) {
                             dock.openContextMenu(menu, app, px, py)
                         } else if (button === Qt.MiddleButton || model.IsLauncher === true) {
+                            if (!app.running) app.bounceLaunch()
                             tasks.requestNewInstance(taskIndex)
                         } else if (model.IsGroupParent === true) {
                             const n = tasks.rowCount(taskIndex)
@@ -547,7 +774,7 @@ Window {
                         }
                     }
                     onReorder: target => {
-                        if (pinned && tasks.move(index, Math.max(0, Math.min(tasks.count - 1, target)))) tasks.syncLaunchers()
+                        if (pinned && tasks.move(index, dock.pinnedRowAt(target))) tasks.syncLaunchers()
                     }
                     onUrlsDropped: urls => tasks.requestOpenUrls(taskIndex, urls)
                     Extras.Menu {
@@ -573,8 +800,8 @@ Window {
                         interval: 250
                         onTriggered: {
                             if (dock.amount < 0.01 && dock.shown) {
-                                const pos = app.mapToItem(null, 0, 0)
-                                tasks.requestPublishDelegateGeometry(app.taskIndex, Qt.rect(pos.x, pos.y, app.width, app.height), app)
+                                const r = app.mapToItem(null, Qt.rect(0, 0, app.width, app.height))
+                                tasks.requestPublishDelegateGeometry(app.taskIndex, r, app)
                             }
                         }
                     }
@@ -589,21 +816,28 @@ Window {
                 }
             }
             Repeater {
-                model: dock.recentApps
+                model: sideRecents
                 delegate: Tile {
                     id: recentApp
-                    required property int index
-                    required property var modelData
-                    slotIndex: tasks.count + 1 + index
-                    iconSource: modelData.icon
-                    label: modelData.label
+                    required property var model
+                    slotIndex: 1 + model.place
+                    appKey: model.key
+                    iconSource: dock.recentIcons[model.key]
+                    label: model.label
                     onActivate: (button, px, py) => {
                         if (button === Qt.RightButton) {
                             dock.openContextMenu(recentPinMenu, recentApp, px, py)
                             return
                         }
-                        const entry = recentReader.objectAt(modelData.row)
-                        if (entry && entry.key === modelData.key) recentModel.trigger(modelData.row, "", null)
+                        let row = -1
+                        for (let i = 0; i < recentReader.count && row < 0; i++) {
+                            const entry = recentReader.objectAt(i)
+                            if (entry && entry.key === recentApp.model.key) row = i
+                        }
+                        if (row >= 0) {
+                            recentApp.bounceLaunch()
+                            recentModel.trigger(row, "", null)
+                        }
                         else dock.rebuildRecent()
                     }
                     Extras.Menu {
@@ -612,9 +846,9 @@ Window {
                         Component.onDestruction: dock.closeContextMenu(recentPinMenu)
                         Extras.MenuItem {
                             text: i18n("Add to Dock")
-                            enabled: !!recentApp.modelData.url
+                            enabled: !!recentApp.model.url
                             onClicked: {
-                                const url = dock.appLauncherUrl(recentApp.modelData.url)
+                                const url = dock.appLauncherUrl(recentApp.model.url)
                                 if (url && !dock.pinnedLauncher(url)) tasks.requestAddLauncher(url)
                             }
                         }
@@ -627,6 +861,21 @@ Window {
                 label: i18n("Trash")
                 onActivate: Qt.openUrlExternally("trash:/")
             }
+        }
+
+        // Undoes the Dock's turn (and mirror) for an icon or label: a
+        // quarter turn back, then the mirror, about the item's centre.
+        component UprightTurn: Rotation {
+            required property Item target
+            origin.x: target.width / 2
+            origin.y: target.height / 2
+            angle: dock.vertical ? -90 : 0
+        }
+        component UprightMirror: Scale {
+            required property Item target
+            origin.x: target.width / 2
+            origin.y: target.height / 2
+            yScale: dock.mirrored ? -1 : 1
         }
 
         component Tile: Item {
@@ -645,11 +894,14 @@ Window {
             readonly property real visualSize: dock.metrics.sizes[slotIndex] ?? dock.baseSize
             readonly property bool beingDragged: dock.dragTile === tile
             readonly property int positionedSlot: dock.positionedSlot(slotIndex)
-            x: beingDragged ? dock.dragCenter - visualSize / 2
-                : (dock.width - dock.metrics.width) / 2 + (dock.metrics.positions[positionedSlot] ?? 0)
+            x: {
+                if (beingDragged) return dock.dragCenter - visualSize / 2
+                const at = (dock.width - dock.metrics.width) / 2 + (dock.metrics.positions[positionedSlot] ?? 0)
+                return dock.atRest ? Math.round(at) : at
+            }
             Behavior on x {
                 enabled: !tile.beingDragged && (dock.dropping
-                    || (tile.slotIndex > 0 && tile.slotIndex <= tasks.count && (dock.dragging || dock.settling)))
+                    || (tile.slotIndex > 0 && tile.slotIndex < dock.splitSlot && (dock.dragging || dock.settling)))
                 NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
             }
             z: beingDragged ? 20 : 0
@@ -660,21 +912,62 @@ Window {
                 enabled: dock.dragging || dock.settling
                 NumberAnimation { duration: 130; easing.type: Easing.OutCubic }
             }
-            Kirigami.Icon {
-                source: tile.iconSource
-                // Rendered at the largest size, so magnifying never stretches it.
-                width: dock.peakSize
-                height: dock.peakSize
-                roundToIconSize: false
+            // ---- bounce -----------------------------------------------------
+            // An app bounces while it starts, as on macOS: while the task
+            // manager reports its startup, or for a few seconds after its
+            // launcher is clicked, for apps that send no startup notice. An
+            // open app that asks for attention bounces, with a rest between
+            // bounces, until it gets it.
+            property bool launching: false
+            function bounceLaunch() {
+                launching = true
+                launchTimeout.restart()
+            }
+            Timer {
+                id: launchTimeout
+                interval: 3000
+                onTriggered: tile.launching = false
+            }
+            onRunningChanged: if (running) launching = false
+            readonly property bool bouncingLaunch: (starting || launching) && !running
+            readonly property bool bouncing: bouncingLaunch || attention
+            property string appKey: ""
+            readonly property string bounceKey: appKey || "slot:" + slotIndex
+            property int tileId: -1
+            onBouncingChanged: if (tileId >= 0) dock.setBouncing(bounceKey, tileId, bouncing, bouncingLaunch)
+            onBouncingLaunchChanged: if (tileId >= 0 && bouncing) dock.setBouncing(bounceKey, tileId, true, bouncingLaunch)
+            Component.onCompleted: {
+                tileId = dock.nextTileId++
+                if (bouncing) dock.setBouncing(bounceKey, tileId, true, bouncingLaunch)
+            }
+            Component.onDestruction: if (bouncing) dock.setBouncing(bounceKey, tileId, false, false)
+            readonly property real lift: dock.liftFor(bounceKey, dock.bounceTime)
+
+            // Scaled from its foot; the icon inside is turned upright about
+            // its own centre before that, so it stays over its slot. At rest
+            // the icon is drawn at its own size; while magnifying it is drawn
+            // at the largest size and scaled down, so the animation never
+            // has to redraw it.
+            Item {
+                readonly property real renderSize: dock.atRest ? dock.baseSize : dock.peakSize
+                width: renderSize
+                height: renderSize
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: 7
+                anchors.bottomMargin: 7 + tile.lift
                 transformOrigin: Item.Bottom
-                scale: tile.visualSize / dock.peakSize
-                opacity: hit.pressed ? 0.75 : 1
-                layer.enabled: true
-                layer.smooth: true
-                layer.mipmap: true
+                scale: tile.visualSize / renderSize
+                Kirigami.Icon {
+                    id: tileIcon
+                    anchors.fill: parent
+                    source: tile.iconSource
+                    roundToIconSize: false
+                    transform: [UprightTurn { target: tileIcon }, UprightMirror { target: tileIcon }]
+                    opacity: hit.pressed ? 0.75 : 1
+                    layer.enabled: !dock.atRest
+                    layer.smooth: true
+                    layer.mipmap: true
+                }
             }
             Rectangle {
                 width: 5
@@ -683,7 +976,7 @@ Window {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 1
                 anchors.horizontalCenter: parent.horizontalCenter
-                visible: tile.running || tile.starting || tile.attention
+                visible: DockConfig.showIndicators && (tile.running || tile.starting || tile.attention)
                 color: tile.attention ? "#ffb35c" : Kirigami.Theme.textColor
                 opacity: tile.active ? 1 : 0.72
             }

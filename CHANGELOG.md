@@ -26,16 +26,19 @@ The first public version of PacOS, a modular macOS-inspired desktop for KDE Plas
 - Optional standalone Dock (`--standalone-dock`): a Qt Quick program on wlr-layer-shell that replaces the Plasma Dock panel.
   - Apps can be dragged onto the Dock to pin them.
   - Icons shrink to fit the screen width.
-  - The Dock reserves its strip at the bottom of the screen and hides only on a Spaces desktop.
+  - The Dock reserves its strip at the edge of the screen. It sits at the bottom, left or right edge, and by default hides only on a Spaces desktop; it can also always show or hide itself.
+  - Icons are drawn at their own size when not magnified, so they stay sharp.
+  - An app bounces while it opens and, after a pause between bounces, while it needs attention. A bounce in progress lands before it stops.
+  - As on macOS, open apps that are not pinned sit after the divider with up to three recent apps. Each keeps its place: an app opened from there takes its recent icon's place, and one that quits stays as a recent app.
   - It starts with the session as the `pacos-dock` systemd user service.
   - On its first run it takes over the Plasma Dock's pinned apps and settings.
-- Launchpad: a centred, blurred glass panel with search, categories, and drag-to-pin.
+- Launchpad: a centred, blurred glass panel with search, categories (switched on in the Dock settings), and drag-to-pin.
 - The Dock plate and the launchpad use the window decoration's corner radius.
 
 ### Settings
 
 - A PacOS category in System Settings with two pages:
-  - Dock: icon size and magnification.
+  - Dock: icon size and magnification (off when not above the icon size), the screen edge, visibility, the dots under open apps, recent apps, and the launchpad's categories.
   - Glass: transparency of the Dock and launchpad glass.
 - Changes take effect in the running Dock on Apply. The launchpad icon's context menu opens the Dock page.
 
@@ -47,6 +50,7 @@ The first public version of PacOS, a modular macOS-inspired desktop for KDE Plas
 ### Spaces
 
 - Apps listed in `ExcludedClasses` never get a Space. VirtualBox is excluded by default, because opening or closing a Space crashed it.
+- Windows are kept off a Dock on the left or right edge as well as the bottom one.
 - An excluded app in full screen moves to a desktop of its own, so the previous desktop stays reachable; the Dock and panels stay put there.
 
 ### Known limitations

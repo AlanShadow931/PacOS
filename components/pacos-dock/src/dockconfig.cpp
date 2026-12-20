@@ -46,6 +46,9 @@ DockConfig::DockConfig(QObject *parent)
             else if (name == "visibility") Q_EMIT visibilityChanged();
             else if (name == "launcherCategories") Q_EMIT launcherCategoriesChanged();
             else if (name == "glassOpacity") Q_EMIT glassOpacityChanged();
+            else if (name == "position") Q_EMIT positionChanged();
+            else if (name == "showRecent") Q_EMIT showRecentChanged();
+            else if (name == "showIndicators") Q_EMIT showIndicatorsChanged();
         }
     });
 
@@ -164,6 +167,23 @@ void DockConfig::setVisibility(const QString &visibility)
 {
     if (write("visibility", visibility))
         Q_EMIT visibilityChanged();
+}
+
+QString DockConfig::position() const
+{
+    const QString value = m_group.readEntry("position", QStringLiteral("bottom"));
+    static const QStringList edges = {QStringLiteral("bottom"), QStringLiteral("left"), QStringLiteral("right")};
+    return edges.contains(value) ? value : QStringLiteral("bottom");
+}
+
+bool DockConfig::showRecent() const
+{
+    return m_group.readEntry("showRecent", true);
+}
+
+bool DockConfig::showIndicators() const
+{
+    return m_group.readEntry("showIndicators", true);
 }
 
 bool DockConfig::launcherCategories() const

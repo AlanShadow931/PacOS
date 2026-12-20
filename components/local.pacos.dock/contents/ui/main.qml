@@ -735,7 +735,7 @@ PlasmoidItem {
             id: launcher
             slotIndex: 0
             iconSource: Qt.resolvedUrl("../images/launchpad.svg")
-            label: i18nd("pacos", "PacOS Launchpad")
+            label: i18nd("pacos", "Launchpad")
             onActivate: dock.toggleLauncher()
         }
         Repeater {

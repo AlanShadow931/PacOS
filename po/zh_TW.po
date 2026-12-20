@@ -9,8 +9,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "PacOS Launchpad"
-msgstr "PacOS 啟動台"
+msgid "Launchpad"
+msgstr "啟動台"
 
 msgid "Dock Settings…"
 msgstr "Dock 設定…"
@@ -35,9 +35,6 @@ msgstr "垃圾桶"
 
 msgid "Search Apps"
 msgstr "搜尋 App"
-
-msgid "Show Categories"
-msgstr "顯示分類"
 
 msgid "About This Computer"
 msgstr "關於這台電腦"
@@ -108,11 +105,50 @@ msgstr "放大幅度："
 msgid "No magnification"
 msgstr "不放大"
 
-msgid "The Dock updates as soon as you click Apply. When the screen is too narrow, the Dock shrinks its icons to fit."
-msgstr "按「套用」後 Dock 立即更新。螢幕寬度不夠時，Dock 會自動縮小圖示。"
+msgid "The Dock updates as soon as you click Apply. When the screen edge is too short, the Dock shrinks its icons to fit."
+msgstr "按「套用」後 Dock 立即更新。螢幕邊緣長度不夠時，Dock 會自動縮小圖示。"
 
 msgid "Glass transparency:"
 msgstr "玻璃透明度："
 
 msgid "Applies to the Dock and the launchpad as soon as you click Apply."
 msgstr "套用到 Dock 和啟動台，按「套用」後立即更新。"
+
+msgid "Position on screen:"
+msgstr "螢幕上的位置："
+
+msgid "Left"
+msgstr "左側"
+
+msgid "Bottom"
+msgstr "底部"
+
+msgid "Right"
+msgstr "右側"
+
+msgid "Visibility:"
+msgstr "顯示方式："
+
+msgid "Hide only on a Space"
+msgstr "只在獨享桌面隱藏"
+
+msgid "Always show"
+msgstr "永遠顯示"
+
+msgid "Automatically hide and show"
+msgstr "自動隱藏和顯示"
+
+msgid "Dock:"
+msgstr "Dock："
+
+msgid "Show indicators for open apps"
+msgstr "顯示已開啟 App 的指示燈"
+
+msgid "Show recent apps in Dock"
+msgstr "在 Dock 中顯示最近使用的 App"
+
+msgid "Launchpad:"
+msgstr "啟動台："
+
+msgid "Group apps by category"
+msgstr "依類別分組 App"

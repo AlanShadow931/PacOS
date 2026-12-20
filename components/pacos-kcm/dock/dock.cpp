@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The Dock page: icon size (the size of the whole Dock) and magnification.
+// The Dock page: icon size (the size of the whole Dock), magnification, the
+// screen edge, when it hides, the open-app dots, recent apps and the
+// launchpad's categories.
 #include "pacoskcm.h"
 
 #include <KPluginFactory>
@@ -13,7 +15,12 @@ public:
     DockKcm(QObject *parent, const KPluginMetaData &data)
         : PacosKcm(parent, data,
                    {{QStringLiteral("iconSize"), 48, 32, 64},
-                    {QStringLiteral("magnificationSize"), 80, 32, 96}})
+                    {QStringLiteral("magnificationSize"), 80, 32, 96},
+                    choice(QStringLiteral("position"), {QStringLiteral("bottom"), QStringLiteral("left"), QStringLiteral("right")}),
+                    choice(QStringLiteral("visibility"), {QStringLiteral("spaces"), QStringLiteral("always"), QStringLiteral("autohide")}),
+                    flag(QStringLiteral("showIndicators"), true),
+                    flag(QStringLiteral("showRecent"), true),
+                    flag(QStringLiteral("launcherCategories"), false)})
     {
     }
 
