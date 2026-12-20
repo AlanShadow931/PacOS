@@ -76,7 +76,7 @@ Add `kwin-devel` for `--inner-corners`.
 openSUSE Tumbleweed (package names checked against the Tumbleweed repository):
 
 ```bash
-sudo zypper install gcc-c++ cmake kf6-extra-cmake-modules qt6-base-devel qt6-declarative-devel qt6-wayland-devel kdecoration6-devel libplasma6-devel layer-shell-qt6-devel kf6-kconfig-devel kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kwindowsystem-devel kf6-kcmutils-devel
+sudo zypper install gcc-c++ cmake kf6-extra-cmake-modules qt6-base-devel qt6-declarative-devel qt6-wayland-devel kdecoration6-devel libplasma6-devel layer-shell-qt6-devel layer-shell-qt6-imports kf6-kconfig-devel kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kwindowsystem-devel kf6-kcmutils-devel
 ```
 
 Add `kwin6-devel` for `--inner-corners`.

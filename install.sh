@@ -285,7 +285,19 @@ if $apply; then
         # launchers and settings, which go with the panel.
         systemctl --user enable pacos-dock.service
         systemctl --user restart pacos-dock.service
-        sleep 2
+        sleep 3
+        # Still running and never restarted: it loaded. Otherwise keep the
+        # Plasma Dock rather than leave the desktop without one.
+        if ! systemctl --user is-active --quiet pacos-dock.service \
+            || [[ $(systemctl --user show -p NRestarts --value pacos-dock.service) != 0 ]]; then
+            systemctl --user disable --now pacos-dock.service 2>/dev/null
+            standalone_dock=false
+            echo 'PacOS standalone Dock did not start; keeping the Plasma Dock. Its last messages:' >&2
+            journalctl --user -u pacos-dock.service -b -n 200 --no-pager -o cat 2>/dev/null \
+                | grep -iE 'error|not installed|cannot|failed' | grep -v '^pacos-dock.service' | sort -u | tail -n 3 >&2
+        fi
+    fi
+    if $standalone_dock; then
         for _ in $(seq 20); do
             qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
                 'panels().forEach(function(p) { if (p.widgets("local.pacos.dock").length) p.remove(); })' \
