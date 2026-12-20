@@ -207,7 +207,7 @@ disable_legacy_script() {
     # Disable and unload the old script before enabling its replacement.
     kwriteconfig6 --file kwinrc --group Plugins --key asomya-spacesEnabled false
     if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded asomya-spaces) == true ]]; then
-        qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript asomya-spaces
+        qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript asomya-spaces >/dev/null
     fi
 }
 
@@ -262,12 +262,12 @@ if $apply; then
     kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled true
     kwriteconfig6 --file kwinrc --group Plugins --key squashEnabled false
     systemctl --user restart plasma-plasmashell.service
-    qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure
+    qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null
     if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded pacos-spaces) == true ]]; then
-        qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript pacos-spaces
+        qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript pacos-spaces >/dev/null
     fi
-    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$data/kwin/scripts/pacos-spaces/contents/code/main.js" pacos-spaces
-    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start
+    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$data/kwin/scripts/pacos-spaces/contents/code/main.js" pacos-spaces >/dev/null
+    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start >/dev/null
 
     if $standalone_dock; then
         # Start the Dock first: on its first run it copies the Plasma Dock's
