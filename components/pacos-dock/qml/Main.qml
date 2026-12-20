@@ -384,10 +384,14 @@ Window {
                 if (item.url !== e.url) sideRecents.setProperty(i, "url", e.url)
             })
         }
-        // Open apps that are not kept, by key, so one that quits can stay
-        // in its place until the recent apps are read again.
+        // The apps after the divider are kept by the Dock itself, not only
+        // from Plasma's recent-use history, which catches up later: an app
+        // that quits becomes the newest recent app at once, and one that
+        // opens takes the place of the oldest recent app at once, so the
+        // count of icons never changes on the way.
         property var sideTasks: ({})
-        property var quitApps: ({})
+        property var appCache: ({})
+        property var sessionRecent: []
         function rebuildTaskOrder() {
             const pinnedRows = [], others = [], slots = [], kept = new Set()
             for (const url of tasks.launcherList) kept.add(keyFor(url))
@@ -404,19 +408,28 @@ Window {
             const taskKeys = new Set(others.map(o => o.key))
             const tasksNow = {}
             for (const o of others) {
-                if (o.info) tasksNow[o.key] = {key: o.key, row: -1, label: o.info.label, icon: o.info.icon,
-                                               url: o.info.url}
+                if (o.info && !o.key.startsWith("task:"))
+                    tasksNow[o.key] = {key: o.key, label: o.info.label, icon: o.info.icon, url: o.info.url}
             }
-            if (DockConfig.showRecent) {
-                for (const key in sideTasks)
-                    if (!taskKeys.has(key) && !kept.has(key)) quitApps[key] = sideTasks[key]
+            let recentOrder = sessionRecent
+            for (const key in sideTasks) {
+                if (taskKeys.has(key)) continue
+                appCache[key] = sideTasks[key]
+                recentOrder = [key].concat(recentOrder.filter(k => k !== key))
             }
+            for (const key in tasksNow) appCache[key] = tasksNow[key]
+            sessionRecent = recentOrder.slice(0, 20)
             sideTasks = tasksNow
+            const fromHistory = {}
+            for (const e of recentApps) fromHistory[e.key] = e
+            const limit = Math.max(0, recentLimit - others.length)
             const recents = [], seen = new Set()
-            const candidates = recentApps.concat(Object.values(quitApps))
-            for (const e of candidates) {
-                if (!e.key || taskKeys.has(e.key) || kept.has(e.key) || seen.has(e.key)) continue
-                seen.add(e.key)
+            for (const key of sessionRecent.concat(recentApps.map(e => e.key))) {
+                if (recents.length >= limit) break
+                if (!key || taskKeys.has(key) || kept.has(key) || seen.has(key)) continue
+                const e = appCache[key] || fromHistory[key]
+                if (!e) continue
+                seen.add(key)
                 recents.push(e)
             }
             const order = sideOrder.filter(key => taskKeys.has(key) || seen.has(key))
@@ -529,27 +542,17 @@ Window {
 
         function rebuildRecent() {
             if (amount > 0.02 || dragging || settling) { recentDelay.restart(); return }
-            const blocked = new Set()
-            for (const url of tasks.launcherList) blocked.add(keyFor(url))
-            // The open apps that are not kept share the three places after
-            // the divider with the recent ones.
-            let open = 0
-            for (let i = 0; i < taskReader.count; i++) {
-                const info = taskReader.objectAt(i)
-                if (info) { blocked.add(info.key); blocked.add(info.appKey) }
-                if (info && !info.pinned) open++
-            }
-            const limit = Math.max(0, recentLimit - open)
-            const list = []
-            for (let i = 0; i < recentReader.count && list.length < limit; i++) {
+            // The history, newest first; rebuildTaskOrder leaves out open and
+            // kept apps and takes as many as there is room for.
+            const list = [], seen = new Set()
+            for (let i = 0; i < recentReader.count && list.length < 20; i++) {
                 const info = recentReader.objectAt(i)
-                if (!info || !info.key || blocked.has(info.key)) continue
-                blocked.add(info.key)
-                list.push({row: info.row, key: info.key, label: info.label, icon: info.icon, url: info.url})
+                if (!info || !info.key || seen.has(info.key)) continue
+                seen.add(info.key)
+                list.push({key: info.key, label: info.label, icon: info.icon, url: info.url})
             }
-            if (list.map(x => x.key + ":" + x.row).join("|") !== recentApps.map(x => x.key + ":" + x.row).join("|"))
+            if (list.map(x => x.key).join("|") !== recentApps.map(x => x.key).join("|"))
                 recentApps = list
-            quitApps = ({})
             rebuildTaskOrder()
         }
         Timer {
@@ -601,7 +604,7 @@ Window {
         onRecentAppsChanged: Qt.callLater(rebuildTaskOrder)
         Connections {
             target: DockConfig
-            function onShowRecentChanged() { dock.quitApps = ({}); Qt.callLater(dock.rebuildTaskOrder) }
+            function onShowRecentChanged() { Qt.callLater(dock.rebuildTaskOrder) }
         }
         Connections {
             target: tasks
@@ -837,8 +840,9 @@ Window {
                         if (row >= 0) {
                             recentApp.bounceLaunch()
                             recentModel.trigger(row, "", null)
+                        } else if (DockConfig.launchApp(recentApp.model.url)) {
+                            recentApp.bounceLaunch()
                         }
-                        else dock.rebuildRecent()
                     }
                     Extras.Menu {
                         id: recentPinMenu

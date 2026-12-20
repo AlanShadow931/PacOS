@@ -62,6 +62,9 @@ public:
     QString spacePrefix() const;
     // Opens the Dock page of System Settings.
     Q_INVOKABLE void openSettings() const;
+    // Starts an app from its launcher URL (applications:<id>.desktop or a
+    // desktop file), for an app the recent-use history does not list.
+    Q_INVOKABLE bool launchApp(const QString &url) const;
 
 Q_SIGNALS:
     void launchersChanged();

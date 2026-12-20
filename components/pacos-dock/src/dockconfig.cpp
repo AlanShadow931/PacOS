@@ -4,6 +4,7 @@
 #include <KConfig>
 #include <kconfig_version.h>
 #include <QProcess>
+#include <QRegularExpression>
 
 // KConfig 6.33 split sync() into syncNow() and syncLater(); older
 // Frameworks, still shipped by most distributions, only have sync().
@@ -79,6 +80,17 @@ QString DockConfig::spacePrefix() const
 void DockConfig::openSettings() const
 {
     QProcess::startDetached(QStringLiteral("systemsettings"), {QStringLiteral("kcm_pacos_dock")});
+}
+
+bool DockConfig::launchApp(const QString &url) const
+{
+    QString id = url;
+    id.remove(QRegularExpression(QStringLiteral("^(applications:|file://)")));
+    id = id.section(QLatin1Char('/'), -1).section(QLatin1Char('?'), 0, 0);
+    id.remove(QRegularExpression(QStringLiteral("\\.desktop$")));
+    if (id.isEmpty())
+        return false;
+    return QProcess::startDetached(QStringLiteral("kstart"), {QStringLiteral("--application"), id});
 }
 
 int DockConfig::cornerRadius() const
