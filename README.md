@@ -55,13 +55,15 @@ The last option uses KDE's layout reset and replaces the existing panel and widg
 
 The native decoration, the standalone Dock and its System Settings pages, and the optional Inner Corners effect are compiled from source. Without these packages the installer skips them and falls back to the QML decoration and the Plasma Dock.
 
-KDE neon (package names checked against the neon archive):
+KDE neon and Debian 13 (package names checked against both archives):
 
 ```bash
 sudo apt install build-essential cmake extra-cmake-modules qt6-base-dev qt6-declarative-dev qt6-wayland-dev libkdecorations3-dev libplasma-dev liblayershellqtinterface-dev libkf6config-dev libkf6coreaddons-dev libkf6i18n-dev libkf6windowsystem-dev libkf6kcmutils-dev
 ```
 
 Add `kwin-dev` for `--inner-corners`.
+
+On Plasma before 6.5 (Debian 13 has 6.3) the native decoration builds, but KWin cannot round the window contents for it, so the lower corners stay square.
 
 Fedora KDE (package names checked for Fedora 44 and 45):
 

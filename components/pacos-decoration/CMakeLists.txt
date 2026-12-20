@@ -14,6 +14,10 @@ include(KDECompilerSettings NO_POLICY_SCOPE)
 find_package(KF6CoreAddons REQUIRED)
 find_package(KF6Config REQUIRED)
 find_package(KDecoration3 REQUIRED)
+# Plasma 6.5 lets the decoration have KWin round the window contents.
+if(KDecoration3_VERSION VERSION_GREATER_EQUAL 6.5)
+    add_compile_definitions(PACOS_HAVE_BORDER_RADIUS)
+endif()
 
 add_library(org.kde.pacos MODULE src/pacosdecoration.cpp src/pacosbutton.cpp)
 target_link_libraries(org.kde.pacos PRIVATE Qt6::Core Qt6::Gui KF6::CoreAddons KF6::ConfigCore KDecoration3::KDecoration)

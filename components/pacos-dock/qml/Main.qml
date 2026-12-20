@@ -30,7 +30,6 @@ Window {
     LayerShell.Window.layer: launchpad.visible ? LayerShell.Window.LayerOverlay : LayerShell.Window.LayerTop
     LayerShell.Window.anchors: LayerShell.Window.AnchorBottom | LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorRight
     LayerShell.Window.keyboardInteractivity: LayerShell.Window.KeyboardInteractivityNone
-    LayerShell.Window.activateOnShow: false
     // A shown Dock keeps windows clear of the plate: maximized windows end
     // at its top. On a Spaces desktop the window gets the whole screen.
     LayerShell.Window.exclusionZone: dock.reserves ? dock.reservedHeight : 0

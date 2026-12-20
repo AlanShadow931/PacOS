@@ -105,8 +105,12 @@ void Decoration::updateLayout()
     const qreal r = max ? 0 : m_radius;
     setBorders(QMarginsF(frame, title, frame, frame));
     setResizeOnlyBorders(max ? QMarginsF() : QMarginsF(5, 5, 5, 5));
+#ifdef PACOS_HAVE_BORDER_RADIUS
+    // KWin rounds the window contents and draws the outline itself. Before
+    // Plasma 6.5 the lower corners stay square (see --inner-corners).
     setBorderRadius(KDecoration3::BorderRadius(r));
     setBorderOutline(KDecoration3::BorderOutline(max ? 0 : 1, QColor(0, 0, 0, 60), KDecoration3::BorderRadius(r)));
+#endif
     const qreal outer = width + 2 * frame;
     setTitleBar(QRectF(0, 0, outer, title));
 

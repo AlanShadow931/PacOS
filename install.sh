@@ -91,8 +91,13 @@ cp -a "$root/components/kwin4_decoration_qml_pacos" "$data/kwin/decorations/"
 plugin_root="$HOME/.local/lib/qt6/plugins"
 # Configure and build a CMake project quietly. On failure the full output stays
 # in BUILD-DIR.log and its last lines are shown.
+cmake_warned=false
 cmake_build() { # source-dir build-dir
-    command -v cmake >/dev/null || return 1
+    if ! command -v cmake >/dev/null; then
+        $cmake_warned || echo 'cmake not found: the C++ components are skipped. Install the packages under "Build dependencies" in README.md.' >&2
+        cmake_warned=true
+        return 1
+    fi
     mkdir -p "$(dirname "$2")"
     if cmake -S "$1" -B "$2" -DCMAKE_BUILD_TYPE=Release >"$2.log" 2>&1 \
         && cmake --build "$2" >>"$2.log" 2>&1; then
