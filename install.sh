@@ -105,8 +105,12 @@ cmake_build() { # source-dir build-dir
         && cmake --build "$2" >>"$2.log" 2>&1; then
         return 0
     fi
-    echo "Building $(basename "$1") failed; last lines of $2.log:" >&2
-    grep -E 'error|Error|not found|Could not find|CMake Error' "$2.log" | head -15 >&2 || tail -15 "$2.log" >&2
+    echo "Building $(basename "$1") failed; from $2.log:" >&2
+    # A CMake error names the missing package on the lines after its header;
+    # a compiler error is one line.
+    awk '/^CMake Error/ { n = 6 } n > 0 && NF { print "  " $0; n-- } / error: / { print "  " $0 }' "$2.log" \
+        | grep -v '^  Call Stack' | head -20 >&2
+    [[ ${PIPESTATUS[0]} == 0 ]] && grep -qE 'CMake Error| error: ' "$2.log" || tail -15 "$2.log" >&2
     return 1
 }
 build_plugin() { # source-dir built-file destination-subdir
