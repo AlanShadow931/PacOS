@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "PacOS"
+            }
+        ],
+        "Id": "PacOS-Ribbons",
+        "License": "GPL-3.0-or-later",
+        "Name": "PacOS Ribbons",
+        "Name[zh_TW]": "PacOS 緞帶",
+        "Name[zh_CN]": "PacOS 缎带"
+    }
+}

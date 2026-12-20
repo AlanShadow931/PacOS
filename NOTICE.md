@@ -10,6 +10,7 @@
 - PacOS Dock input helper (`components/pacos-dockinput`): GPL-3.0-or-later, built against Qt 6 Quick.
 - PacOS standalone Dock (`components/pacos-dock`): GPL-3.0-or-later, authored for PacOS. It is a Qt Quick program built against LayerShellQt, KF6 WindowSystem and libplasma, and uses Plasma's task manager (`org.kde.taskmanager`) and Kicker (`org.kde.plasma.private.kicker`) QML models from the local KDE installation. It reuses the PacOS Dock launcher icon and the PacOS Dock input helper's `WindowInputRegion`.
 - PacOS System Settings pages (`components/pacos-kcm`): GPL-3.0-or-later, authored for PacOS against KF6 KCMUtils.
+- PacOS Wallpapers (`components/wallpapers`): GPL-3.0-or-later, original images drawn for PacOS by `scripts/draw-wallpapers.py`, which uses no outside artwork.
 - Ocean is the existing KDE sound theme, used as a system dependency.
 
 This repository contains the portable PacOS components and a neutral layout illustration. User-specific typography, audio, cursor files and configuration backups are excluded.

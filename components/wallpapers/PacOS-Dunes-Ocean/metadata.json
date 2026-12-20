@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "PacOS"
+            }
+        ],
+        "Id": "PacOS-Dunes-Ocean",
+        "License": "GPL-3.0-or-later",
+        "Name": "PacOS Dunes (Ocean)",
+        "Name[zh_TW]": "PacOS 沙丘（海洋）",
+        "Name[zh_CN]": "PacOS 沙丘（海洋）"
+    }
+}

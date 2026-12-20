@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "PacOS"
+            }
+        ],
+        "Id": "PacOS-Aurora-Ocean",
+        "License": "GPL-3.0-or-later",
+        "Name": "PacOS Aurora (Ocean)",
+        "Name[zh_TW]": "PacOS 極光（海洋）",
+        "Name[zh_CN]": "PacOS 极光（海洋）"
+    }
+}

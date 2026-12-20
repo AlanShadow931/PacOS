@@ -9,6 +9,7 @@ config=${XDG_CONFIG_HOME:-$HOME/.config}
 state=${XDG_STATE_HOME:-$HOME/.local/state}/pacos
 apply=false
 reset_layout=false
+new_layout=false
 native_decoration=false
 want_native=true
 want_corners=false
@@ -92,6 +93,13 @@ else
 fi
 install_package KWin/Script pacos-spaces kwin/scripts "$root/components/pacos-spaces"
 python3 "$root/components/pacos-glass/build.py" /usr/share/plasma/desktoptheme/default "$data/plasma/desktoptheme/pacos-glass"
+# The PacOS wallpapers: plain wallpaper packages, each with a light image and
+# a dark one (images_dark) that Plasma picks by the colour scheme.
+mkdir -p "$data/wallpapers"
+for wallpaper in "$root"/components/wallpapers/PacOS-*; do
+    rm -rf "$data/wallpapers/$(basename "$wallpaper")"
+    cp -a "$wallpaper" "$data/wallpapers/"
+done
 # kpackagetool6 rejects QML window decorations, so copy the package into place.
 mkdir -p "$data/kwin/decorations"
 rm -rf "$data/kwin/decorations/kwin4_decoration_qml_pacos"
@@ -260,6 +268,7 @@ if $apply; then
         # it gets Plasma's single default panel instead of the top bar and Dock.
         if [[ ! -s "$config/plasma-local.pacos.shell-appletsrc" ]]; then
             kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage local.pacos.desktop
+            new_layout=true
         fi
         if [[ "$active_shell" != local.pacos.shell ]]; then
             systemctl --user restart plasma-plasmashell.service
@@ -296,6 +305,14 @@ if $apply; then
     kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled true
     kwriteconfig6 --file kwinrc --group Plugins --key squashEnabled false
     systemctl --user restart plasma-plasmashell.service
+    # A new or reset layout gets the PacOS wallpaper; otherwise the user's
+    # own stays. Plasma needs a moment after the restart to take it.
+    if $new_layout || $reset_layout; then
+        for _ in $(seq 20); do
+            plasma-apply-wallpaperimage "$data/wallpapers/PacOS-Dunes" >/dev/null 2>&1 && break
+            sleep 1
+        done
+    fi
     qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null
     if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded pacos-spaces) == true ]]; then
         qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript pacos-spaces >/dev/null

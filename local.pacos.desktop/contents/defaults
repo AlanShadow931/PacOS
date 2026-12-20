@@ -7,15 +7,12 @@ ColorScheme=BreezeDark
 [kdeglobals][Icons]
 Theme=breeze-dark
 
-[kdeglobals][Sounds]
-Theme=ocean
-Enable=true
-
 [plasmarc][Theme]
 name=pacos-glass
 
-[kwinrc][Plugins]
-pacos-spacesEnabled=true
-blurEnabled=true
-magiclampEnabled=true
-squashEnabled=false
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.pacos
+theme=PacOS
+
+[Wallpaper]
+Image=PacOS-Dunes

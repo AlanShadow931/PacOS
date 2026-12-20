@@ -137,7 +137,8 @@ remove \
     "$config/systemd/user/plasma-kwin_wayland.service.d/zz-pacos.conf" \
     "$config/systemd/user/plasma-plasmashell.service.d/zz-pacos.conf" \
     "$config/plasma-workspace/env/pacos.sh" \
-    "$state/build"
+    "$state/build" \
+    "$data"/wallpapers/PacOS-*
 for mo in "$data"/locale/*/LC_MESSAGES/pacos.mo; do remove "$mo"; done
 if $purge; then
     remove "$config/pacos-dockrc" "$config/pacosdecorationrc"

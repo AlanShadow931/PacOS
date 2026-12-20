@@ -19,10 +19,11 @@ PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, 
 | PacOS Inner Corners | Optional KWin effect that rounds the client-side corners of the QML decoration; shares its `cornerRadius` setting (`--inner-corners`) |
 | PacOS Dock input helper | Optional QML module that limits the Dock panel's pointer input to the plate, so the autohiding Dock hides when the pointer rests beside it (`--dock-input`) |
 | PacOS standalone Dock | Optional Qt/QML program on wlr-layer-shell that replaces the Plasma Dock panel: drag apps onto it to pin them, icons shrink to fit the screen, apps bounce while they open and when they need attention, and the strip it stands on is reserved. It sits at the bottom, left or right edge, hides only on a Spaces desktop, always shows or hides itself, and as on macOS puts open apps that are not pinned after the divider with up to three recent apps, each keeping its place. The launchpad is a centred glass panel. These options, its size and magnification, and the glass transparency are set in the PacOS category of System Settings (`--standalone-dock`) |
+| PacOS Wallpapers | Six original 4K wallpapers, Dunes, Aurora and Ribbons in a violet-and-amber and an ocean colourway, each with a light and a dark image that Plasma picks by the colour scheme. They are installed to `~/.local/share/wallpapers`; a new or reset layout gets PacOS Dunes, and `--apply` on an existing layout keeps your wallpaper. `scripts/draw-wallpapers.py` (needs numpy and Pillow) draws them again |
 | PacOS Glass | Translucent Breeze-derived panel and dialog backgrounds generated from the installed Plasma style |
 | Ocean | Built-in KDE sound theme |
 
-The published package leaves system fonts and the cursor theme to the user's existing KDE configuration. `--apply` selects the PacOS window decoration and moves the window buttons to the left (close, minimize, maximize); `--install-only` only registers it. It contains no Apple audio, font binaries or cursor files. The Ocean sound theme is provided by KDE.
+The published package leaves system fonts and the cursor theme to the user's existing KDE configuration. The PacOS global theme sets the Breeze Dark colours and icons, the PacOS Glass Plasma style, the PacOS window decoration with the window buttons on the left (close, minimize, maximize; with the desktop layout) and PacOS Dunes as the default wallpaper of a desktop that has none of its own. `--apply` selects it; `--install-only` only registers it. It contains no Apple audio, font binaries or cursor files. The Ocean sound theme is provided by KDE.
 
 ## Installation
 
@@ -112,7 +113,7 @@ The interface is in English, Traditional Chinese and Simplified Chinese, followi
 ./uninstall.sh             # remove PacOS and switch Plasma back to Breeze
 ```
 
-`uninstall.sh` saves the configuration it changes to a new backup first, then switches the shell, global theme, Plasma style and window decoration back to Plasma's defaults (only where PacOS settings are still in use), removes the PacOS packages, plugins, standalone Dock, translations and systemd drop-ins from your home, and restarts Plasma. Log out and back in afterwards so KWin unloads the PacOS plugins. `--purge` also deletes the PacOS settings files, and `--restore ~/.local/state/pacos/backups/<backup>` copies back the configuration saved by an earlier `install.sh` run, such as the one from before PacOS was first installed.
+`uninstall.sh` saves the configuration it changes to a new backup first, then switches the shell, global theme, Plasma style and window decoration back to Plasma's defaults (only where PacOS settings are still in use), removes the PacOS packages, plugins, standalone Dock, wallpapers, translations and systemd drop-ins from your home, and restarts Plasma. Log out and back in afterwards so KWin unloads the PacOS plugins. `--purge` also deletes the PacOS settings files, and `--restore ~/.local/state/pacos/backups/<backup>` copies back the configuration saved by an earlier `install.sh` run, such as the one from before PacOS was first installed.
 
 ## Source and licensing
 
