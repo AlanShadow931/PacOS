@@ -4,7 +4,7 @@ PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, 
 
 > **Pre-release.** PacOS has not reached 0.1.0 yet and has been tested on Arch Linux (Plasma 6.8), Fedora KDE, openSUSE Tumbleweed, KDE neon and Debian 13 (Plasma 6.3), on Wayland. The installer changes your Plasma shell, theme, window decoration and panel layout; it saves a backup first, and `./uninstall.sh` switches Plasma back (see [Uninstallation](#uninstallation)). Reports from other distributions are welcome in the issue tracker.
 
-![PacOS layout illustration](local.pacos.desktop/contents/previews/preview.png)
+![PacOS Dark and PacOS Light](docs/preview.png)
 
 ## Components
 

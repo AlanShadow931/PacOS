@@ -237,8 +237,8 @@ if $want_standalone_dock; then
 fi
 
 install_package Plasma/LookAndFeel local.pacos.desktop plasma/look-and-feel "$root/local.pacos.desktop"
-# PacOS Light differs from PacOS Dark only in its defaults and names; it
-# shares the layouts and the preview.
+# PacOS Light differs from PacOS Dark only in its defaults, names and
+# previews; it shares the layouts.
 light_source=$(mktemp -d)
 cp -r "$root/local.pacos.desktop/." "$light_source/"
 cp -r "$root/local.pacos.light.desktop/." "$light_source/"
