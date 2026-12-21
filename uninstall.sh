@@ -80,6 +80,13 @@ echo 'Switching Plasma away from PacOS'
 if [[ $(read_key plasmashellrc Shell ShellPackage) == local.pacos.shell ]]; then
     run kwriteconfig6 --file plasmashellrc --group Shell --key ShellPackage org.kde.plasma.desktop
 fi
+# install.sh points the default desktop's layout at the PacOS one for Plasma's
+# Wallpaper page when it had no desktops; put the original back.
+default_layout=$config/plasma-org.kde.plasma.desktop-appletsrc
+if [[ -L $default_layout && $(readlink "$default_layout") == plasma-local.pacos.shell-appletsrc ]]; then
+    remove "$default_layout"
+    if [[ -e $default_layout.pacos-saved ]]; then run mv "$default_layout.pacos-saved" "$default_layout"; fi
+fi
 case $(read_key kdeglobals KDE LookAndFeelPackage) in
     local.pacos.desktop) run plasma-apply-lookandfeel --apply org.kde.breezedark.desktop ;;
     local.pacos.light.desktop) run plasma-apply-lookandfeel --apply org.kde.breeze.desktop ;;

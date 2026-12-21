@@ -298,6 +298,16 @@ if $apply; then
         fi
     fi
 
+    # Plasma's Wallpaper page in System Settings reads the desktops only from
+    # the default Plasma desktop's layout. On an account that never ran that
+    # desktop, the file has none and the page stays empty, so point it at the
+    # PacOS layout; uninstall.sh puts the original back.
+    default_layout=$config/plasma-org.kde.plasma.desktop-appletsrc
+    if [[ ! -L "$default_layout" ]] && ! grep -qs '^\[Containments\]' "$default_layout"; then
+        [[ -e "$default_layout" ]] && mv "$default_layout" "$default_layout.pacos-saved"
+        ln -s plasma-local.pacos.shell-appletsrc "$default_layout"
+    fi
+
     # Only an explicit layout reset recreates the panels. Run from / because
     # plasma-apply-lookandfeel treats a name that is also a folder in the
     # current directory (this repository has one) as a path, and fails.
