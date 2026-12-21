@@ -287,6 +287,11 @@ if $apply; then
         if [[ ! -s "$config/plasma-local.pacos.shell-appletsrc" ]]; then
             kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage "$theme"
             new_layout=true
+        elif ! $reset_layout && ! grep -q '^plugin=org.kde.panel$' "$config/plasma-local.pacos.shell-appletsrc"; then
+            # A layout left without any panel never gets its top bar back by
+            # itself, so rebuild it as --reset-layout would.
+            echo 'PacOS layout has no panels; recreating the top bar and Dock.' >&2
+            reset_layout=true
         fi
         if [[ "$active_shell" != local.pacos.shell ]]; then
             systemctl --user restart plasma-plasmashell.service
