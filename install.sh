@@ -142,11 +142,13 @@ else
     # Configure and build a CMake project quietly. On failure the full output stays
     # in BUILD-DIR.log and its last lines are shown.
     cmake_warned=false
+    # A C++ component was skipped: name its build dependencies at the end.
+    skipped=false
     # Why a component was skipped; already said once when cmake is missing.
-    not_built() { $cmake_warned || echo "$1" >&2; }
+    not_built() { skipped=true; $cmake_warned || echo "$1" >&2; }
     cmake_build() { # source-dir build-dir
         if ! command -v cmake >/dev/null; then
-            $cmake_warned || echo 'cmake not found: the C++ components are skipped, so PacOS uses the QML decoration and the Plasma Dock. Install the packages under "Build dependencies" in README.md.' >&2
+            $cmake_warned || echo 'cmake not found: the C++ components are skipped, so PacOS uses the QML decoration and the Plasma Dock.' >&2
             cmake_warned=true
             return 1
         fi
@@ -190,7 +192,7 @@ else
         if build_plugin "$root/components/pacos-decoration" org.kde.pacos.so org.kde.kdecoration3; then
             native_decoration=true
         else
-            not_built 'Native PacOS decoration not built (needs cmake, a C++ compiler and KDecoration3 headers); using the QML decoration. See "Build dependencies" in README.md.'
+            not_built 'Native PacOS decoration not built (needs cmake, a C++ compiler and KDecoration3 headers); using the QML decoration.'
         fi
     fi
     if $want_corners; then
@@ -260,7 +262,16 @@ else
                 not_built 'PacOS settings pages not built (needs the KF6 KCMUtils headers); the Dock still works.'
             fi
         else
-            not_built 'PacOS standalone Dock not built (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers); keeping the Plasma Dock. See "Build dependencies" in README.md.'
+            not_built 'PacOS standalone Dock not built (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers); keeping the Plasma Dock.'
+        fi
+    fi
+    if $skipped; then
+        corners_flag=
+        $want_corners && corners_flag=--inner-corners
+        if deps=$("$root/scripts/build-deps.sh" $corners_flag); then
+            printf 'The skipped components need these packages; install any that are missing, then run install.sh again:\n  %s\n' "$deps" >&2
+        else
+            echo 'The skipped components need the packages under "Build dependencies" in README.md; install them, then run install.sh again.' >&2
         fi
     fi
 

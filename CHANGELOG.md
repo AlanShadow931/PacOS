@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- When it skips a C++ component, the installer prints the command that installs the build dependencies on Arch Linux, Debian and Ubuntu (KDE neon), Fedora or openSUSE, by `scripts/build-deps.sh`.
+
 ## 0.1.1 (2026-12-21)
 
 - `pacos` package for the AUR (`packaging/aur/`): PacOS installed system-wide by `scripts/install-system.sh`, turned on per user with `pacos-setup` and off with `pacos-setup --undo`. `install.sh --system` configures an account for the system-wide files. Tested on EndeavourOS.

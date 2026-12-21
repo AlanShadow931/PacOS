@@ -68,7 +68,7 @@ The last option uses KDE's layout reset and replaces the existing panel and widg
 
 ## Build dependencies
 
-The native decoration, the standalone Dock and its System Settings pages, and the optional Inner Corners effect are compiled from source. Without these packages the installer skips them and falls back to the QML decoration and the Plasma Dock.
+The native decoration, the standalone Dock and its System Settings pages, and the optional Inner Corners effect are compiled from source. Without these packages the installer skips them and falls back to the QML decoration and the Plasma Dock. It then prints the command below that installs them on your distribution (identified from `/etc/os-release`), or points here on one it does not know.
 
 KDE neon and Debian 13 (package names checked against both archives):
 
