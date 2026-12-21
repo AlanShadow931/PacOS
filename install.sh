@@ -219,7 +219,7 @@ if $want_standalone_dock; then
         kcm_build="$state/build/pacos-kcm" kcm_dest="$plugin_root/plasma/kcms/systemsettings"
         if cmake_build "$root/components/pacos-kcm" "$kcm_build"; then
             mkdir -p "$kcm_dest"
-            for page in dock glass; do
+            for page in dock glass wallpaper; do
                 cp "$kcm_build/bin/plasma/kcms/systemsettings/kcm_pacos_$page.so" "$kcm_dest/.kcm_pacos_$page.so.new"
                 mv -f "$kcm_dest/.kcm_pacos_$page.so.new" "$kcm_dest/kcm_pacos_$page.so"
                 cp "$kcm_build/$page/kcm_pacos_$page.desktop" "$data/applications/"

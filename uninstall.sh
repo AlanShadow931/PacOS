@@ -131,11 +131,13 @@ remove \
     "$plugins/kwin/effects/plugins/pacosinner.so" \
     "$plugins/plasma/kcms/systemsettings/kcm_pacos_dock.so" \
     "$plugins/plasma/kcms/systemsettings/kcm_pacos_glass.so" \
+    "$plugins/plasma/kcms/systemsettings/kcm_pacos_wallpaper.so" \
     "$HOME/.local/lib/qt6/qml/org/pacos/dock" \
     "$HOME/.local/bin/pacos-dock" \
     "$data/applications/local.pacos.dock.desktop" \
     "$data/applications/kcm_pacos_dock.desktop" \
     "$data/applications/kcm_pacos_glass.desktop" \
+    "$data/applications/kcm_pacos_wallpaper.desktop" \
     "$data/systemsettings/categories/settings-pacos.desktop" \
     "$config/systemd/user/pacos-dock.service" \
     "$config/systemd/user/plasma-kwin_wayland.service.d/zz-pacos.conf" \

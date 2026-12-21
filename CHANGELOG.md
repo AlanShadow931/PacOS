@@ -39,10 +39,11 @@ The first public version of PacOS, a modular macOS-inspired desktop for KDE Plas
 
 ### Settings
 
-- A PacOS category in System Settings with two pages:
+- A PacOS category in System Settings with three pages:
   - Dock: icon size and magnification (off when not above the icon size), the screen edge, visibility, the dots under open apps, recent apps, and the launchpad's categories.
   - Glass: transparency of the Dock and launchpad glass.
-- Changes take effect in the running Dock on Apply. The launchpad icon's context menu opens the Dock page.
+  - Wallpaper: the installed wallpapers as thumbnails in the current colour scheme, Add Image… and More Options… (the desktop's own settings). It asks plasmashell for the wallpaper, so it works under the PacOS shell, where Plasma's own Wallpaper page stays empty.
+- Dock and Glass changes take effect in the running Dock on Apply. The launchpad icon's context menu opens the Dock page.
 
 ### Languages and removal
 
