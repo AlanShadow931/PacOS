@@ -29,7 +29,7 @@ The published package leaves system fonts and the cursor theme to the user's exi
 
 ### Arch Linux (AUR)
 
-The `pacos` package installs PacOS system-wide, with the native window decoration, the standalone Dock and the PacOS settings pages. Each user then turns it on:
+The `pacos` package (tested on EndeavourOS) installs PacOS system-wide, with the native window decoration, the standalone Dock and the PacOS settings pages. Each user then turns it on:
 
 ```bash
 pacos-setup            # switch this account to PacOS (--light or --dark picks the theme)

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- `pacos` package for the AUR (`packaging/aur/`): PacOS installed system-wide by `scripts/install-system.sh`, turned on per user with `pacos-setup` and off with `pacos-setup --undo`. `install.sh --system` configures an account for the system-wide files.
+- `pacos` package for the AUR (`packaging/aur/`): PacOS installed system-wide by `scripts/install-system.sh`, turned on per user with `pacos-setup` and off with `pacos-setup --undo`. `install.sh --system` configures an account for the system-wide files. Tested on EndeavourOS.
 
 ## 0.1.0 (2026-12-21)
 
