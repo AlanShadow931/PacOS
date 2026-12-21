@@ -215,11 +215,13 @@ if $want_standalone_dock; then
         cp "$root/components/pacos-dock/pacos-dock.service" "$config/systemd/user/pacos-dock.service"
         systemctl --user daemon-reload
         standalone_dock=true
-        # Its pages in System Settings: Dock (size, magnification), Frosted Glass and Wallpaper.
+        # Its pages in System Settings: Dock (size, magnification), and Frosted Glass.
         kcm_build="$state/build/pacos-kcm" kcm_dest="$plugin_root/plasma/kcms/systemsettings"
         if cmake_build "$root/components/pacos-kcm" "$kcm_build"; then
             mkdir -p "$kcm_dest"
-            for page in dock glass wallpaper; do
+            # The Wallpaper page of earlier versions gave way to Plasma's own.
+            rm -f "$kcm_dest/kcm_pacos_wallpaper.so" "$data/applications/kcm_pacos_wallpaper.desktop"
+            for page in dock glass; do
                 cp "$kcm_build/bin/plasma/kcms/systemsettings/kcm_pacos_$page.so" "$kcm_dest/.kcm_pacos_$page.so.new"
                 mv -f "$kcm_dest/.kcm_pacos_$page.so.new" "$kcm_dest/kcm_pacos_$page.so"
                 cp "$kcm_build/$page/kcm_pacos_$page.desktop" "$data/applications/"

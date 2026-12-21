@@ -155,18 +155,3 @@ msgstr "啟動台："
 
 msgid "Group apps by category"
 msgstr "依類別分組 App"
-
-msgid "The desktop does not show a single image now, such as during a slideshow. Choose one to replace it."
-msgstr "桌面目前不是顯示單張圖片（例如正在播放幻燈片）。選擇一張即可取代。"
-
-msgid "Add Image…"
-msgstr "加入圖片…"
-
-msgid "More Options…"
-msgstr "更多選項…"
-
-msgid "Choose an Image"
-msgstr "選擇圖片"
-
-msgid "Images (*.jpg *.jpeg *.png *.webp *.avif *.jxl)"
-msgstr "圖片 (*.jpg *.jpeg *.png *.webp *.avif *.jxl)"

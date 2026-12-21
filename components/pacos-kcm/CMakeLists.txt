@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The PacOS pages of System Settings: Dock, Glass and Wallpaper.
+# The PacOS pages of System Settings: Dock and Frosted Glass.
 cmake_minimum_required(VERSION 3.20)
 project(pacos-kcm LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core DBus Gui Qml Quick)
+find_package(Qt6 REQUIRED COMPONENTS Core Qml Quick)
 find_package(ECM REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 include(KDEInstallDirs6)
@@ -22,4 +22,3 @@ target_link_libraries(pacoskcm PUBLIC Qt6::Core Qt6::Qml KF6::CoreAddons KF6::Co
 
 add_subdirectory(dock)
 add_subdirectory(glass)
-add_subdirectory(wallpaper)
