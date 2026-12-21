@@ -1,0 +1,8 @@
+post_install() {
+    echo 'To turn PacOS on, run pacos-setup as your user (pacos-setup --help).'
+    echo 'Before removing PacOS, run pacos-setup --undo to switch Plasma back.'
+}
+
+pre_remove() {
+    echo 'Run pacos-setup --undo first, as each user that uses PacOS, to switch Plasma back.'
+}

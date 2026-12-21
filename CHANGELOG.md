@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `pacos` package for the AUR (`packaging/aur/`): PacOS installed system-wide by `scripts/install-system.sh`, turned on per user with `pacos-setup` and off with `pacos-setup --undo`. `install.sh --system` configures an account for the system-wide files.
+
 ## 0.1.0 (2026-12-21)
 
 The first public version of PacOS, a modular macOS-inspired desktop for KDE Plasma 6. It has been tested on Wayland on Arch Linux, openSUSE Tumbleweed and KDE neon (Plasma 6.8), Fedora KDE, and Debian 13 (Plasma 6.3, the oldest supported).

@@ -18,7 +18,10 @@ want_dock_input=false
 want_standalone_dock=false
 want_theme=
 standalone_dock=false
-usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--light|--dark] [--qml-decoration] [--inner-corners] [--dock-input] [--standalone-dock]' >&2; exit 2; }
+# --system: PacOS's files are installed system-wide, by a package; only
+# configure this account to use them (what pacos-setup runs).
+system=false
+usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--light|--dark] [--qml-decoration] [--inner-corners] [--dock-input] [--standalone-dock] [--system]' >&2; exit 2; }
 mode=--install-only
 for arg in "$@"; do
     case $arg in
@@ -30,6 +33,7 @@ for arg in "$@"; do
         --standalone-dock) want_standalone_dock=true ;;
         --light) want_theme=local.pacos.light.desktop ;;
         --dark) want_theme=local.pacos.desktop ;;
+        --system) system=true ;;
         *) usage ;;
     esac
 done
@@ -55,18 +59,6 @@ install_package() {
     fi
 }
 
-# Interface translations, shared by the plasmoids, the standalone Dock and the
-# System Settings pages (domain "pacos"); English is built in.
-# msgfmt (gettext) when installed, otherwise the bundled Python compiler.
-for po in "$root"/po/*.po; do
-    lang=$(basename "$po" .po)
-    mkdir -p "$data/locale/$lang/LC_MESSAGES"
-    if command -v msgfmt >/dev/null; then
-        msgfmt -o "$data/locale/$lang/LC_MESSAGES/pacos.mo" "$po"
-    else
-        python3 "$root/scripts/compile-po.py" "$po" "$data/locale/$lang/LC_MESSAGES/pacos.mo"
-    fi
-done
 # KWin scripts cannot translate: name PacOS Spaces desktops for the language
 # Plasma uses.
 language=$(kreadconfig6 --file plasma-localerc --group Translations --key LANGUAGE 2>/dev/null || true)
@@ -78,174 +70,209 @@ case ${language%%:*} in
 esac
 kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key SpacePrefix "$space_prefix"
 
-install_package Plasma/Applet local.pacos.dock plasma/plasmoids "$root/components/local.pacos.dock"
-install_package Plasma/Applet local.pacos.systemmenu plasma/plasmoids "$root/components/local.pacos.systemmenu"
-install_package Plasma/Applet local.pacos.appname plasma/plasmoids "$root/components/local.pacos.appname"
-# The PacOS panel view is derived from Plasma 6.8's and uses API that Plasma
-# 6.3 lacks, so the panels fail to load there. Before Plasma 6.4 the shell
-# goes without it and falls back to Plasma's own panel view.
-plasma_version=$(plasmashell --version 2>/dev/null | awk '{print $2}')
-if [[ -n "$plasma_version" && $(printf '%s\n' "$plasma_version" 6.4 | sort -V | head -n 1) != 6.4 ]]; then
-    shell_source=$(mktemp -d)
-    cp -r "$root/components/local.pacos.shell/." "$shell_source/"
-    rm -f "$shell_source/contents/views/Panel.qml"
-    install_package Plasma/Shell local.pacos.shell plasma/shells "$shell_source"
-    rm -rf "$shell_source"
-else
-    install_package Plasma/Shell local.pacos.shell plasma/shells "$root/components/local.pacos.shell"
-fi
-install_package KWin/Script pacos-spaces kwin/scripts "$root/components/pacos-spaces"
-python3 "$root/components/pacos-glass/build.py" /usr/share/plasma/desktoptheme/default "$data/plasma/desktoptheme/pacos-glass"
-# The PacOS wallpapers: plain wallpaper packages, each with a light image and
-# a dark one (images_dark) that Plasma picks by the colour scheme.
-mkdir -p "$data/wallpapers"
-for wallpaper in "$root"/components/wallpapers/PacOS-*; do
-    rm -rf "$data/wallpapers/$(basename "$wallpaper")"
-    cp -a "$wallpaper" "$data/wallpapers/"
-done
-# kpackagetool6 rejects QML window decorations, so copy the package into place.
-mkdir -p "$data/kwin/decorations"
-rm -rf "$data/kwin/decorations/kwin4_decoration_qml_pacos"
-cp -a "$root/components/kwin4_decoration_qml_pacos" "$data/kwin/decorations/"
-
-# Compiled parts; all but the decoration are opt-in:
-#   --qml-decoration     use the QML Aurorae decoration instead of the C++ one
-#   --inner-corners      KWin effect rounding the client corners of the QML decoration
-#   --standalone-dock    layer-shell Dock program replacing the Plasma Dock panel
-plugin_root="$HOME/.local/lib/qt6/plugins"
-# Configure and build a CMake project quietly. On failure the full output stays
-# in BUILD-DIR.log and its last lines are shown.
-cmake_warned=false
-# Why a component was skipped; already said once when cmake is missing.
-not_built() { $cmake_warned || echo "$1" >&2; }
-cmake_build() { # source-dir build-dir
-    if ! command -v cmake >/dev/null; then
-        $cmake_warned || echo 'cmake not found: the C++ components are skipped, so PacOS uses the QML decoration and the Plasma Dock. Install the packages under "Build dependencies" in README.md.' >&2
-        cmake_warned=true
-        return 1
-    fi
-    mkdir -p "$(dirname "$2")"
-    if cmake -S "$1" -B "$2" -DCMAKE_BUILD_TYPE=Release >"$2.log" 2>&1 \
-        && cmake --build "$2" >>"$2.log" 2>&1; then
-        return 0
-    fi
-    echo "Building $(basename "$1") failed; from $2.log:" >&2
-    # A CMake error names the missing package on the lines after its header;
-    # a compiler error is one line.
-    awk '/^CMake Error/ { n = 6 } n > 0 && NF { print "  " $0; n-- } / error: / { print "  " $0 }' "$2.log" \
-        | grep -v '^  Call Stack' | head -20 >&2
-    [[ ${PIPESTATUS[0]} == 0 ]] && grep -qE 'CMake Error| error: ' "$2.log" || tail -15 "$2.log" >&2
-    return 1
-}
-build_plugin() { # source-dir built-file destination-subdir
-    local build="$state/build/$(basename "$1")" dest="$plugin_root/$3"
-    cmake_build "$1" "$build" || return 1
-    mkdir -p "$dest"
-    # Replace via rename: overwriting a plugin KWin has mapped can crash it.
-    cp "$build/$2" "$dest/.$2.new"
-    mv -f "$dest/.$2.new" "$dest/$2"
-}
-# KWin must see the user plugin path when it starts. A later drop-in replaces
-# an earlier QT_PLUGIN_PATH, so keep any path other drop-ins already add.
-ensure_plugin_path() {
-    local dropins="$config/systemd/user/plasma-kwin_wayland.service.d" path="%h/.local/lib/qt6/plugins" other
-    mkdir -p "$dropins" "$config/plasma-workspace/env"
-    local f
-    for f in "$dropins"/*.conf; do
-        [[ -e $f && $(basename "$f") != zz-pacos.conf && $(basename "$f") != pacos.conf ]] || continue
-        for other in $(sed -n 's/^Environment=QT_PLUGIN_PATH=//p' "$f"); do path="$path:$other"; done
+if $system; then
+    # Use the files the package installed. Copies left in the home folder by
+    # an earlier install.sh run take precedence over them.
+    sysdata=/usr/share
+    stale=()
+    for path in plasma/plasmoids/local.pacos.dock plasma/shells/local.pacos.shell \
+        plasma/look-and-feel/local.pacos.desktop kwin/scripts/pacos-spaces plasma/desktoptheme/pacos-glass; do
+        [[ -e "$data/$path" ]] && stale+=("$data/$path")
     done
-    printf '[Service]\nEnvironment=QT_PLUGIN_PATH=%s\n' "$path" > "$dropins/zz-pacos.conf"
-    rm -f "$dropins/pacos.conf"
-    printf '# PacOS: let KWin find user-installed plugins.\nexport QT_PLUGIN_PATH="$HOME/.local/lib/qt6/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"\n' > "$config/plasma-workspace/env/pacos.sh"
-    systemctl --user daemon-reload
-}
-if $want_native; then
-    if build_plugin "$root/components/pacos-decoration" org.kde.pacos.so org.kde.kdecoration3; then
+    [[ -e "$HOME/.local/bin/pacos-dock" ]] && stale+=("$HOME/.local/bin/pacos-dock")
+    if (( ${#stale[@]} )); then
+        printf 'PacOS files from an earlier install.sh run override the package:\n' >&2
+        printf '  %s\n' "${stale[@]}" >&2
+        printf 'Remove them with uninstall.sh from that copy of PacOS, then run pacos-setup again.\n' >&2
+    fi
+    if $want_native && [[ -e /usr/lib/qt6/plugins/org.kde.kdecoration3/org.kde.pacos.so ]]; then
         native_decoration=true
-    else
-        not_built 'Native PacOS decoration not built (needs cmake, a C++ compiler and KDecoration3 headers); using the QML decoration. See "Build dependencies" in README.md.'
     fi
-fi
-if $want_corners; then
-    if build_plugin "$root/components/pacos-corners" pacosinner.so kwin/effects/plugins; then
-        inner_corners=true
-        # The decoration keeps a thin frame when the effect rounds the client.
-        kwriteconfig6 --file auroraerc --group kwin4_decoration_qml_pacos --key innerCorners true
-    else
-        not_built 'PacOS Inner Corners not built (needs cmake, a C++ compiler and KWin/KDecoration3 headers).'
-    fi
-fi
-if $native_decoration || $inner_corners; then ensure_plugin_path; fi
-
-# Optional QML module that limits the Dock panel's pointer input to its plate,
-# so the autohiding Dock hides when the pointer rests beside it.
-if $want_dock_input; then
-    dock_build="$state/build/pacos-dockinput" dock_dest="$HOME/.local/lib/qt6/qml/org/pacos/dock"
-    if cmake_build "$root/components/pacos-dockinput" "$dock_build"; then
-        mkdir -p "$dock_dest"
-        for f in qmldir pacosdockinput.qmltypes; do cp "$dock_build/qml/org/pacos/dock/$f" "$dock_dest/"; done
-        # Replace via rename: plasmashell may have the old library mapped.
-        cp "$dock_build/qml/org/pacos/dock/libpacosdockinput.so" "$dock_dest/.libpacosdockinput.so.new"
-        mv -f "$dock_dest/.libpacosdockinput.so.new" "$dock_dest/libpacosdockinput.so"
-        dropins="$config/systemd/user/plasma-plasmashell.service.d"
-        mkdir -p "$dropins"
-        printf '[Service]\nEnvironment=QML_IMPORT_PATH=%%h/.local/lib/qt6/qml\n' > "$dropins/zz-pacos.conf"
-        systemctl --user daemon-reload
-    else
-        not_built 'PacOS Dock input helper not built (needs cmake, a C++ compiler and Qt 6 Quick headers); the Dock still works.'
-    fi
-fi
-
-# Optional standalone Dock: a layer-shell program replacing the Plasma Dock
-# panel. KWin grants it window management only through a desktop file whose
-# Exec names its absolute path.
-if $want_standalone_dock; then
-    dock_build="$state/build/pacos-dock" dock_bin="$HOME/.local/bin/pacos-dock"
-    if cmake_build "$root/components/pacos-dock" "$dock_build"; then
-        mkdir -p "$(dirname "$dock_bin")" "$data/applications" "$config/systemd/user"
-        # Replace via rename: the running Dock has the old binary mapped.
-        cp "$dock_build/pacos-dock" "$dock_bin.new"
-        chmod 755 "$dock_bin.new"
-        mv -f "$dock_bin.new" "$dock_bin"
-        printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=PacOS Dock' "Exec=$dock_bin" \
-            'Icon=view-app-grid-symbolic' 'NoDisplay=true' \
-            'X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_plasma_activation_feedback' \
-            > "$data/applications/local.pacos.dock.desktop"
-        cp "$root/components/pacos-dock/pacos-dock.service" "$config/systemd/user/pacos-dock.service"
-        systemctl --user daemon-reload
-        standalone_dock=true
-        # Its pages in System Settings: Dock (size, magnification), and Frosted Glass.
-        kcm_build="$state/build/pacos-kcm" kcm_dest="$plugin_root/plasma/kcms/systemsettings"
-        if cmake_build "$root/components/pacos-kcm" "$kcm_build"; then
-            mkdir -p "$kcm_dest"
-            # The Wallpaper page of earlier versions gave way to Plasma's own.
-            rm -f "$kcm_dest/kcm_pacos_wallpaper.so" "$data/applications/kcm_pacos_wallpaper.desktop"
-            for page in dock glass; do
-                cp "$kcm_build/bin/plasma/kcms/systemsettings/kcm_pacos_$page.so" "$kcm_dest/.kcm_pacos_$page.so.new"
-                mv -f "$kcm_dest/.kcm_pacos_$page.so.new" "$kcm_dest/kcm_pacos_$page.so"
-                cp "$kcm_build/$page/kcm_pacos_$page.desktop" "$data/applications/"
-            done
-            # A PacOS category of its own in System Settings.
-            mkdir -p "$data/systemsettings/categories"
-            cp "$root/components/pacos-kcm/settings-pacos.desktop" "$data/systemsettings/categories/"
-            ensure_plugin_path
+    [[ -x /usr/bin/pacos-dock ]] && standalone_dock=true
+else
+    sysdata=$data
+    # Interface translations, shared by the plasmoids, the standalone Dock and the
+    # System Settings pages (domain "pacos"); English is built in.
+    # msgfmt (gettext) when installed, otherwise the bundled Python compiler.
+    for po in "$root"/po/*.po; do
+        lang=$(basename "$po" .po)
+        mkdir -p "$data/locale/$lang/LC_MESSAGES"
+        if command -v msgfmt >/dev/null; then
+            msgfmt -o "$data/locale/$lang/LC_MESSAGES/pacos.mo" "$po"
         else
-            not_built 'PacOS settings pages not built (needs the KF6 KCMUtils headers); the Dock still works.'
+            python3 "$root/scripts/compile-po.py" "$po" "$data/locale/$lang/LC_MESSAGES/pacos.mo"
         fi
-    else
-        not_built 'PacOS standalone Dock not built (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers); keeping the Plasma Dock. See "Build dependencies" in README.md.'
-    fi
-fi
+    done
 
-install_package Plasma/LookAndFeel local.pacos.desktop plasma/look-and-feel "$root/local.pacos.desktop"
-# PacOS Light differs from PacOS Dark only in its defaults, names and
-# previews; it shares the layouts.
-light_source=$(mktemp -d)
-cp -r "$root/local.pacos.desktop/." "$light_source/"
-cp -r "$root/local.pacos.light.desktop/." "$light_source/"
-install_package Plasma/LookAndFeel local.pacos.light.desktop plasma/look-and-feel "$light_source"
-rm -rf "$light_source"
+    install_package Plasma/Applet local.pacos.dock plasma/plasmoids "$root/components/local.pacos.dock"
+    install_package Plasma/Applet local.pacos.systemmenu plasma/plasmoids "$root/components/local.pacos.systemmenu"
+    install_package Plasma/Applet local.pacos.appname plasma/plasmoids "$root/components/local.pacos.appname"
+    # The PacOS panel view is derived from Plasma 6.8's and uses API that Plasma
+    # 6.3 lacks, so the panels fail to load there. Before Plasma 6.4 the shell
+    # goes without it and falls back to Plasma's own panel view.
+    plasma_version=$(plasmashell --version 2>/dev/null | awk '{print $2}')
+    if [[ -n "$plasma_version" && $(printf '%s\n' "$plasma_version" 6.4 | sort -V | head -n 1) != 6.4 ]]; then
+        shell_source=$(mktemp -d)
+        cp -r "$root/components/local.pacos.shell/." "$shell_source/"
+        rm -f "$shell_source/contents/views/Panel.qml"
+        install_package Plasma/Shell local.pacos.shell plasma/shells "$shell_source"
+        rm -rf "$shell_source"
+    else
+        install_package Plasma/Shell local.pacos.shell plasma/shells "$root/components/local.pacos.shell"
+    fi
+    install_package KWin/Script pacos-spaces kwin/scripts "$root/components/pacos-spaces"
+    python3 "$root/components/pacos-glass/build.py" /usr/share/plasma/desktoptheme/default "$data/plasma/desktoptheme/pacos-glass"
+    # The PacOS wallpapers: plain wallpaper packages, each with a light image and
+    # a dark one (images_dark) that Plasma picks by the colour scheme.
+    mkdir -p "$data/wallpapers"
+    for wallpaper in "$root"/components/wallpapers/PacOS-*; do
+        rm -rf "$data/wallpapers/$(basename "$wallpaper")"
+        cp -a "$wallpaper" "$data/wallpapers/"
+    done
+    # kpackagetool6 rejects QML window decorations, so copy the package into place.
+    mkdir -p "$data/kwin/decorations"
+    rm -rf "$data/kwin/decorations/kwin4_decoration_qml_pacos"
+    cp -a "$root/components/kwin4_decoration_qml_pacos" "$data/kwin/decorations/"
+
+    # Compiled parts; all but the decoration are opt-in:
+    #   --qml-decoration     use the QML Aurorae decoration instead of the C++ one
+    #   --inner-corners      KWin effect rounding the client corners of the QML decoration
+    #   --standalone-dock    layer-shell Dock program replacing the Plasma Dock panel
+    plugin_root="$HOME/.local/lib/qt6/plugins"
+    # Configure and build a CMake project quietly. On failure the full output stays
+    # in BUILD-DIR.log and its last lines are shown.
+    cmake_warned=false
+    # Why a component was skipped; already said once when cmake is missing.
+    not_built() { $cmake_warned || echo "$1" >&2; }
+    cmake_build() { # source-dir build-dir
+        if ! command -v cmake >/dev/null; then
+            $cmake_warned || echo 'cmake not found: the C++ components are skipped, so PacOS uses the QML decoration and the Plasma Dock. Install the packages under "Build dependencies" in README.md.' >&2
+            cmake_warned=true
+            return 1
+        fi
+        mkdir -p "$(dirname "$2")"
+        if cmake -S "$1" -B "$2" -DCMAKE_BUILD_TYPE=Release >"$2.log" 2>&1 \
+            && cmake --build "$2" >>"$2.log" 2>&1; then
+            return 0
+        fi
+        echo "Building $(basename "$1") failed; from $2.log:" >&2
+        # A CMake error names the missing package on the lines after its header;
+        # a compiler error is one line.
+        awk '/^CMake Error/ { n = 6 } n > 0 && NF { print "  " $0; n-- } / error: / { print "  " $0 }' "$2.log" \
+            | grep -v '^  Call Stack' | head -20 >&2
+        [[ ${PIPESTATUS[0]} == 0 ]] && grep -qE 'CMake Error| error: ' "$2.log" || tail -15 "$2.log" >&2
+        return 1
+    }
+    build_plugin() { # source-dir built-file destination-subdir
+        local build="$state/build/$(basename "$1")" dest="$plugin_root/$3"
+        cmake_build "$1" "$build" || return 1
+        mkdir -p "$dest"
+        # Replace via rename: overwriting a plugin KWin has mapped can crash it.
+        cp "$build/$2" "$dest/.$2.new"
+        mv -f "$dest/.$2.new" "$dest/$2"
+    }
+    # KWin must see the user plugin path when it starts. A later drop-in replaces
+    # an earlier QT_PLUGIN_PATH, so keep any path other drop-ins already add.
+    ensure_plugin_path() {
+        local dropins="$config/systemd/user/plasma-kwin_wayland.service.d" path="%h/.local/lib/qt6/plugins" other
+        mkdir -p "$dropins" "$config/plasma-workspace/env"
+        local f
+        for f in "$dropins"/*.conf; do
+            [[ -e $f && $(basename "$f") != zz-pacos.conf && $(basename "$f") != pacos.conf ]] || continue
+            for other in $(sed -n 's/^Environment=QT_PLUGIN_PATH=//p' "$f"); do path="$path:$other"; done
+        done
+        printf '[Service]\nEnvironment=QT_PLUGIN_PATH=%s\n' "$path" > "$dropins/zz-pacos.conf"
+        rm -f "$dropins/pacos.conf"
+        printf '# PacOS: let KWin find user-installed plugins.\nexport QT_PLUGIN_PATH="$HOME/.local/lib/qt6/plugins${QT_PLUGIN_PATH:+:$QT_PLUGIN_PATH}"\n' > "$config/plasma-workspace/env/pacos.sh"
+        systemctl --user daemon-reload
+    }
+    if $want_native; then
+        if build_plugin "$root/components/pacos-decoration" org.kde.pacos.so org.kde.kdecoration3; then
+            native_decoration=true
+        else
+            not_built 'Native PacOS decoration not built (needs cmake, a C++ compiler and KDecoration3 headers); using the QML decoration. See "Build dependencies" in README.md.'
+        fi
+    fi
+    if $want_corners; then
+        if build_plugin "$root/components/pacos-corners" pacosinner.so kwin/effects/plugins; then
+            inner_corners=true
+            # The decoration keeps a thin frame when the effect rounds the client.
+            kwriteconfig6 --file auroraerc --group kwin4_decoration_qml_pacos --key innerCorners true
+        else
+            not_built 'PacOS Inner Corners not built (needs cmake, a C++ compiler and KWin/KDecoration3 headers).'
+        fi
+    fi
+    if $native_decoration || $inner_corners; then ensure_plugin_path; fi
+
+    # Optional QML module that limits the Dock panel's pointer input to its plate,
+    # so the autohiding Dock hides when the pointer rests beside it.
+    if $want_dock_input; then
+        dock_build="$state/build/pacos-dockinput" dock_dest="$HOME/.local/lib/qt6/qml/org/pacos/dock"
+        if cmake_build "$root/components/pacos-dockinput" "$dock_build"; then
+            mkdir -p "$dock_dest"
+            for f in qmldir pacosdockinput.qmltypes; do cp "$dock_build/qml/org/pacos/dock/$f" "$dock_dest/"; done
+            # Replace via rename: plasmashell may have the old library mapped.
+            cp "$dock_build/qml/org/pacos/dock/libpacosdockinput.so" "$dock_dest/.libpacosdockinput.so.new"
+            mv -f "$dock_dest/.libpacosdockinput.so.new" "$dock_dest/libpacosdockinput.so"
+            dropins="$config/systemd/user/plasma-plasmashell.service.d"
+            mkdir -p "$dropins"
+            printf '[Service]\nEnvironment=QML_IMPORT_PATH=%%h/.local/lib/qt6/qml\n' > "$dropins/zz-pacos.conf"
+            systemctl --user daemon-reload
+        else
+            not_built 'PacOS Dock input helper not built (needs cmake, a C++ compiler and Qt 6 Quick headers); the Dock still works.'
+        fi
+    fi
+
+    # Optional standalone Dock: a layer-shell program replacing the Plasma Dock
+    # panel. KWin grants it window management only through a desktop file whose
+    # Exec names its absolute path.
+    if $want_standalone_dock; then
+        dock_build="$state/build/pacos-dock" dock_bin="$HOME/.local/bin/pacos-dock"
+        if cmake_build "$root/components/pacos-dock" "$dock_build"; then
+            mkdir -p "$(dirname "$dock_bin")" "$data/applications" "$config/systemd/user"
+            # Replace via rename: the running Dock has the old binary mapped.
+            cp "$dock_build/pacos-dock" "$dock_bin.new"
+            chmod 755 "$dock_bin.new"
+            mv -f "$dock_bin.new" "$dock_bin"
+            printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=PacOS Dock' "Exec=$dock_bin" \
+                'Icon=view-app-grid-symbolic' 'NoDisplay=true' \
+                'X-KDE-Wayland-Interfaces=org_kde_plasma_window_management,org_kde_plasma_activation_feedback' \
+                > "$data/applications/local.pacos.dock.desktop"
+            cp "$root/components/pacos-dock/pacos-dock.service" "$config/systemd/user/pacos-dock.service"
+            systemctl --user daemon-reload
+            standalone_dock=true
+            # Its pages in System Settings: Dock (size, magnification), and Frosted Glass.
+            kcm_build="$state/build/pacos-kcm" kcm_dest="$plugin_root/plasma/kcms/systemsettings"
+            if cmake_build "$root/components/pacos-kcm" "$kcm_build"; then
+                mkdir -p "$kcm_dest"
+                # The Wallpaper page of earlier versions gave way to Plasma's own.
+                rm -f "$kcm_dest/kcm_pacos_wallpaper.so" "$data/applications/kcm_pacos_wallpaper.desktop"
+                for page in dock glass; do
+                    cp "$kcm_build/bin/plasma/kcms/systemsettings/kcm_pacos_$page.so" "$kcm_dest/.kcm_pacos_$page.so.new"
+                    mv -f "$kcm_dest/.kcm_pacos_$page.so.new" "$kcm_dest/kcm_pacos_$page.so"
+                    cp "$kcm_build/$page/kcm_pacos_$page.desktop" "$data/applications/"
+                done
+                # A PacOS category of its own in System Settings.
+                mkdir -p "$data/systemsettings/categories"
+                cp "$root/components/pacos-kcm/settings-pacos.desktop" "$data/systemsettings/categories/"
+                ensure_plugin_path
+            else
+                not_built 'PacOS settings pages not built (needs the KF6 KCMUtils headers); the Dock still works.'
+            fi
+        else
+            not_built 'PacOS standalone Dock not built (needs cmake, a C++ compiler, Qt 6 Quick, KF6 WindowSystem, Plasma and LayerShellQt headers); keeping the Plasma Dock. See "Build dependencies" in README.md.'
+        fi
+    fi
+
+    install_package Plasma/LookAndFeel local.pacos.desktop plasma/look-and-feel "$root/local.pacos.desktop"
+    # PacOS Light differs from PacOS Dark only in its defaults, names and
+    # previews; it shares the layouts.
+    light_source=$(mktemp -d)
+    cp -r "$root/local.pacos.desktop/." "$light_source/"
+    cp -r "$root/local.pacos.light.desktop/." "$light_source/"
+    install_package Plasma/LookAndFeel local.pacos.light.desktop plasma/look-and-feel "$light_source"
+    rm -rf "$light_source"
+fi
 
 # --light or --dark picks the global theme; otherwise keep the PacOS one in
 # use, or PacOS Dark.
@@ -348,7 +375,7 @@ if $apply; then
     # own stays. Plasma needs a moment after the restart to take it.
     if $new_layout || $reset_layout; then
         for _ in $(seq 20); do
-            plasma-apply-wallpaperimage "$data/wallpapers/PacOS-Dunes" >/dev/null 2>&1 && break
+            plasma-apply-wallpaperimage "$sysdata/wallpapers/PacOS-Dunes" >/dev/null 2>&1 && break
             sleep 1
         done
     fi
@@ -356,7 +383,7 @@ if $apply; then
     if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded pacos-spaces) == true ]]; then
         qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript pacos-spaces >/dev/null
     fi
-    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$data/kwin/scripts/pacos-spaces/contents/code/main.js" pacos-spaces >/dev/null
+    qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript "$sysdata/kwin/scripts/pacos-spaces/contents/code/main.js" pacos-spaces >/dev/null
     qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start >/dev/null
 
     if $standalone_dock; then

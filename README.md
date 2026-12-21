@@ -27,6 +27,19 @@ The published package leaves system fonts and the cursor theme to the user's exi
 
 ## Installation
 
+### Arch Linux (AUR)
+
+The `pacos` package installs PacOS system-wide, with the native window decoration, the standalone Dock and the PacOS settings pages. Each user then turns it on:
+
+```bash
+pacos-setup            # switch this account to PacOS (--light or --dark picks the theme)
+pacos-setup --undo     # switch back; run it before removing the package
+```
+
+`pacos-setup` does what `./install.sh --apply --standalone-dock` does below, but with the files from the package; Inner Corners and the Dock input helper are not in the package. If PacOS was installed from this repository before, run its `./uninstall.sh` first: copies in your home folder take precedence over the package. `packaging/aur/` holds the PKGBUILD, and `scripts/install-system.sh` builds and installs the files for other packages.
+
+### From the repository
+
 Requires KDE Plasma 6, KWin, `kpackagetool6`, `plasma-apply-lookandfeel`, Python 3, and the Breeze Plasma style installed. The window decoration is a native C++ plugin built by the installer; it needs `cmake`, a C++20 compiler, `extra-cmake-modules` and the KDecoration3 headers (`kdecoration` on Arch), falls back to the QML Aurorae decoration if they are missing (or with `--qml-decoration`), and requires a logout/login so KWin loads the new plugin. Its corner radius defaults to 22 px; set `CornerRadius=<14–40>` in the `[General]` group of `~/.config/pacosdecorationrc` and run `qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure`.
 
 The optional `--inner-corners` flag builds the PacOS Inner Corners KWin effect (same build requirements, plus the KWin headers) and enables it with `--apply`. It is only for the QML decoration, rounding its inside corners so the frame looks concentric; the native decoration does not need it. The corner radius defaults to half the title bar height; to change it for both the decoration and the effect, set `cornerRadius=<px>` in the `[kwin4_decoration_qml_pacos]` group of `~/.config/auroraerc` and reselect the decoration. Tested on Arch Plasma 6.8.4; fresh installations on other systems still need validation.
@@ -107,6 +120,8 @@ qdbus6 org.kde.KWin /KWin reconfigure
 The interface is in English, Traditional Chinese and Simplified Chinese, following the language set in System Settings. The translations are in `po/` and are compiled by the installer into `~/.local/share/locale`, with `msgfmt` (gettext) when it is installed and otherwise with `scripts/compile-po.py`. KWin scripts cannot translate, so the installer names PacOS Spaces desktops for the current language (`Space · `, `獨享 · ` or `独享 · `); run it again after changing the language.
 
 ## Uninstallation
+
+For the AUR package, run `pacos-setup --undo` as each user, then remove the package. For a copy from this repository:
 
 ```bash
 ./uninstall.sh --dry-run   # list what would be removed
