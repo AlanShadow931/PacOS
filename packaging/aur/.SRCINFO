@@ -34,6 +34,6 @@ pkgbase = pacos
 	depends = qt6-declarative
 	optdepends = python: move a layout from the PacOS pre-release shell
 	source = pacos-0.1.1.tar.gz::https://github.com/AlanShadow931/PacOS/archive/refs/tags/v0.1.1.tar.gz
-	sha256sums = SKIP
+	sha256sums = 3f08a55daf54d4a0183ad64600b4a8a1f34e31e1cbd99156e83c47467ecc2884
 
 pkgname = pacos
