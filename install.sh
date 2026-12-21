@@ -18,6 +18,9 @@ want_dock_input=false
 want_standalone_dock=false
 want_theme=
 standalone_dock=false
+# The command that installs the build dependencies of skipped components,
+# shown last so it is not lost in the output.
+deps_hint=
 # --system: PacOS's files are installed system-wide, by a package; only
 # configure this account to use them (what pacos-setup runs).
 system=false
@@ -269,9 +272,9 @@ else
         corners_flag=
         $want_corners && corners_flag=--inner-corners
         if deps=$("$root/scripts/build-deps.sh" $corners_flag); then
-            printf 'The skipped components need these packages; install any that are missing, then run install.sh again:\n  %s\n' "$deps" >&2
+            deps_hint=$(printf 'The skipped components need these packages; install any that are missing, then run install.sh again:\n  %s' "$deps")
         else
-            echo 'The skipped components need the packages under "Build dependencies" in README.md; install them, then run install.sh again.' >&2
+            deps_hint='The skipped components need the packages under "Build dependencies" in README.md; install them, then run install.sh again.'
         fi
     fi
 
@@ -424,3 +427,4 @@ if $apply; then
     fi
 fi
 printf 'PacOS installed. Previous configuration backup: %s\n' "$backup"
+[[ -z $deps_hint ]] || printf '%s\n' "$deps_hint" >&2
