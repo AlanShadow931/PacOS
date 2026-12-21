@@ -108,11 +108,14 @@ msgstr "不放大"
 msgid "The Dock updates as soon as you click Apply. When the screen edge is too short, the Dock shrinks its icons to fit."
 msgstr "点击“应用”后 Dock 立即更新。屏幕边缘长度不够时，Dock 会自动缩小图标。"
 
-msgid "Glass transparency:"
-msgstr "玻璃透明度："
+msgid "Frosted glass transparency:"
+msgstr "毛玻璃透明度："
 
 msgid "Applies to the Dock and the launchpad as soon as you click Apply."
 msgstr "应用于 Dock 和启动台，点击“应用”后立即更新。"
+
+msgid "Highlight:"
+msgstr "高光："
 
 msgid "Position on screen:"
 msgstr "屏幕上的位置："

@@ -33,8 +33,10 @@ class DockConfig : public QObject
     Q_PROPERTY(bool showIndicators READ showIndicators NOTIFY showIndicatorsChanged)
     // Opacity of the Dock and launchpad glass, in percent (20-100).
     Q_PROPERTY(int glassOpacity READ glassOpacity WRITE setGlassOpacity NOTIFY glassOpacityChanged)
+    // Strength of the frosted glass sheen and light rim, in percent (0-200).
+    Q_PROPERTY(int glassHighlight READ glassHighlight NOTIFY glassHighlightChanged)
     // Corner radius of the PacOS window decoration (pacosdecorationrc), so
-    // the plate's corners match the windows'. Follows changes to that file.
+    // the launchpad's corners match the windows'. Follows changes to that file.
     Q_PROPERTY(int cornerRadius READ cornerRadius NOTIFY cornerRadiusChanged)
     // Name prefix of PacOS Spaces desktops, as install.sh set it for the
     // PacOS Spaces script in kwinrc.
@@ -58,6 +60,7 @@ public:
     bool showIndicators() const;
     int glassOpacity() const;
     void setGlassOpacity(int opacity);
+    int glassHighlight() const;
     int cornerRadius() const;
     QString spacePrefix() const;
     // Opens the Dock page of System Settings.
@@ -76,6 +79,7 @@ Q_SIGNALS:
     void showRecentChanged();
     void showIndicatorsChanged();
     void glassOpacityChanged();
+    void glassHighlightChanged();
     void cornerRadiusChanged();
 
 private:

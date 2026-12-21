@@ -47,6 +47,7 @@ DockConfig::DockConfig(QObject *parent)
             else if (name == "visibility") Q_EMIT visibilityChanged();
             else if (name == "launcherCategories") Q_EMIT launcherCategoriesChanged();
             else if (name == "glassOpacity") Q_EMIT glassOpacityChanged();
+            else if (name == "glassHighlight") Q_EMIT glassHighlightChanged();
             else if (name == "position") Q_EMIT positionChanged();
             else if (name == "showRecent") Q_EMIT showRecentChanged();
             else if (name == "showIndicators") Q_EMIT showIndicatorsChanged();
@@ -69,6 +70,11 @@ void DockConfig::setGlassOpacity(int opacity)
 {
     if (write("glassOpacity", opacity))
         Q_EMIT glassOpacityChanged();
+}
+
+int DockConfig::glassHighlight() const
+{
+    return std::clamp(m_group.readEntry("glassHighlight", 100), 0, 200);
 }
 
 QString DockConfig::spacePrefix() const

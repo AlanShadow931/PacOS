@@ -136,10 +136,11 @@ function join(w) {
         panels();
     } finally {busy=false;}
 }
-// An ordinary window stays within the work area: after it is moved, resized
-// or placed, its bottom edge is pulled back above a Dock that reserves the
-// screen bottom, and its sides out of a Dock that reserves the left or right
-// edge. Maximized windows have their own desktop and are left alone.
+// An ordinary window stays within the work area: after it is moved, resized,
+// placed or restored, its title bar is pulled out from under the top panel,
+// its bottom edge back above a Dock that reserves the screen bottom, and its
+// sides out of a Dock that reserves the left or right edge. Maximized windows
+// have their own desktop and are left alone.
 function keepInWorkArea(w) {
     // Layer-shell surfaces (the Dock itself) also report normalWindow, but
     // cannot be moved; they are placed by their anchors.
@@ -147,6 +148,8 @@ function keepInWorkArea(w) {
     const a=workspace.clientArea(KWin.MaximizeArea,w), s=workspace.clientArea(KWin.ScreenArea,w), g=w.frameGeometry;
     let x=g.x, y=g.y, width=g.width, height=g.height;
     const bottom=a.y+a.height, right=a.x+a.width;
+    // Without the title bar in reach the window cannot be dragged back.
+    if(a.y>s.y && y<a.y) y=a.y;
     if(y+height>bottom){height=Math.min(height,a.height); y=Math.max(a.y,bottom-height);}
     // Only an edge something reserves: elsewhere a window may hang off the
     // screen side, as before.
@@ -167,7 +170,15 @@ function watch(w) {
             if(now) {
                 routeWindow(w);
                 join(w);
-            } else finish(record(w),"restore");
+            } else {
+                finish(record(w),"restore");
+                // A window that opened maximized has no earlier place, so KWin
+                // restores it within the work area of its Space, where the
+                // panels were hidden: at the very top, under the top panel once
+                // it is back. Fix it after the panels have returned.
+                later(400,function(){if(alive) keepInWorkArea(w);});
+                later(1200,function(){if(alive) keepInWorkArea(w);});
+            }
         });
     });
     w.interactiveMoveResizeFinished.connect(function(){keepInWorkArea(w);});

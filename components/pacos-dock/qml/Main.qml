@@ -80,7 +80,6 @@ Window {
         readonly property int dividerSlot: DockConfig.showRecent ? splitSlot : tasks.count + 1
         readonly property real gap: 7
         readonly property real separatorGap: 10
-        readonly property real padding: 5
         readonly property real plateMargin: 0
         // Room above the magnified icons for an app's name; beside a Dock on
         // a side edge the upright name lies across this room.
@@ -109,11 +108,18 @@ Window {
         readonly property real peakSize: magnifies ? Math.max(baseSize, DockConfig.magnificationSize) : baseSize
         readonly property real slot: baseSize + gap
         readonly property real baseWidth: slots * slot - gap + separatorsWidth
-        // The icon sits 7 px from the inner edge of the plate and 9 px from
-        // the outer one, where the open-app dot is. Beside a side Dock the
-        // plate is 2 px thicker, so the upright icon is centred in it.
-        readonly property real plateHeight: baseSize + 2 * padding + (vertical ? 8 : 6)
-        readonly property real dockHeight: Math.ceil(labelSpace + peakSize + padding * 2 + 14 + plateMargin)
+        // Room around the icons, as on macOS: a fifth of the icon size
+        // between the icon and the plate's inner edge, and 2 px more at the
+        // outer edge, where the open-app dot is. Beside a side Dock both
+        // sides get the larger room, so the upright icon is centred.
+        readonly property real iconGap: Math.max(7, Math.round(0.2 * baseSize))
+        readonly property real footGap: iconGap + 2
+        readonly property real plateHeight: baseSize + footGap + (vertical ? footGap : iconGap)
+        // Concentric corners: the plate's corner is the corner of an app icon
+        // (a rounded square, about a fifth of its size), grown by the room
+        // between the icon and the plate's inner edge.
+        readonly property real plateRadius: Math.min(plateHeight / 2, Math.round(0.2 * baseSize + iconGap))
+        readonly property real dockHeight: Math.ceil(labelSpace + peakSize + iconGap + footGap + 8 + plateMargin)
 
         // ---- visibility -----------------------------------------------------
         // PacOS Spaces (a KWin script) moves a maximized window to a desktop
@@ -655,25 +661,26 @@ Window {
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: dock.plateMargin
             }
-            // Glass in the colours of the Plasma theme, with the window
-            // decoration's corner radius.
+            // Glass in the colours of the Plasma theme, with corners
+            // concentric with the icons'.
             Rectangle {
                 id: glass
                 x: Math.floor(plate.x)
                 y: Math.floor(plate.y)
                 width: Math.ceil(plate.width)
                 height: Math.ceil(plate.height)
-                radius: Math.min(DockConfig.cornerRadius, height / 2)
+                radius: dock.plateRadius
                 Kirigami.Theme.colorSet: Kirigami.Theme.Window
                 Kirigami.Theme.inherit: false
                 color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
                                Kirigami.Theme.backgroundColor.b, DockConfig.glassOpacity / 100)
-                border.width: 1
-                border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g,
-                                      Kirigami.Theme.textColor.b, 0.14)
                 WindowBlur {
                     anchors.fill: parent
                     radius: glass.radius
+                }
+                FrostedSheen {
+                    radius: glass.radius
+                    strength: DockConfig.glassHighlight / 100
                 }
             }
 
@@ -910,7 +917,7 @@ Window {
             }
             z: beingDragged ? 20 : 0
             width: visualSize
-            height: visualSize + 7
+            height: visualSize + dock.footGap - 2
             y: dock.height - 2 - dock.plateMargin - height - (beingDragged ? 6 : 0)
             Behavior on y {
                 enabled: dock.dragging || dock.settling
@@ -958,7 +965,7 @@ Window {
                 height: renderSize
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: 7 + tile.lift
+                anchors.bottomMargin: dock.footGap - 2 + tile.lift
                 transformOrigin: Item.Bottom
                 scale: tile.visualSize / renderSize
                 Kirigami.Icon {

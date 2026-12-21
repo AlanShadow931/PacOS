@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Draw the PacOS wallpapers from scratch: dunes, aurora and ribbons, each in
-a violet-and-amber and an ocean colourway, light and dark.
+a neon (violet and amber) and an ocean colourway, light and dark.
 
 Writes one Plasma wallpaper package per design and colourway to
 components/wallpapers/: the light image in contents/images and the dark one
@@ -202,8 +202,12 @@ def write_package(root, design, w, h):
     shape, *colourway = design.split("-")
     en, tw, cn = NAMES[shape]
     folder = "PacOS-" + "-".join(part.capitalize() for part in design.split("-"))
+    # Two colourways, named in pairs; the neon one keeps the plain folder
+    # names that the global theme and existing desktops refer to.
     if colourway:
         en, tw, cn = en + " (Ocean)", tw + "（海洋）", cn + "（海洋）"
+    else:
+        en, tw, cn = en + " (Neon)", tw + "（霓虹）", cn + "（霓虹）"
     package = os.path.join(root, folder)
     for mode, sub in (("light", "images"), ("dark", "images_dark")):
         os.makedirs(os.path.join(package, "contents", sub), exist_ok=True)

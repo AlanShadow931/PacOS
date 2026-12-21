@@ -59,17 +59,17 @@
       }
     ],
     "Category": "",
-    "Description": "Translucent Plasma panel and dialog backgrounds for PacOS",
+    "Description": "Frosted, translucent Plasma panel and dialog backgrounds for PacOS",
     "EnabledByDefault": false,
     "Id": "pacos-glass",
     "License": "LGPL-2.1-or-later",
-    "Name": "PacOS Glass",
+    "Name": "PacOS Frosted Glass",
     "Version": "0.1.0",
     "Website": "https://www.kde.org/",
-    "Name[zh_CN]": "PacOS 玻璃",
-    "Name[zh_TW]": "PacOS 玻璃",
-    "Description[zh_CN]": "PacOS 半透明 Plasma 面板与对话框背景",
-    "Description[zh_TW]": "PacOS 半透明 Plasma 面板與對話框背景"
+    "Name[zh_CN]": "PacOS 毛玻璃",
+    "Name[zh_TW]": "PacOS 毛玻璃",
+    "Description[zh_CN]": "PacOS 毛玻璃半透明 Plasma 面板与对话框背景",
+    "Description[zh_TW]": "PacOS 毛玻璃半透明 Plasma 面板與對話框背景"
   },
   "X-Plasma-API": "5.0"
 }

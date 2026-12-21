@@ -9,7 +9,7 @@ KCM.SimpleKCM {
     Kirigami.FormLayout {
         // Shown as transparency; stored as the glass opacity.
         RowLayout {
-            Kirigami.FormData.label: i18nd("pacos", "Glass transparency:")
+            Kirigami.FormData.label: i18nd("pacos", "Frosted glass transparency:")
             QQC2.Slider {
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 14
                 from: 0
@@ -20,6 +20,22 @@ KCM.SimpleKCM {
             }
             QQC2.Label {
                 text: (100 - kcm.values.glassOpacity) + "%"
+            }
+        }
+
+
+        RowLayout {
+            Kirigami.FormData.label: i18nd("pacos", "Highlight:")
+            QQC2.Slider {
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 14
+                from: 0
+                to: 200
+                stepSize: 10
+                value: kcm.values.glassHighlight
+                onMoved: kcm.set("glassHighlight", value)
+            }
+            QQC2.Label {
+                text: kcm.values.glassHighlight + "%"
             }
         }
 

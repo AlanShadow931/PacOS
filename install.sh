@@ -215,7 +215,7 @@ if $want_standalone_dock; then
         cp "$root/components/pacos-dock/pacos-dock.service" "$config/systemd/user/pacos-dock.service"
         systemctl --user daemon-reload
         standalone_dock=true
-        # Its pages in System Settings: Dock (size, magnification) and Glass.
+        # Its pages in System Settings: Dock (size, magnification), Frosted Glass and Wallpaper.
         kcm_build="$state/build/pacos-kcm" kcm_dest="$plugin_root/plasma/kcms/systemsettings"
         if cmake_build "$root/components/pacos-kcm" "$kcm_build"; then
             mkdir -p "$kcm_dest"

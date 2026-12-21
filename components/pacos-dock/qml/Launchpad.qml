@@ -57,15 +57,17 @@ Window {
         Kirigami.Theme.inherit: false
         color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g,
                        Kirigami.Theme.backgroundColor.b, DockConfig.glassOpacity / 100)
-        border.width: 1
-        border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g,
-                              Kirigami.Theme.textColor.b, 0.14)
         readonly property real inset: Math.round(radius / 2)
 
+        // Always on: switching it off as the launchpad closed left KWin's
+        // closing fade without blur, a clear panel for a moment.
         WindowBlur {
             anchors.fill: parent
-            active: launcher.visible
             radius: frame.radius
+        }
+        FrostedSheen {
+            radius: frame.radius
+            strength: DockConfig.glassHighlight / 100
         }
         // Clicks inside the panel do not close it.
         MouseArea {

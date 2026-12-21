@@ -3,7 +3,7 @@
 - PacOS Dock, PacOS System Menu and the Look-and-Feel package: GPL-3.0-or-later, as declared in their package metadata.
 - PacOS Desktop `Panel.qml`: GPL-2.0-or-later. The KDE upstream source retains the SPDX copyright notice for Marco Martin (2012). Upstream project: https://invent.kde.org/plasma/plasma-workspace
 - PacOS Spaces: MIT, as declared in its package metadata; authored for PacOS.
-- PacOS Glass uses the installed Breeze Plasma style and adjusts the opacity of four SVG backgrounds. Breeze artwork is maintained by the KDE Visual Design Group; the original files are provided by the local KDE installation. The build copies upstream files and retains attribution in metadata, and the original artwork retains its upstream LGPL license. Upstream: https://invent.kde.org/plasma/libplasma
+- PacOS Frosted Glass (`pacos-glass`) uses the installed Breeze Plasma style and adjusts the opacity of four SVG backgrounds. Breeze artwork is maintained by the KDE Visual Design Group; the original files are provided by the local KDE installation. The build copies upstream files and retains attribution in metadata, and the original artwork retains its upstream LGPL license. Upstream: https://invent.kde.org/plasma/libplasma
 - PacOS native window decoration (`components/pacos-decoration`): LGPL-2.1-or-later, authored for PacOS against the KDecoration3 API.
 - PacOS QML window decoration (`kwin4_decoration_qml_pacos`): GPL-2.0-or-later. Derived from the KDE Plastik QML decoration (Copyright 2012 Martin Gräßlin); `PlastikButton.qml` is unmodified upstream. Upstream: https://invent.kde.org/plasma/kwin
 - PacOS Inner Corners (`components/pacos-corners`): GPL-2.0-or-later, built against KWin and KDecoration3 headers.
@@ -17,4 +17,4 @@ This repository contains the portable PacOS components and a neutral layout illu
 
 `Panel.qml` is a modified version of Plasma Desktop's `views/Panel.qml` (plasma-workspace) and is marked as modified in its header. PacOS is an independent project, inspired by macOS-style interactions; it is not affiliated with or endorsed by Apple Inc. or KDE e.V. macOS is a trademark of Apple Inc.
 
-The repository root `LICENSE` is GPL-3.0-or-later, which covers PacOS code unless a file or package states otherwise: Spaces is MIT; the PacOS Desktop shell package (`Panel.qml`), the QML window decoration and Inner Corners are GPL-2.0-or-later; Glass and the native window decoration are LGPL-2.1-or-later.
+The repository root `LICENSE` is GPL-3.0-or-later, which covers PacOS code unless a file or package states otherwise: Spaces is MIT; the PacOS Desktop shell package (`Panel.qml`), the QML window decoration and Inner Corners are GPL-2.0-or-later; Frosted Glass and the native window decoration are LGPL-2.1-or-later.

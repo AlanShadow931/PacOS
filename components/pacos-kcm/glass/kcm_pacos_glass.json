@@ -1,16 +1,16 @@
 {
     "KPlugin": {
-        "Name": "Glass",
-        "Name[zh_CN]": "玻璃",
-        "Name[zh_TW]": "玻璃",
-        "Description": "Transparency of the PacOS Dock and launchpad glass",
-        "Description[zh_CN]": "PacOS Dock 与启动台的玻璃透明度",
-        "Description[zh_TW]": "PacOS Dock 與啟動台的玻璃透明度",
+        "Name": "Frosted Glass",
+        "Name[zh_CN]": "毛玻璃",
+        "Name[zh_TW]": "毛玻璃",
+        "Description": "Transparency of the PacOS Dock and launchpad frosted glass",
+        "Description[zh_CN]": "PacOS Dock 与启动台的毛玻璃透明度",
+        "Description[zh_TW]": "PacOS Dock 與啟動台的毛玻璃透明度",
         "Icon": "preferences-desktop-effects"
     },
-    "X-KDE-Keywords": "PacOS,glass,transparency,blur",
-    "X-KDE-Keywords[zh_CN]": "PacOS,玻璃,透明度,模糊",
-    "X-KDE-Keywords[zh_TW]": "PacOS,玻璃,透明度,模糊",
+    "X-KDE-Keywords": "PacOS,glass,frosted glass,transparency,blur",
+    "X-KDE-Keywords[zh_CN]": "PacOS,玻璃,毛玻璃,透明度,模糊",
+    "X-KDE-Keywords[zh_TW]": "PacOS,玻璃,毛玻璃,透明度,模糊",
     "X-KDE-System-Settings-Parent-Category": "pacos",
     "X-KDE-Weight": 20
 }

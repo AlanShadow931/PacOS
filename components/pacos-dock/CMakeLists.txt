@@ -28,7 +28,7 @@ qt_add_qml_module(pacos-dock
     VERSION 1.0
     # Qt is shared here: the imports are found at run time, not linked in.
     NO_IMPORT_SCAN
-    QML_FILES qml/Main.qml qml/Launchpad.qml
+    QML_FILES qml/Main.qml qml/Launchpad.qml qml/FrostedSheen.qml
     RESOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../local.pacos.dock/contents/images/launchpad.svg
     SOURCES
         src/dockconfig.h src/dockconfig.cpp
