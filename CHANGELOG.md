@@ -9,7 +9,7 @@ The first public version of PacOS, a modular macOS-inspired desktop for KDE Plas
 - PacOS Desktop shell with a top panel and PacOS System Menu: the items of the macOS Apple menu, on the cascading menus of Plasma's Application Menu (Kicker).
 - PacOS App Name widget: the bold name of the active app after the system menu, with Hide, Hide Others, Show All and Quit. On the desktop it reads "File Manager" and opens a file manager window, like Finder.
 - PacOS Spaces KWin script. A maximized window gets a desktop of its own. Windows that are not maximized can only be moved up to the top of the Dock.
-- PacOS global theme: Breeze Dark colours and icons, the PacOS Glass Plasma style, the PacOS window decoration with the buttons on the left, and PacOS Dunes as the default wallpaper.
+- PacOS Dark and PacOS Light global themes: the Breeze Dark or Breeze colours and icons, the PacOS Glass Plasma style, the PacOS window decoration with the buttons on the left, and PacOS Dunes as the default wallpaper. `--light` and `--dark` choose one, and `--apply` makes them the pair for Plasma's automatic light and dark switching.
 - PacOS Wallpapers: six original 4K wallpapers (Dunes, Aurora and Ribbons, in violet-and-amber and ocean colours), each with a light and a dark image. A new or reset layout gets PacOS Dunes. They are drawn by `scripts/draw-wallpapers.py`.
 - PacOS Glass Plasma style: translucent panel and dialog backgrounds generated from the installed Breeze style.
 

@@ -115,11 +115,13 @@ def dunes(cv, p, dark):
         edge = (base + amp * np.sin(2 * np.pi * 0.85 * cv.x + phase)
                 + amp * 0.45 * np.sin(2 * np.pi * 1.9 * cv.x + phase * 1.7) - 0.10 * (cv.x - 0.5))
         depth = cv.y - edge
-        body = smooth(-0.004, 0.004, depth)
+        # Crisp edges: a 1-2 px step, a thin rim light and a short shadow;
+        # wide ones read as out of focus, and a grey shadow as haze on light.
+        body = smooth(-0.0006, 0.0006, depth)
         shade = cv.gradient(top, bottom, depth / 0.35)
-        rim = np.exp(-np.maximum(depth, 0) / 0.012) * body
-        shade = shade + rim[..., None] * (0.18 if dark else 0.25)
-        shadow = np.exp(-np.maximum(-depth, 0) / 0.03) * (1 - body) * (0.25 if dark else 0.10)
+        rim = np.exp(-np.maximum(depth, 0) / 0.004) * body
+        shade = shade + rim[..., None] * (0.16 if dark else 0.14)
+        shadow = np.exp(-np.maximum(-depth, 0) / 0.010) * (1 - body) * (0.22 if dark else 0.05)
         img = img * (1 - shadow[..., None])
         a = (body * alpha)[..., None]
         img = img * (1 - a) + shade * a
@@ -167,12 +169,14 @@ def ribbons(cv, p, dark):
         center = 0.30 + 0.17 * i + 0.16 * np.sin(2 * np.pi * (0.7 * cv.x) + i * 0.9) - 0.35 * (cv.x - 0.5)
         width = 0.055 + 0.03 * np.sin(2 * np.pi * 1.3 * cv.x + i)
         d = (cv.y - center) / width
-        body = smooth(1.0, 0.85, np.abs(d))
+        # A 1-2 px edge, as on the dunes; a soft one reads as out of focus.
+        edge = 0.0006 / width
+        body = smooth(1.0 + edge, 1.0 - edge, np.abs(d))
         light = 0.5 + 0.5 * np.cos(np.clip(d, -1, 1) * np.pi / 2) ** 2
         shade = cv.fill(col) * (0.55 + 0.6 * light[..., None]) if dark else \
-            mix(cv.fill(col), cv.fill("#ffffff"), (1 - light) * 0.6)
-        glow = np.exp(-np.maximum(np.abs(d) - 1, 0) / 0.8) * (1 - body)
-        img = mix(img, cv.fill(col), glow * (0.25 if dark else 0.2))
+            mix(cv.fill(col), cv.fill("#ffffff"), (1 - light) * 0.35)
+        glow = np.exp(-np.maximum(np.abs(d) - 1, 0) / 0.3) * (1 - body)
+        img = mix(img, cv.fill(col), glow * (0.18 if dark else 0.12))
         img = mix(img, np.clip(shade, 0, 1), body * 0.92)
     return img
 

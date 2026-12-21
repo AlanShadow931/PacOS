@@ -16,8 +16,9 @@ want_corners=false
 inner_corners=false
 want_dock_input=false
 want_standalone_dock=false
+want_theme=
 standalone_dock=false
-usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--qml-decoration] [--inner-corners] [--dock-input] [--standalone-dock]' >&2; exit 2; }
+usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--light|--dark] [--qml-decoration] [--inner-corners] [--dock-input] [--standalone-dock]' >&2; exit 2; }
 mode=--install-only
 for arg in "$@"; do
     case $arg in
@@ -27,6 +28,8 @@ for arg in "$@"; do
         --inner-corners) want_corners=true ;;
         --dock-input) want_dock_input=true ;;
         --standalone-dock) want_standalone_dock=true ;;
+        --light) want_theme=local.pacos.light.desktop ;;
+        --dark) want_theme=local.pacos.desktop ;;
         *) usage ;;
     esac
 done
@@ -234,6 +237,21 @@ if $want_standalone_dock; then
 fi
 
 install_package Plasma/LookAndFeel local.pacos.desktop plasma/look-and-feel "$root/local.pacos.desktop"
+# PacOS Light differs from PacOS Dark only in its defaults and names; it
+# shares the layouts and the preview.
+light_source=$(mktemp -d)
+cp -r "$root/local.pacos.desktop/." "$light_source/"
+cp -r "$root/local.pacos.light.desktop/." "$light_source/"
+install_package Plasma/LookAndFeel local.pacos.light.desktop plasma/look-and-feel "$light_source"
+rm -rf "$light_source"
+
+# --light or --dark picks the global theme; otherwise keep the PacOS one in
+# use, or PacOS Dark.
+theme=$want_theme
+if [[ -z "$theme" ]]; then
+    theme=$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)
+    [[ "$theme" == local.pacos.light.desktop ]] || theme=local.pacos.desktop
+fi
 
 disable_legacy_script() {
     # Disable and unload the old script before enabling its replacement.
@@ -267,7 +285,7 @@ if $apply; then
         # the current look-and-feel. Select PacOS's before Plasma restarts, or
         # it gets Plasma's single default panel instead of the top bar and Dock.
         if [[ ! -s "$config/plasma-local.pacos.shell-appletsrc" ]]; then
-            kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage local.pacos.desktop
+            kwriteconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage "$theme"
             new_layout=true
         fi
         if [[ "$active_shell" != local.pacos.shell ]]; then
@@ -279,10 +297,14 @@ if $apply; then
     # plasma-apply-lookandfeel treats a name that is also a folder in the
     # current directory (this repository has one) as a path, and fails.
     if $reset_layout; then
-        (cd / && plasma-apply-lookandfeel --apply local.pacos.desktop --resetLayout)
+        (cd / && plasma-apply-lookandfeel --apply "$theme" --resetLayout)
     else
-        (cd / && plasma-apply-lookandfeel --apply local.pacos.desktop)
+        (cd / && plasma-apply-lookandfeel --apply "$theme")
     fi
+    # Plasma's automatic light and dark switching (6.5 and later) switches
+    # between the two PacOS themes.
+    kwriteconfig6 --file kdeglobals --group KDE --key DefaultLightLookAndFeel local.pacos.light.desktop
+    kwriteconfig6 --file kdeglobals --group KDE --key DefaultDarkLookAndFeel local.pacos.desktop
     kwriteconfig6 --file plasmarc --group Theme --key name pacos-glass
     kwriteconfig6 --file kdeglobals --group Sounds --key Theme ocean
     kwriteconfig6 --file kdeglobals --group Sounds --key Enable true

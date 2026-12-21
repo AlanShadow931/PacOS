@@ -80,9 +80,12 @@ echo 'Switching Plasma away from PacOS'
 if [[ $(read_key plasmashellrc Shell ShellPackage) == local.pacos.shell ]]; then
     run kwriteconfig6 --file plasmashellrc --group Shell --key ShellPackage org.kde.plasma.desktop
 fi
-if [[ $(read_key kdeglobals KDE LookAndFeelPackage) == local.pacos.desktop ]]; then
-    run plasma-apply-lookandfeel --apply org.kde.breeze.desktop
-fi
+case $(read_key kdeglobals KDE LookAndFeelPackage) in
+    local.pacos.desktop) run plasma-apply-lookandfeel --apply org.kde.breezedark.desktop ;;
+    local.pacos.light.desktop) run plasma-apply-lookandfeel --apply org.kde.breeze.desktop ;;
+esac
+reset_if kdeglobals KDE DefaultLightLookAndFeel local.pacos.light.desktop
+reset_if kdeglobals KDE DefaultDarkLookAndFeel local.pacos.desktop
 reset_if plasmarc Theme name pacos-glass
 library=$(read_key kwinrc org.kde.kdecoration2 library)
 theme=$(read_key kwinrc org.kde.kdecoration2 theme)
@@ -113,6 +116,7 @@ remove_package() { # type id directory
     run kpackagetool6 --type "$1" --remove "$2"
 }
 remove_package Plasma/LookAndFeel local.pacos.desktop plasma/look-and-feel
+remove_package Plasma/LookAndFeel local.pacos.light.desktop plasma/look-and-feel
 remove_package Plasma/Shell local.pacos.shell plasma/shells
 remove_package Plasma/Applet local.pacos.dock plasma/plasmoids
 remove_package Plasma/Applet local.pacos.systemmenu plasma/plasmoids

@@ -1,0 +1,19 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Id": "local.pacos.light.desktop",
+    "Name": "PacOS Light",
+    "Description": "Plasma-inspired desktop with a centered fluid Dock, glass panels and dedicated workspaces, in light colours",
+    "Authors": [
+      {
+        "Name": "AlanShadow931"
+      }
+    ],
+    "Version": "0.1.0",
+    "License": "GPL-3.0-or-later",
+    "Icon": "preferences-desktop-theme",
+    "Name[zh_TW]": "PacOS 淺色",
+    "Name[zh_CN]": "PacOS 浅色"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}
