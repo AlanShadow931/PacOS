@@ -14,6 +14,7 @@ import org.kde.taskmanager as TM
 import org.kde.plasma.private.kicker as Kicker
 import org.kde.layershell as LayerShell
 import org.pacos.dockapp
+import "magnify.mjs" as Magnify
 
 Window {
     id: win
@@ -160,7 +161,6 @@ Window {
 
         // ---- pointer and magnification -------------------------------------
         property real pointerX: width / 2
-        readonly property real cursor: pointerX - width / 2 + baseWidth / 2
         property Item dragTile: null
         readonly property bool dragging: dragTile !== null
         property int dragFrom: -1
@@ -313,30 +313,35 @@ Window {
         function separatorBefore(i) {
             return i === 1 || i === dividerSlot || i === count - 1
         }
-        // Sizes follow the pointer over the unscaled row, so moving icons
-        // never shift the reference they are measured against.
+        // The row at rest first, then the sizes: magnified, the row has one
+        // width wherever the pointer is, so the plate opens once and only the
+        // icons move on it.
         readonly property var metrics: {
-            let positions = [], sizes = [], separators = [], total = 0, baseline = 0
+            let positions = [], separators = [], baseline = 0
             const gapAt = dropping ? dropIndex + 1 : -1
             for (let i = 0; i < count; ++i) {
                 // The landing gap goes after the first separator but before
                 // the one that ends the task row.
-                if (i === gapAt && i === dividerSlot) { total += slot; baseline += slot }
+                if (i === gapAt && i === dividerSlot) baseline += slot
                 if (separatorBefore(i)) {
-                    separators.push(total - gap / 2 + separatorGap / 2)
-                    total += separatorGap
+                    separators.push({before: i, x: baseline - gap / 2 + separatorGap / 2})
                     baseline += separatorGap
                 }
-                if (i === gapAt && i !== dividerSlot) { total += slot; baseline += slot }
-                const d = Math.min(1, Math.abs(cursor - (baseline + baseSize / 2)) / (range * slot))
-                const f = (1 - d * d) * (1 - d * d)
-                const size = baseSize + (peakSize - baseSize) * f * amount
-                positions.push(total)
-                sizes.push(size)
-                total += size + gap
+                if (i === gapAt && i !== dividerSlot) baseline += slot
+                positions.push(baseline)
                 baseline += slot
             }
-            return {positions: positions, sizes: sizes, separators: separators, width: total - gap}
+            const sizes = Magnify.iconSizes(positions.map(x => x + baseSize / 2), baseline - gap,
+                                            baseSize, peakSize, range * slot, pointerX - width / 2, amount)
+            // Each icon is moved by the growth of those before it.
+            const shifts = [0]
+            sizes.forEach((size, i) => shifts.push(shifts[i] + size - baseSize))
+            return {
+                positions: positions.map((x, i) => x + shifts[i]),
+                sizes: sizes,
+                separators: separators.map(line => line.x + shifts[line.before]),
+                width: baseline - gap + shifts[count]
+            }
         }
 
         // ---- tasks and recents ----------------------------------------------
