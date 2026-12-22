@@ -9,7 +9,6 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.kquickcontrolsaddons as KQuickControlsAddons
 import org.kde.plasma.components as PlasmaComponents3
-import org.kde.plasma.extras as PlasmaExtras
 
 FocusScope {
     id: itemList
@@ -131,6 +130,23 @@ FocusScope {
                 property bool showChildDialogs: true
                 property int eligibleWidth: width
 
+                // PacOS: a solid selection with light text, like the menus of
+                // macOS. Breeze's default blue is too bright for white text, so
+                // the macOS selection blue replaces it; an accent colour chosen
+                // by the user is kept, with the text colour that goes with it.
+                readonly property bool defaultAccent: Qt.colorEqual(Kirigami.Theme.highlightColor, "#3daee9")
+                readonly property bool darkTheme: Kirigami.ColorUtils.brightnessForColor(Kirigami.Theme.backgroundColor) === Kirigami.ColorUtils.Dark
+                readonly property color selectionColor: defaultAccent
+                    ? (darkTheme ? "#0058d0" : "#0063e1") : Kirigami.Theme.highlightColor
+                readonly property color selectionTextColor: defaultAccent
+                    ? "white" : Kirigami.Theme.highlightedTextColor
+                // Once the selection moves into the submenu, the item that
+                // opened it turns grey. Stays true over separators, which take
+                // no hover, so the highlight does not flicker between items.
+                readonly property bool selectionActive: listHover.hovered
+                    || (currentItem?.hovered ?? false)
+                    || (itemList.childDialog?.mainItem?.currentIndex ?? -1) === -1
+
                 currentIndex: -1
 
                 clip: height < contentHeight + topMargin + bottomMargin
@@ -147,13 +163,12 @@ FocusScope {
                     }
                 }
 
-                highlight: PlasmaExtras.Highlight {
+                highlight: Rectangle {
+                    width: listView.width
+                    radius: 5
                     visible: !listView.currentItem || !listView.currentItem.isSeparator
-                    pressed: listView.currentItem && listView.currentItem.pressed && !listView.currentItem.hasChildren
-                    // PacOS: stay active over separators too, which take no
-                    // hover, so the highlight moves the same way between
-                    // every pair of items instead of fading out and back.
-                    active: listView.currentItem && (listView.currentItem.hovered || listHover.hovered)
+                    color: listView.selectionActive ? listView.selectionColor
+                        : Qt.alpha(Kirigami.Theme.textColor, 0.15)
                 }
 
                 // PacOS: sees the pointer over any row, separators included,

@@ -32,8 +32,8 @@ Item {
         || (("hasActionList" in model) && (model.hasActionList === true)))
     property QtObject childDialog: null
     property ActionMenu menu: actionMenu
-    readonly property bool pressed: mouseArea.pressed
-    readonly property bool iconAndLabelsShouldlookSelected: mouseArea.pressed && !hasChildren
+    // PacOS: the selected item is solid, so its text and icons change with it.
+    readonly property bool iconAndLabelsShouldlookSelected: ListView.isCurrentItem && (ListView.view?.selectionActive ?? false)
     readonly property alias hovered: mouseArea.containsMouse
 
     Accessible.role: isSeparator ? Accessible.Separator : Accessible.MenuItem
@@ -214,7 +214,7 @@ Item {
             textFormat: Text.PlainText
             wrapMode: Text.NoWrap
             elide: Text.ElideRight
-            color: item.iconAndLabelsShouldlookSelected ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
+            color: item.iconAndLabelsShouldlookSelected ? item.ListView.view.selectionTextColor : Kirigami.Theme.textColor
 
             text: model?.display ?? ""
         }
