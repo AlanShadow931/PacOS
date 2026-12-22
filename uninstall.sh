@@ -91,6 +91,11 @@ case $(read_key kdeglobals KDE LookAndFeelPackage) in
     local.pacos.desktop) run plasma-apply-lookandfeel --apply org.kde.breezedark.desktop ;;
     local.pacos.light.desktop) run plasma-apply-lookandfeel --apply org.kde.breeze.desktop ;;
 esac
+# Also when a PacOS colour scheme was picked by itself, under another theme.
+case $(read_key kdeglobals General ColorScheme) in
+    PacOSDark) run plasma-apply-colorscheme BreezeDark ;;
+    PacOSLight) run plasma-apply-colorscheme BreezeLight ;;
+esac
 reset_if kdeglobals KDE DefaultLightLookAndFeel local.pacos.light.desktop
 reset_if kdeglobals KDE DefaultDarkLookAndFeel local.pacos.desktop
 reset_if plasmarc Theme name pacos-glass
@@ -133,6 +138,8 @@ remove_package KWin/Script pacos-spaces kwin/scripts
 echo 'Removing PacOS files'
 remove \
     "$data/plasma/desktoptheme/pacos-glass" \
+    "$data/color-schemes/PacOSDark.colors" \
+    "$data/color-schemes/PacOSLight.colors" \
     "$data/kwin/decorations/kwin4_decoration_qml_pacos" \
     "$plugins/org.kde.kdecoration3/org.kde.pacos.so" \
     "$plugins/kwin/effects/plugins/pacosinner.so" \

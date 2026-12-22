@@ -79,7 +79,8 @@ if $system; then
     sysdata=/usr/share
     stale=()
     for path in plasma/plasmoids/local.pacos.dock plasma/shells/local.pacos.shell \
-        plasma/look-and-feel/local.pacos.desktop kwin/scripts/pacos-spaces plasma/desktoptheme/pacos-glass; do
+        plasma/look-and-feel/local.pacos.desktop kwin/scripts/pacos-spaces plasma/desktoptheme/pacos-glass \
+        color-schemes/PacOSDark.colors color-schemes/PacOSLight.colors; do
         [[ -e "$data/$path" ]] && stale+=("$data/$path")
     done
     [[ -e "$HOME/.local/bin/pacos-dock" ]] && stale+=("$HOME/.local/bin/pacos-dock")
@@ -125,6 +126,7 @@ else
     fi
     install_package KWin/Script pacos-spaces kwin/scripts "$root/components/pacos-spaces"
     python3 "$root/components/pacos-glass/build.py" /usr/share/plasma/desktoptheme/default "$data/plasma/desktoptheme/pacos-glass"
+    python3 "$root/components/pacos-colors/build.py" /usr/share/color-schemes "$data/color-schemes"
     # The PacOS wallpapers: plain wallpaper packages, each with a light image and
     # a dark one (images_dark) that Plasma picks by the colour scheme.
     mkdir -p "$data/wallpapers"
