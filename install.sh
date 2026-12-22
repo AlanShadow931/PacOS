@@ -17,6 +17,7 @@ inner_corners=false
 want_dock_input=false
 want_standalone_dock=false
 want_theme=
+want_union=false
 standalone_dock=false
 # The command that installs the build dependencies of skipped components,
 # shown last so it is not lost in the output.
@@ -24,7 +25,7 @@ deps_hint=
 # --system: PacOS's files are installed system-wide, by a package; only
 # configure this account to use them (what pacos-setup runs).
 system=false
-usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--light|--dark] [--qml-decoration] [--inner-corners] [--dock-input] [--standalone-dock] [--system]' >&2; exit 2; }
+usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--light|--dark] [--qml-decoration] [--inner-corners] [--dock-input] [--standalone-dock] [--union-style] [--system]' >&2; exit 2; }
 mode=--install-only
 for arg in "$@"; do
     case $arg in
@@ -34,6 +35,7 @@ for arg in "$@"; do
         --inner-corners) want_corners=true ;;
         --dock-input) want_dock_input=true ;;
         --standalone-dock) want_standalone_dock=true ;;
+        --union-style) want_union=true ;;
         --light) want_theme=local.pacos.light.desktop ;;
         --dark) want_theme=local.pacos.desktop ;;
         --system) system=true ;;
@@ -80,7 +82,7 @@ if $system; then
     stale=()
     for path in plasma/plasmoids/local.pacos.dock plasma/shells/local.pacos.shell \
         plasma/look-and-feel/local.pacos.desktop kwin/scripts/pacos-spaces plasma/desktoptheme/pacos-glass \
-        color-schemes/PacOSDark.colors color-schemes/PacOSLight.colors; do
+        color-schemes/PacOSDark.colors color-schemes/PacOSLight.colors union/styles/pacos; do
         [[ -e "$data/$path" ]] && stale+=("$data/$path")
     done
     [[ -e "$HOME/.local/bin/pacos-dock" ]] && stale+=("$HOME/.local/bin/pacos-dock")
@@ -127,6 +129,10 @@ else
     install_package KWin/Script pacos-spaces kwin/scripts "$root/components/pacos-spaces"
     python3 "$root/components/pacos-glass/build.py" /usr/share/plasma/desktoptheme/default "$data/plasma/desktoptheme/pacos-glass"
     python3 "$root/components/pacos-colors/build.py" /usr/share/color-schemes "$data/color-schemes"
+    # The optional application style, for Union (Plasma 6.8 and later).
+    mkdir -p "$data/union/styles"
+    rm -rf "$data/union/styles/pacos"
+    cp -a "$root/components/pacos-style" "$data/union/styles/pacos"
     # The PacOS wallpapers: plain wallpaper packages, each with a light image and
     # a dark one (images_dark) that Plasma picks by the colour scheme.
     mkdir -p "$data/wallpapers"
@@ -360,6 +366,16 @@ if $apply; then
         (cd / && plasma-apply-lookandfeel --apply "$theme" --resetLayout)
     else
         (cd / && plasma-apply-lookandfeel --apply "$theme")
+    fi
+    # The PacOS themes name no application style, so this choice survives
+    # switching between them.
+    if $want_union; then
+        if [[ -e /usr/share/kstyle/themes/union.themerc && -e /usr/share/union/styles/breeze/contents/css/style.css ]]; then
+            kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Union
+            kwriteconfig6 --file kdeglobals --group KDE --key unionStyle pacos
+        else
+            echo 'The PacOS application style needs Union for Qt Widgets (Plasma 6.8 and later); keeping the current style.' >&2
+        fi
     fi
     # Plasma's automatic light and dark switching (6.5 and later) switches
     # between the two PacOS themes.

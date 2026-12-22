@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Optional PacOS application style for Union, KDE's CSS style engine in Plasma 6.8: `./install.sh --apply --union-style`, or `pacos-setup --union-style`. The PacOS global themes no longer set an application style, so choosing them keeps yours.
 - PacOS Dark and PacOS Light colour schemes, used by the global themes: Breeze with the selection and accent blues of macOS, and lighter status text on the selection. Accounts already using PacOS get them with `--apply` or by choosing the theme again.
 - PacOS System Menu: the selected item is solid blue with white text and icons, like the menus of macOS, instead of a translucent outline. An item whose submenu is in use turns grey. An accent colour of your own is kept.
 - When it skips a C++ component, the installer prints the command that installs the build dependencies on Arch Linux, Debian and Ubuntu (KDE neon), Fedora or openSUSE, by `scripts/build-deps.sh`.

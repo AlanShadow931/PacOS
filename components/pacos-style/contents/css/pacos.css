@@ -1,0 +1,259 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+:root {
+    --corner-radius: 6px;
+    --button-default-size: 28px;
+    --button-padding: 6px;
+    --button-shadow: 0px 1px 1px 0px rgba(0, 0, 0, 0.15);
+
+    /* The accent of the colour scheme, or the one the user chose. */
+    --accent-color: custom-color("kcolorscheme", "active", "window", "decoration", "focus");
+    --accent-text-color: var(--highlight-text-color);
+    --knob-color: rgb(255, 255, 255);
+    --knob-border: 1px solid rgba(0, 0, 0, 0.2);
+    --groove-color: modify-color(var(--window-text-color) set-alpha 0.15);
+    --groove-disabled-color: modify-color(var(--window-text-color) set-alpha 0.3);
+}
+
+/* Check boxes and radio buttons: filled with the accent when on. */
+checkbox,
+checkdelegate,
+menuitem {
+    & > indicator {
+        border-radius: 4px;
+    }
+
+    &:checked > indicator,
+    &.indeterminate > indicator {
+        background-color: var(--accent-color);
+        border-color: var(--accent-color);
+    }
+
+    &:checked > indicator {
+        background-image: url("/usr/share/union/styles/breeze/contents/images/checkmark.svg") mask var(--accent-text-color);
+    }
+
+    &.indeterminate > indicator {
+        background-image: url("/usr/share/union/styles/breeze/contents/images/indeterminate.svg") mask var(--accent-text-color);
+    }
+}
+
+radiobutton,
+radiodelegate,
+menuitem.exclusive {
+    & > indicator {
+        border-radius: 8px;
+    }
+
+    &:checked > indicator {
+        background-color: var(--accent-color);
+        border-color: var(--accent-color);
+        background-image: url("/usr/share/union/styles/breeze/contents/images/radio.svg") mask var(--accent-text-color);
+    }
+}
+
+checkbox,
+checkdelegate,
+radiobutton,
+radiodelegate,
+menuitem {
+    &:checked:disabled > indicator {
+        background-color: var(--checkable-indicator-disabled-background-color);
+        border-color: var(--checkable-indicator-disabled-border-color);
+        background-image-mask-color: var(--checkable-indicator-disabled-text-color);
+    }
+}
+
+/* Switches: a white knob inside the track. */
+switch,
+switchdelegate {
+    & > indicator {
+        width: 36px;
+        height: 20px;
+        border-radius: 10px;
+        border: none;
+        background-color: var(--groove-color);
+
+        & > handle {
+            width: 20px;
+            height: 20px;
+            border-radius: 10px;
+            background-color: var(--knob-color);
+            border: var(--knob-border);
+        }
+    }
+
+    &:checked > indicator {
+        background-color: var(--accent-color);
+    }
+
+    &:disabled > indicator {
+        background-color: var(--groove-color);
+
+        & > handle {
+            background-color: var(--button-disabled-background-color);
+        }
+    }
+}
+
+/* Sliders and progress bars: thin, without outlines. */
+slider,
+rangeslider {
+    border: none;
+    border-radius: 2px;
+    background-color: var(--groove-color);
+
+    & > fill {
+        border: none;
+        border-radius: 2px;
+        background-color: var(--accent-color);
+    }
+
+    & > handle {
+        background-color: var(--knob-color);
+        border: var(--knob-border);
+    }
+
+    &.horizontal {
+        height: 4px;
+    }
+
+    &.vertical {
+        width: 4px;
+    }
+
+    &:disabled {
+        border: none;
+        background-color: var(--groove-color);
+
+        & > fill {
+            background-color: var(--groove-disabled-color);
+        }
+
+        & > handle {
+            background-color: var(--button-disabled-background-color);
+        }
+    }
+}
+
+progressbar {
+    /* The percentage goes to the end, clear of most of the bar. */
+    text-alignment: content end center 0;
+    border: none;
+    border-radius: 3px;
+    background-color: var(--groove-color);
+
+    & > track,
+    & > chunk {
+        border: none;
+        border-radius: 3px;
+        background-color: var(--accent-color);
+    }
+
+    &:disabled {
+        & > track,
+        & > chunk {
+            background-color: var(--groove-disabled-color);
+        }
+    }
+}
+
+/* Scroll bars: only the handle shows. */
+scrollbar {
+    &.vertical {
+        border-left: none;
+    }
+
+    &.horizontal {
+        border-top: none;
+    }
+
+    & > handle {
+        border: none;
+        background-color: modify-color(var(--window-text-color) set-alpha 0.35);
+
+        &:hovered,
+        &:pressed {
+            border: none;
+            background-color: modify-color(var(--window-text-color) set-alpha 0.55);
+        }
+    }
+
+    &.noninteractive > handle {
+        border: none;
+        background-color: modify-color(var(--window-text-color) set-alpha 0.35);
+    }
+}
+
+/* Menus: a solid selection, like the PacOS System Menu. */
+menu {
+    border-radius: 10px;
+    padding: 5px;
+}
+
+menuitem {
+    height: 26px;
+    /* Breeze's padding leaves no room for a line of text, which then sits low. */
+    padding-top: 2px;
+    padding-bottom: 2px;
+    border-radius: 5px;
+
+    &:hovered,
+    &.with-submenu:highlighted,
+    &:pressed,
+    &.with-submenu:pressed {
+        border: none;
+        background-color: var(--highlight-color);
+        color: var(--highlight-text-color);
+
+        & > arrow {
+            icon-color: var(--highlight-text-color);
+        }
+
+        & > shortcuttext {
+            color: var(--highlight-text-color);
+        }
+    }
+
+    &:disabled {
+        background: none;
+        color: var(--window-disabled-text-color);
+    }
+}
+
+menubaritem {
+    &:hovered,
+    &:highlighted {
+        border: none;
+        background-color: var(--groove-color);
+    }
+
+    &:pressed {
+        border: none;
+        background-color: var(--highlight-color);
+        color: var(--highlight-text-color);
+    }
+}
+
+/* Lists in Qt Widgets apps: rows as tall as Breeze's own style makes them. */
+itemviewitem {
+    height: 26px;
+}
+
+/* Only the focused item is solid blue; the others are tinted, as in Breeze's own
+ * style. Union does not say whether the list has the focus, so this includes
+ * the rest of a multiple selection. Dolphin's Places draws its text for the
+ * tint, unreadable on solid blue. */
+itemviewitem:highlighted {
+    border: none;
+    background-color: mix(var(--window-background-color), var(--highlight-color), 0.3);
+    color: var(--window-text-color);
+}
+
+itemviewitem:highlighted:active-focus {
+    border: none;
+    background-color: var(--highlight-color);
+    color: var(--highlight-text-color);
+}

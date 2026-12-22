@@ -7,12 +7,13 @@ share=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/../share/pacos
 case ${1:-} in
     -h|--help)
         cat <<'EOF'
-Usage: pacos-setup [--reset-layout] [--light|--dark] [--qml-decoration]
+Usage: pacos-setup [--reset-layout] [--light|--dark] [--qml-decoration] [--union-style]
        pacos-setup --undo [--purge] [--restore BACKUP_DIR]
 
 Switches Plasma to the PacOS shell, global theme, window decoration, Spaces
 and standalone Dock for this account, saving a backup of the settings first.
---reset-layout recreates the top bar and Dock. Run pacos-setup --undo before
+--reset-layout recreates the top bar and Dock. --union-style also switches apps
+to the PacOS application style (Plasma 6.8 and later). Run pacos-setup --undo before
 removing the package to switch Plasma back.
 EOF
         ;;

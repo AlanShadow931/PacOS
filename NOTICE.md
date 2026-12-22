@@ -5,6 +5,7 @@
 - PacOS Spaces: MIT, as declared in its package metadata; authored for PacOS.
 - PacOS Frosted Glass (`pacos-glass`) uses the installed Breeze Plasma style and adjusts the opacity of four SVG backgrounds. Breeze artwork is maintained by the KDE Visual Design Group; the original files are provided by the local KDE installation. The build copies upstream files and retains attribution in metadata, and the original artwork retains its upstream LGPL license. Upstream: https://invent.kde.org/plasma/libplasma
 - PacOS colour schemes (`components/pacos-colors`): the build script is GPL-3.0-or-later. It makes PacOS Dark and PacOS Light from the installed Breeze colour schemes, whose copyright notices and LGPL-2.0-or-later license stay in the generated files. Upstream: https://invent.kde.org/plasma/breeze
+- PacOS application style (`components/pacos-style`): GPL-3.0-or-later, authored for PacOS. It imports the Breeze style and its images from the local installation of Union (BSD-2-Clause), which are not copied here. Upstream: https://invent.kde.org/plasma/union
 - PacOS native window decoration (`components/pacos-decoration`): LGPL-2.1-or-later, authored for PacOS against the KDecoration3 API.
 - PacOS QML window decoration (`kwin4_decoration_qml_pacos`): GPL-2.0-or-later. Derived from the KDE Plastik QML decoration (Copyright 2012 Martin Gräßlin); `PlastikButton.qml` is unmodified upstream. Upstream: https://invent.kde.org/plasma/kwin
 - PacOS Inner Corners (`components/pacos-corners`): GPL-2.0-or-later, built against KWin and KDecoration3 headers.

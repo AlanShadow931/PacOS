@@ -1,0 +1,12 @@
+{
+    "input-type": "css",
+    "input-version": 1,
+    "name": "PacOS",
+    "description": "Breeze with controls in the manner of macOS.",
+    "version": "0.1",
+    "license": "GPL-3.0-or-later",
+    "url": "https://github.com/AlanShadow931/PacOS",
+    "authors": [
+        "Asomya"
+    ]
+}

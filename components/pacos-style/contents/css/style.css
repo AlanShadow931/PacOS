@@ -1,0 +1,8 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * PacOS application style for Union, KDE's CSS style engine (Plasma 6.8).
+ * It starts from the installed Breeze style and overrides only what differs.
+ */
+@import "/usr/share/union/styles/breeze/contents/css/style.css";
+@import "pacos.css";

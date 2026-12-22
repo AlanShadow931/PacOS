@@ -96,6 +96,10 @@ case $(read_key kdeglobals General ColorScheme) in
     PacOSDark) run plasma-apply-colorscheme BreezeDark ;;
     PacOSLight) run plasma-apply-colorscheme BreezeLight ;;
 esac
+if [[ $(read_key kdeglobals KDE unionStyle) == pacos ]]; then
+    run kwriteconfig6 --file kdeglobals --group KDE --key unionStyle --delete
+    reset_if kdeglobals KDE widgetStyle Union
+fi
 reset_if kdeglobals KDE DefaultLightLookAndFeel local.pacos.light.desktop
 reset_if kdeglobals KDE DefaultDarkLookAndFeel local.pacos.desktop
 reset_if plasmarc Theme name pacos-glass
@@ -138,6 +142,7 @@ remove_package KWin/Script pacos-spaces kwin/scripts
 echo 'Removing PacOS files'
 remove \
     "$data/plasma/desktoptheme/pacos-glass" \
+    "$data/union/styles/pacos" \
     "$data/color-schemes/PacOSDark.colors" \
     "$data/color-schemes/PacOSLight.colors" \
     "$data/kwin/decorations/kwin4_decoration_qml_pacos" \
