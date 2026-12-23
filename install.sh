@@ -444,5 +444,9 @@ if $apply; then
         done
     fi
 fi
+if ! $apply && $standalone_dock; then
+    # A running Dock keeps the old program until it starts again.
+    systemctl --user try-restart pacos-dock.service || true
+fi
 printf 'PacOS installed. Previous configuration backup: %s\n' "$backup"
 [[ -z $deps_hint ]] || printf '%s\n' "$deps_hint" >&2
