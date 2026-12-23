@@ -90,7 +90,10 @@ void WindowBlur::apply(bool force)
     QRegion region;
     if (m_active) {
         const QPoint origin = mapToScene(QPointF(0, 0)).toPoint();
-        region = m_mask.isEmpty() ? roundedRegion(mapRectToScene(boundingRect()).toAlignedRect(), m_radius)
+        const QRectF scene = mapRectToScene(boundingRect());
+        // The corners shrink with an item that is scaled down.
+        const qreal scale = width() > 0 ? scene.width() / width() : 1;
+        region = m_mask.isEmpty() ? roundedRegion(scene.toAlignedRect(), m_radius * scale)
                                   : m_mask.translated(origin);
         region &= QRect(0, 0, m_window->width(), m_window->height());
     }

@@ -155,3 +155,24 @@ msgstr "啟動台："
 
 msgid "Group apps by category"
 msgstr "依類別分組 App"
+
+msgid "Downloads"
+msgstr "下載項目"
+
+msgid "No downloads"
+msgstr "沒有下載項目"
+
+msgid "Open in File Manager"
+msgstr "在檔案管理員中打開"
+
+msgid "Show downloads in Dock"
+msgstr "在 Dock 中顯示下載項目"
+
+msgid "Show downloads as:"
+msgstr "下載項目顯示方式："
+
+msgid "Grid"
+msgstr "格狀"
+
+msgid "Fan (bottom Dock only)"
+msgstr "扇狀（僅限底部 Dock）"

@@ -90,6 +90,30 @@ KCM.SimpleKCM {
         }
 
         QQC2.CheckBox {
+            text: i18nd("pacos", "Show downloads in Dock")
+            checked: kcm.values.showDownloads === 1
+            onToggled: kcm.set("showDownloads", checked ? 1 : 0)
+        }
+
+        // A side Dock has no room for the fan and opens the grid.
+        RowLayout {
+            Kirigami.FormData.label: i18nd("pacos", "Show downloads as:")
+            enabled: kcm.values.showDownloads === 1
+            QQC2.ButtonGroup { id: downloadsGroup }
+            Repeater {
+                model: [i18nd("pacos", "Grid"), i18nd("pacos", "Fan (bottom Dock only)")]
+                delegate: QQC2.RadioButton {
+                    required property int index
+                    required property string modelData
+                    text: modelData
+                    QQC2.ButtonGroup.group: downloadsGroup
+                    checked: kcm.values.downloadsView === index
+                    onToggled: if (checked) kcm.set("downloadsView", index)
+                }
+            }
+        }
+
+        QQC2.CheckBox {
             Kirigami.FormData.label: i18nd("pacos", "Launchpad:")
             text: i18nd("pacos", "Group apps by category")
             checked: kcm.values.launcherCategories === 1

@@ -29,8 +29,8 @@ Window {
     // Desktop, Overview and window rules meant for normal windows.
     LayerShell.Window.scope: "dock"
     // Above the full-screen launchpad while it is open, so apps can be
-    // dragged from it onto the Dock.
-    LayerShell.Window.layer: launchpad.visible ? LayerShell.Window.LayerOverlay : LayerShell.Window.LayerTop
+    // dragged from it onto the Dock, and above the downloads.
+    LayerShell.Window.layer: launchpad.visible || downloads.visible ? LayerShell.Window.LayerOverlay : LayerShell.Window.LayerTop
     LayerShell.Window.anchors: dock.edge === "left"
         ? LayerShell.Window.AnchorLeft | LayerShell.Window.AnchorTop | LayerShell.Window.AnchorBottom
         : dock.edge === "right"
@@ -73,7 +73,9 @@ Window {
 
         readonly property int recentLimit: DockConfig.showRecent ? 3 : 0
         onRecentLimitChanged: recentDelay.restart()
-        readonly property int count: tasks.count + sideRecents.count + 2
+        // The icons at the end, apart from the apps: the downloads and the Trash.
+        readonly property int endIcons: DockConfig.showDownloads ? 2 : 1
+        readonly property int count: tasks.count + sideRecents.count + 1 + endIcons
         // Where the apps that are not kept in the Dock begin. As on macOS,
         // with recent apps shown a divider sets them apart with the recent
         // ones; otherwise they follow the kept apps.
@@ -93,7 +95,7 @@ Window {
         readonly property real sideMargin: 16
         readonly property real magnifyReserve: range * 16 / 15
         readonly property int slots: count + (dropping ? 1 : 0)
-        readonly property real separatorsWidth: separatorGap * new Set([1, dividerSlot, count - 1]).size
+        readonly property real separatorsWidth: separatorGap * new Set([1, dividerSlot, count - endIcons]).size
         // Magnification is off when its size is not above the icon size,
         // as the settings page sets it; then a shrunken Dock must not grow
         // its icons back to the set size either.
@@ -142,7 +144,7 @@ Window {
         property bool revealed: true
         readonly property bool shown: slide.y === 0
         readonly property bool keepOpen: hover.hovered || hoveredTile !== null || contextMenu !== null
-            || dragging || settling || dropping || launchpad.visible
+            || dragging || settling || dropping || launchpad.visible || downloads.visible
         function updateRevealed() {
             if (keepOpen || !covered) {
                 hideDelay.stop()
@@ -311,7 +313,7 @@ Window {
         }
 
         function separatorBefore(i) {
-            return i === 1 || i === dividerSlot || i === count - 1
+            return i === 1 || i === dividerSlot || i === count - endIcons
         }
         // The row at rest first, then the sizes: magnified, the row has one
         // width wherever the pointer is, so the plate opens once and only the
@@ -636,6 +638,11 @@ Window {
             id: launchpad
             dock: dock
         }
+        Downloads {
+            id: downloads
+            dock: dock
+            tile: downloadsTile
+        }
 
         // ---- input region ---------------------------------------------------
         // Shown: the plate, raised to the top while icons are magnified.
@@ -872,6 +879,29 @@ Window {
                 }
             }
             Tile {
+                id: downloadsTile
+                visible: DockConfig.showDownloads
+                slotIndex: dock.count - 2
+                iconSource: "folder-downloads"
+                // The open files are over the place of the name.
+                label: downloads.opened ? "" : i18n("Downloads")
+                onActivate: (button, px, py) => {
+                    if (button === Qt.RightButton) {
+                        dock.openContextMenu(downloadsMenu, downloadsTile, px, py)
+                    } else {
+                        launchpad.visible = false
+                        downloads.toggle()
+                    }
+                }
+                Extras.Menu {
+                    id: downloadsMenu
+                    onStatusChanged: if (status === Extras.Menu.Closed) dock.closeContextMenu(downloadsMenu)
+                    Extras.MenuItem { text: i18n("Open in File Manager"); icon: "folder-open"; onClicked: downloads.openFolder() }
+                    Extras.MenuItem { text: i18n("Remove from Dock"); onClicked: DockConfig.showDownloads = false }
+                    Extras.MenuItem { text: i18n("Dock Settings…"); icon: "configure"; onClicked: DockConfig.openSettings() }
+                }
+            }
+            Tile {
                 slotIndex: dock.count - 1
                 iconSource: "user-trash"
                 label: i18n("Trash")
@@ -1019,7 +1049,12 @@ Window {
                 }
                 onReleased: mouse => { if (moved) dock.finishDrag(tile, true) }
                 onCanceled: dock.finishDrag(tile, false)
-                onClicked: mouse => { if (!moved) tile.activate(mouse.button, mouse.x, mouse.y) }
+                onClicked: mouse => {
+                    if (moved) return
+                    // Another icon closes the open downloads.
+                    if (tile !== downloadsTile) downloads.close()
+                    tile.activate(mouse.button, mouse.x, mouse.y)
+                }
             }
             // Files open with the app; app launchers fall through to the Dock,
             // which pins them.

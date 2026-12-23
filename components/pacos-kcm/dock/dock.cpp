@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The Dock page: icon size (the size of the whole Dock), magnification, the
-// screen edge, when it hides, the open-app dots, recent apps and the
-// launchpad's categories.
+// screen edge, when it hides, the open-app dots, recent apps, the
+// downloads and the launchpad's categories.
 #include "pacoskcm.h"
 
 #include <KPluginFactory>
@@ -20,6 +20,8 @@ public:
                     choice(QStringLiteral("visibility"), {QStringLiteral("spaces"), QStringLiteral("always"), QStringLiteral("autohide")}),
                     flag(QStringLiteral("showIndicators"), true),
                     flag(QStringLiteral("showRecent"), true),
+                    flag(QStringLiteral("showDownloads"), true),
+                    choice(QStringLiteral("downloadsView"), {QStringLiteral("grid"), QStringLiteral("fan")}),
                     flag(QStringLiteral("launcherCategories"), false)})
     {
     }
