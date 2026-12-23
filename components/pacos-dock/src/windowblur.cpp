@@ -91,8 +91,11 @@ void WindowBlur::apply(bool force)
     if (m_active) {
         const QPoint origin = mapToScene(QPointF(0, 0)).toPoint();
         const QRectF scene = mapRectToScene(boundingRect());
-        // The corners shrink with an item that is scaled down.
-        const qreal scale = width() > 0 ? scene.width() / width() : 1;
+        // The corners shrink with an item that is scaled down. Both sides
+        // count together: on a side edge the Dock is turned, and its width
+        // is the height here.
+        const qreal sides = width() + height();
+        const qreal scale = sides > 0 ? (scene.width() + scene.height()) / sides : 1;
         region = m_mask.isEmpty() ? roundedRegion(scene.toAlignedRect(), m_radius * scale)
                                   : m_mask.translated(origin);
         region &= QRect(0, 0, m_window->width(), m_window->height());
