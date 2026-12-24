@@ -237,6 +237,19 @@ menubaritem {
     }
 }
 
+/* Lists in Qt Quick, such as the pages in Plasma's settings windows: under the
+ * pointer a tint without Breeze's outline, as in Plasma's widgets. */
+itemdelegate:hovered {
+    border: none;
+    background-color: mix(var(--window-background-color), var(--highlight-color), 0.28);
+}
+
+itemdelegate:pressed,
+itemdelegate:highlighted {
+    border: none;
+    background-color: var(--highlight-color);
+}
+
 /* Lists in Qt Widgets apps: rows as tall as Breeze's own style makes them. */
 itemviewitem {
     height: 26px;

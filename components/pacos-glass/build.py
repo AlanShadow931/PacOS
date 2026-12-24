@@ -28,6 +28,47 @@ for relative, opacity in {
     with gzip.open(path, 'wt', encoding='utf-8') as handle:
         handle.write(revised)
 
+# The highlight of lists, grids and menus in widgets: a rounded fill without
+# Breeze's outline. Plasma keeps the ordinary text colour on "hover", so that is
+# a tint, readable on light and dark; "selected", an item being pressed, comes
+# with the text colour for highlights.
+CORNER, MIDDLE = 5, 30  # Breeze's margins; the system menu's corners
+
+
+def highlight(prefix, opacity, x):
+    x1, x2, x3 = x + CORNER, x + CORNER + MIDDLE, x + 2 * CORNER + MIDDLE
+    y, y1, y2, y3 = 10, 10 + CORNER, 10 + CORNER + MIDDLE, 10 + 2 * CORNER + MIDDLE
+    arc = f'A{CORNER},{CORNER} 0 0 1'
+    shapes = {
+        'center': f'M{x1},{y1}H{x2}V{y2}H{x1}Z',
+        'left': f'M{x},{y1}H{x1}V{y2}H{x}Z',
+        'right': f'M{x2},{y1}H{x3}V{y2}H{x2}Z',
+        'top': f'M{x1},{y}H{x2}V{y1}H{x1}Z',
+        'bottom': f'M{x1},{y2}H{x2}V{y3}H{x1}Z',
+        'topleft': f'M{x1},{y}V{y1}H{x}{arc} {x1},{y}Z',
+        'topright': f'M{x2},{y}{arc} {x3},{y1}H{x2}Z',
+        'bottomright': f'M{x2},{y2}H{x3}{arc} {x2},{y3}Z',
+        'bottomleft': f'M{x},{y2}H{x1}V{y3}{arc} {x},{y2}Z',
+    }
+    return ''.join(
+        f'<path id="{prefix}-{name}" class="ColorScheme-Highlight" d="{d}" '
+        f'style="fill:currentColor;fill-opacity:{opacity}"/>\n'
+        for name, d in shapes.items()
+    )
+
+
+with gzip.open(destination / 'widgets/viewitem.svgz', 'wt', encoding='utf-8') as handle:
+    handle.write(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="60" viewBox="0 0 260 60">\n'
+        '<style id="current-color-scheme" type="text/css">.ColorScheme-Highlight{color:#3daee9;}</style>\n'
+        '<rect id="hint-tile-center" width="5" height="5"/>\n'
+        + highlight('normal', 0, 10)
+        + highlight('hover', 0.28, 70)
+        + highlight('selected', 0.8, 130)
+        + highlight('selected+hover', 1, 190)
+        + '</svg>\n'
+    )
+
 # Frosted glass: KWin's background contrast effect behind the panels,
 # dialogs, Dock and launchpad, which deepens the colours seen through the
 # blur, like the vibrancy of macOS. Contrast and intensity stay neutral so
