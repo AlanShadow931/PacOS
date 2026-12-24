@@ -176,3 +176,24 @@ msgstr "网格"
 
 msgid "Fan (bottom Dock only)"
 msgstr "扇状（仅限底部 Dock）"
+
+msgid "Show All Windows"
+msgstr "显示所有窗口"
+
+msgid "Close All Windows"
+msgstr "关闭所有窗口"
+
+msgid "Empty Trash…"
+msgstr "清倒废纸篓…"
+
+msgid "Empty Trash"
+msgstr "清倒废纸篓"
+
+msgid "Are you sure you want to permanently erase the items in the Trash?"
+msgstr "确定要永久抹掉废纸篓中的项目吗？"
+
+msgid "You can’t undo this action."
+msgstr "此操作无法撤销。"
+
+msgid "Cancel"
+msgstr "取消"

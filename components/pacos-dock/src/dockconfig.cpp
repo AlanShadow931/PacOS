@@ -6,6 +6,9 @@
 #include <KWindowSystem>
 #include <kconfig_version.h>
 #include <kwindowsystem_version.h>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
 #include <QDesktopServices>
 #include <QFutureWatcher>
 #include <QGuiApplication>
@@ -162,6 +165,24 @@ void DockConfig::openFile(const QUrl &url, QWindow *window) const
     KWaylandExtras::requestXdgActivationToken(window, serial, QString());
 #endif
     QTimer::singleShot(500, qApp, [start] { start(QString()); });
+}
+
+static const QString s_windowView = QStringLiteral("org.kde.KWin.Effect.WindowView1");
+
+bool DockConfig::canShowWindows() const
+{
+    return QDBusConnection::sessionBus().interface()->isServiceRegistered(s_windowView);
+}
+
+void DockConfig::showWindows(const QVariantList &ids) const
+{
+    QStringList handles;
+    for (const QVariant &id : ids)
+        handles << id.toString();
+    QDBusMessage message = QDBusMessage::createMethodCall(s_windowView, QStringLiteral("/org/kde/KWin/Effect/WindowView1"),
+                                                          s_windowView, QStringLiteral("activate"));
+    message << handles;
+    QDBusConnection::sessionBus().asyncCall(message);
 }
 
 int DockConfig::cornerRadius() const

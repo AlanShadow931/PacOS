@@ -11,6 +11,7 @@ import QtQuick.Controls as Controls
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.extras as Extras
 import org.kde.taskmanager as TM
+import org.kde.notificationmanager as NotificationManager
 import org.kde.plasma.private.kicker as Kicker
 import org.kde.layershell as LayerShell
 import org.pacos.dockapp
@@ -643,6 +644,30 @@ Window {
             dock: dock
             tile: downloadsTile
         }
+        EmptyTrash { id: emptyTrash }
+
+        // ---- counts and progress on the icons -------------------------------
+        LauncherBadges { id: badges }
+        // Which apps may show a count is set where Plasma keeps it: System
+        // Settings, Notifications.
+        NotificationManager.Settings { id: notificationSettings }
+        function badgeText(key) {
+            const count = badges.entries[key]?.count ?? 0
+            if (count <= 0 || !notificationSettings.badgesInTaskManager
+                || notificationSettings.badgeBlacklistedApplications.some(app => app.toLowerCase() === key))
+                return ""
+            return count > 999 ? "999+" : String(count)
+        }
+
+        // ---- the windows of an app, in its menu -----------------------------
+        FontMetrics {
+            id: menuMetrics
+            font: Kirigami.Theme.defaultFont
+        }
+        Component {
+            id: windowItem
+            Extras.MenuItem {}
+        }
 
         // ---- input region ---------------------------------------------------
         // Shown: the plate, raised to the top while icons are magnified.
@@ -777,6 +802,7 @@ Window {
                     attention: model.IsDemandingAttention === true
                     onActivate: (button, px, py) => {
                         if (button === Qt.RightButton) {
+                            app.listWindows()
                             dock.openContextMenu(menu, app, px, py)
                         } else if (button === Qt.MiddleButton || model.IsLauncher === true) {
                             if (!app.running) app.bounceLaunch()
@@ -798,11 +824,52 @@ Window {
                     onReorder: target => {
                         if (pinned && tasks.move(index, dock.pinnedRowAt(target))) tasks.syncLaunchers()
                     }
+                    takesFiles: () => true
                     onUrlsDropped: urls => tasks.requestOpenUrls(taskIndex, urls)
+                    // The app's windows, first in its menu as on macOS: the
+                    // active one ticked, minimized ones with their icon.
+                    property var windowItems: []
+                    function windowIndexes() {
+                        if (model.IsGroupParent === true)
+                            return Array.from({length: tasks.rowCount(taskIndex)}, (_, i) => tasks.makeModelIndex(index, i))
+                        return model.IsWindow === true ? [taskIndex] : []
+                    }
+                    function windowIds(at) { return tasks.data(at, TM.AbstractTasksModel.WinIdList) }
+                    function listWindows() {
+                        for (const item of windowItems) {
+                            menu.removeMenuItem(item)
+                            item.destroy()
+                        }
+                        windowItems = windowIndexes().map(at => {
+                            const id = String(windowIds(at))
+                            const title = tasks.data(at, Qt.DisplayRole) || app.label
+                            const item = windowItem.createObject(menu, {
+                                // A lone & would mark a shortcut letter.
+                                text: menuMetrics.elidedText(title, Qt.ElideMiddle, 320).replace(/&/g, "&&"),
+                                icon: tasks.data(at, TM.AbstractTasksModel.IsActive) === true ? "checkmark"
+                                    : tasks.data(at, TM.AbstractTasksModel.IsMinimized) === true ? "window-minimize" : ""
+                            })
+                            // Found again by its id: windows may close meanwhile.
+                            item.clicked.connect(() => {
+                                const now = app.windowIndexes().find(other => String(app.windowIds(other)) === id)
+                                if (now) tasks.requestActivate(now)
+                            })
+                            menu.addMenuItem(item, windowsEnd)
+                            return item
+                        })
+                        showAll.visible = windowItems.length > 1 && DockConfig.canShowWindows()
+                    }
                     Extras.Menu {
                         id: menu
                         onStatusChanged: if (status === Extras.Menu.Closed) dock.closeContextMenu(menu)
                         Component.onDestruction: dock.closeContextMenu(menu)
+                        Extras.MenuItem { id: windowsEnd; separator: true; visible: app.windowItems.length > 0 }
+                        Extras.MenuItem {
+                            id: showAll
+                            text: i18n("Show All Windows")
+                            icon: "window-duplicate"
+                            onClicked: DockConfig.showWindows([].concat(...app.windowIndexes().map(at => app.windowIds(at))))
+                        }
                         Extras.MenuItem { text: i18n("Open New Window"); icon: "window-new"; onClicked: tasks.requestNewInstance(app.taskIndex) }
                         Extras.MenuItem {
                             text: app.pinned ? i18n("Remove from Dock") : i18n("Add to Dock")
@@ -814,7 +881,7 @@ Window {
                             }
                         }
                         Extras.MenuItem { text: i18n("Minimize"); visible: app.running && app.model.IsGroupParent !== true; onClicked: tasks.requestToggleMinimized(app.taskIndex) }
-                        Extras.MenuItem { text: i18n("Close"); visible: app.running; onClicked: tasks.requestClose(app.taskIndex) }
+                        Extras.MenuItem { text: app.model.IsGroupParent === true ? i18n("Close All Windows") : i18n("Close"); visible: app.running; onClicked: tasks.requestClose(app.taskIndex) }
                     }
                     // Where minimized windows fly to: the icon at rest, in the surface.
                     Timer {
@@ -902,10 +969,32 @@ Window {
                 }
             }
             Tile {
+                id: trashTile
                 slotIndex: dock.count - 1
-                iconSource: "user-trash"
+                iconSource: Trash.full ? "user-trash-full" : "user-trash"
                 label: i18n("Trash")
-                onActivate: Qt.openUrlExternally("trash:/")
+                onActivate: (button, px, py) => {
+                    if (button === Qt.RightButton) dock.openContextMenu(trashMenu, trashTile, px, py)
+                    else DockConfig.openFile("trash:/", win)
+                }
+                // Files only, no links dragged out of a web page.
+                takesFiles: urls => urls.every(url => String(url).startsWith("file:"))
+                onUrlsDropped: urls => Trash.move(urls)
+                Extras.Menu {
+                    id: trashMenu
+                    onStatusChanged: if (status === Extras.Menu.Closed) dock.closeContextMenu(trashMenu)
+                    Extras.MenuItem { text: i18n("Open in File Manager"); icon: "folder-open"; onClicked: DockConfig.openFile("trash:/", win) }
+                    Extras.MenuItem {
+                        text: i18n("Empty Trash…")
+                        icon: "trash-empty"
+                        enabled: Trash.full
+                        onClicked: {
+                            launchpad.visible = false
+                            downloads.close()
+                            emptyTrash.visible = true
+                        }
+                    }
+                }
             }
         }
 
@@ -936,6 +1025,8 @@ Window {
             property bool canReorder: false
             signal activate(int button, real px, real py)
             signal reorder(int target)
+            // Whether files, given by their URLs, may be dropped on the icon.
+            property var takesFiles: () => false
             signal urlsDropped(var urls)
             readonly property real visualSize: dock.metrics.sizes[slotIndex] ?? dock.baseSize
             readonly property bool beingDragged: dock.dragTile === tile
@@ -1009,10 +1100,50 @@ Window {
                     source: tile.iconSource
                     roundToIconSize: false
                     transform: [UprightTurn { target: tileIcon }, UprightMirror { target: tileIcon }]
-                    opacity: hit.pressed ? 0.75 : 1
+                    opacity: hit.pressed || filesOver.containsDrag ? 0.75 : 1
                     layer.enabled: !dock.atRest
                     layer.smooth: true
                     layer.mipmap: true
+
+                    Rectangle {
+                        id: badge
+                        visible: badgeLabel.text !== ""
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        height: Math.max(13, Math.round(parent.height * 0.36))
+                        width: Math.max(height, Math.ceil(badgeLabel.implicitWidth + height * 0.6))
+                        radius: height / 2
+                        color: "#ff3b30"
+                        Text {
+                            id: badgeLabel
+                            anchors.centerIn: parent
+                            text: dock.badgeText(tile.appKey)
+                            color: "white"
+                            font.family: Kirigami.Theme.defaultFont.family
+                            font.pixelSize: Math.round(badge.height * 0.68)
+                            renderType: Text.NativeRendering
+                        }
+                    }
+                    Rectangle {
+                        readonly property real progress: badges.entries[tile.appKey]?.progress ?? -1
+                        visible: progress >= 0
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: Math.round(parent.height * 0.1)
+                        width: Math.round(parent.width * 0.8)
+                        height: Math.max(5, Math.round(parent.height * 0.12))
+                        radius: height / 2
+                        color: Qt.rgba(0, 0, 0, 0.55)
+                        border.color: Qt.rgba(1, 1, 1, 0.7)
+                        Rectangle {
+                            x: 1
+                            y: 1
+                            height: parent.height - 2
+                            width: Math.max(height, (parent.width - 2) * parent.progress)
+                            radius: height / 2
+                            color: "white"
+                        }
+                    }
                 }
             }
             Rectangle {
@@ -1056,15 +1187,20 @@ Window {
                     tile.activate(mouse.button, mouse.x, mouse.y)
                 }
             }
-            // Files open with the app; app launchers fall through to the Dock,
-            // which pins them.
+            // Files open with the app, or go to the Trash; app launchers fall
+            // through to the Dock, which pins them.
             DropArea {
+                id: filesOver
                 anchors.fill: parent
                 onEntered: drag => {
-                    if (!drag.hasUrls || drag.urls.some(url => dock.isAppUrl(url))) drag.accepted = false
+                    // Qt may say there are files and have none, when the
+                    // desktop portal they come through does not work.
+                    if (drag.urls.length === 0 || drag.urls.some(url => dock.isAppUrl(url)) || !tile.takesFiles(drag.urls))
+                        drag.accepted = false
                 }
                 onDropped: drop => {
-                    if (drop.hasUrls) { tile.urlsDropped(drop.urls); drop.acceptProposedAction() }
+                    tile.urlsDropped(drop.urls)
+                    drop.acceptProposedAction()
                 }
             }
         }

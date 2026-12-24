@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QStringList>
 #include <QUrl>
+#include <QVariantList>
 #include <QWindow>
 #include <QtQml/qqmlregistration.h>
 
@@ -80,6 +81,10 @@ public:
     // Opens a file or folder with its default app. The window, which has to
     // stay until the app is started, lets that app come to the front.
     Q_INVOKABLE void openFile(const QUrl &url, QWindow *window) const;
+    // Lays the given windows out side by side (KWin's Present Windows), if
+    // that effect is on. The ids are the task manager's.
+    Q_INVOKABLE bool canShowWindows() const;
+    Q_INVOKABLE void showWindows(const QVariantList &ids) const;
 
 Q_SIGNALS:
     void launchersChanged();

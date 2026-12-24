@@ -176,3 +176,24 @@ msgstr "格狀"
 
 msgid "Fan (bottom Dock only)"
 msgstr "扇狀（僅限底部 Dock）"
+
+msgid "Show All Windows"
+msgstr "顯示所有視窗"
+
+msgid "Close All Windows"
+msgstr "關閉所有視窗"
+
+msgid "Empty Trash…"
+msgstr "清空垃圾桶…"
+
+msgid "Empty Trash"
+msgstr "清空垃圾桶"
+
+msgid "Are you sure you want to permanently erase the items in the Trash?"
+msgstr "確定要永久清除垃圾桶裡的項目嗎？"
+
+msgid "You can’t undo this action."
+msgstr "此動作無法還原。"
+
+msgid "Cancel"
+msgstr "取消"

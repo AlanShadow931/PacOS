@@ -8,6 +8,8 @@
 #include <QScreen>
 #include <QTimer>
 
+#include <algorithm>
+
 int main(int argc, char *argv[])
 {
     // QApplication, not QGuiApplication: the task context menus are QMenus.
@@ -50,17 +52,19 @@ int main(int argc, char *argv[])
                 restore();
         });
     }
-    // Own a D-Bus name while the launchpad or the downloads are open. Their
-    // surfaces take the keyboard but are no tasks, so the App name widget in
-    // the top bar would otherwise take them for the desktop and name the file
-    // manager. Only one of them is open at a time.
-    for (const QString &name : {QStringLiteral("pacosLaunchpad"), QStringLiteral("pacosDownloads")}) {
-        auto *popup = dock ? dock->findChild<QWindow *>(name) : nullptr;
-        if (!popup)
-            continue;
-        QObject::connect(popup, &QWindow::visibleChanged, popup, [](bool visible) {
+    // Own a D-Bus name while the launchpad, the downloads or the question
+    // before emptying the Trash are open. Their surfaces take the keyboard but
+    // are no tasks, so the App name widget in the top bar would otherwise take
+    // them for the desktop and name the file manager.
+    QList<QWindow *> popups;
+    for (const QString &name : {QStringLiteral("pacosLaunchpad"), QStringLiteral("pacosDownloads"), QStringLiteral("pacosEmptyTrash")}) {
+        if (auto *popup = dock ? dock->findChild<QWindow *>(name) : nullptr)
+            popups << popup;
+    }
+    for (QWindow *popup : std::as_const(popups)) {
+        QObject::connect(popup, &QWindow::visibleChanged, popup, [popups] {
             const QString name = QStringLiteral("local.pacos.Launchpad");
-            if (visible)
+            if (std::any_of(popups.cbegin(), popups.cend(), [](QWindow *popup) { return popup->isVisible(); }))
                 QDBusConnection::sessionBus().registerService(name);
             else
                 QDBusConnection::sessionBus().unregisterService(name);

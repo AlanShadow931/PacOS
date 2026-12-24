@@ -3,6 +3,10 @@
 ## Unreleased
 
 - Standalone Dock: the newest downloads, beside the Trash as on macOS. They open as a grid on a glass panel or as a fan, level steps rising from the icon, chosen in System Settings › PacOS › Dock, where they can also be turned off; a Dock on a side edge always opens the grid. Pictures show themselves, and files browsers are still writing are left out.
+- Standalone Dock, closer to that of macOS:
+  - The Trash takes files dropped on it, shows whether it holds anything, and has a menu that empties it after asking. Before, it seemed to take a file but did nothing with it.
+  - The menu of an open app starts with its windows, the active one ticked. With several there is also Show All Windows, which lays them out side by side with KWin's Present Windows effect.
+  - Icons show the count of unread items and the progress that apps report the way Unity's launcher takes them. Counts follow Plasma's own switches in System Settings › Notifications.
 - Standalone Dock: magnifying opens the glass once, to a width that stays the same wherever the pointer is, and only the icons move on it, as on macOS.
 - Optional PacOS application style for Union, KDE's CSS style engine in Plasma 6.8: `./install.sh --apply --union-style`, or `pacos-setup --union-style`. The PacOS global themes no longer set an application style, so choosing them keeps yours.
 - PacOS Dark and PacOS Light colour schemes, used by the global themes: Breeze with the selection and accent blues of macOS, and lighter status text on the selection. Accounts already using PacOS get them with `--apply` or by choosing the theme again.

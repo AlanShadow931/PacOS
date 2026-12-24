@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core DBus Gui Widgets Qml Quick)
 find_package(KF6Config REQUIRED)
+find_package(KF6CoreAddons REQUIRED)
 find_package(KF6I18n REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
 find_package(Plasma REQUIRED)
@@ -29,17 +30,19 @@ qt_add_qml_module(pacos-dock
     # Qt is shared here: the imports are found at run time, not linked in.
     NO_IMPORT_SCAN
     QML_FILES qml/Main.qml qml/Launchpad.qml qml/FrostedSheen.qml qml/magnify.mjs
-        qml/Downloads.qml qml/DownloadIcon.qml
+        qml/Downloads.qml qml/DownloadIcon.qml qml/EmptyTrash.qml
     RESOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../local.pacos.dock/contents/images/launchpad.svg
     SOURCES
         src/dockconfig.h src/dockconfig.cpp
         src/downloadsmodel.h src/downloadsmodel.cpp
+        src/launcherbadges.h src/launcherbadges.cpp
+        src/trash.h src/trash.cpp
         src/windowblur.h src/windowblur.cpp
         ${PACOS_DOCK_INPUT}/windowinputregion.h ${PACOS_DOCK_INPUT}/windowinputregion.cpp
 )
 target_include_directories(pacos-dock PRIVATE src ${PACOS_DOCK_INPUT})
 target_link_libraries(pacos-dock PRIVATE
     Qt6::Core Qt6::DBus Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick
-    KF6::ConfigCore KF6::I18n KF6::I18nQml KF6::WindowSystem Plasma::Plasma)
+    KF6::ConfigCore KF6::CoreAddons KF6::I18n KF6::I18nQml KF6::WindowSystem Plasma::Plasma)
 
 install(TARGETS pacos-dock RUNTIME DESTINATION bin)
