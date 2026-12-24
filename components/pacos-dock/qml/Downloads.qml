@@ -213,7 +213,9 @@ Window {
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: 3
-                            radius: 8
+                            // Concentric with the panel's corner, as far
+                            // in as the selection is.
+                            radius: Math.max(4, frame.radius - frame.inset - anchors.margins)
                             visible: area.containsMouse || entry.GridView.isCurrentItem
                             color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g,
                                            Kirigami.Theme.highlightColor.b, 0.18)
