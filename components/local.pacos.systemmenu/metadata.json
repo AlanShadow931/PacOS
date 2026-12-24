@@ -9,7 +9,7 @@
     "Name": "PacOS System Menu",
     "Description": "The macOS Apple menu, built on Plasma's Application Menu",
     "Icon": "start-here-kde-symbolic",
-    "Version": "0.1.0",
+    "Version": "0.2.0",
     "License": "GPL-2.0-or-later",
     "Category": "Application Launchers",
     "Name[zh_CN]": "PacOS 系统菜单",

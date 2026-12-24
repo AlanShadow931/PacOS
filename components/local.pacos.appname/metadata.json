@@ -5,7 +5,7 @@
     "Name": "PacOS App Name",
     "Description": "The active app's name in bold, with the macOS app menu",
     "Icon": "application-menu",
-    "Version": "0.1.0",
+    "Version": "0.2.0",
     "License": "GPL-3.0-or-later",
     "Category": "Windows and Tasks",
     "Name[zh_CN]": "PacOS 应用名称",

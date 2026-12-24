@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-24)
 
 - Standalone Dock: the newest downloads, beside the Trash as on macOS. They open as a grid on a glass panel or as a fan, level steps rising from the icon, chosen in System Settings › PacOS › Dock, where they can also be turned off; a Dock on a side edge always opens the grid. Pictures show themselves, and files browsers are still writing are left out.
 - Standalone Dock, closer to that of macOS:

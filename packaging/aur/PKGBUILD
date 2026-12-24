@@ -1,6 +1,6 @@
 # Maintainer: AlanShadow931 <100421302+AlanShadow931@users.noreply.github.com>
 pkgname=pacos
-pkgver=0.1.1
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='Modular macOS-inspired desktop for KDE Plasma 6: Dock, launchpad, top bar, Spaces and frosted glass'
 arch=('x86_64')
@@ -8,7 +8,8 @@ url='https://github.com/AlanShadow931/PacOS'
 license=('GPL-3.0-or-later' 'GPL-2.0-or-later' 'LGPL-2.1-or-later' 'MIT')
 depends=(
     'breeze' 'breeze-icons' 'gcc-libs' 'glibc' 'kcmutils' 'kconfig' 'kcoreaddons'
-    'kdecoration' 'ki18n' 'kirigami' 'kpackage' 'kwin' 'kwindowsystem'
+    'kde-cli-tools' 'kdecoration' 'ki18n' 'kio' 'kirigami' 'kpackage' 'kwin'
+    'kwindowsystem'
     'layer-shell-qt' 'libplasma' 'plasma-desktop' 'plasma-workspace'
     'qt6-base' 'qt6-declarative'
 )
@@ -16,7 +17,7 @@ makedepends=('cmake' 'extra-cmake-modules' 'gettext' 'python')
 optdepends=('python: move a layout from the PacOS pre-release shell')
 install=pacos.install
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('3f08a55daf54d4a0183ad64600b4a8a1f34e31e1cbd99156e83c47467ecc2884')
+sha256sums=('SKIP')
 
 build() {
     cd "PacOS-$pkgver"

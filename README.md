@@ -2,7 +2,7 @@
 
 PacOS is a modular Plasma 6 desktop theme inspired by macOS-style interactions, with a centered Dock, application launcher, system menu, translucent panels and dedicated workspaces.
 
-> **First release.** PacOS 0.1.0 is its first version and has been tested on Arch Linux (Plasma 6.8), Fedora KDE, openSUSE Tumbleweed, KDE neon and Debian 13 (Plasma 6.3), on Wayland. The installer changes your Plasma shell, theme, window decoration and panel layout; it saves a backup first, and `./uninstall.sh` switches Plasma back (see [Uninstallation](#uninstallation)). Reports from other distributions are welcome in the issue tracker.
+> **Version 0.2.0.** PacOS is tested on Arch Linux (Plasma 6.8), Fedora KDE, openSUSE Tumbleweed, KDE neon and Debian 13 (Plasma 6.3), on Wayland. [CHANGELOG.md](CHANGELOG.md) lists what is new. The installer changes your Plasma shell, theme, window decoration and panel layout; it saves a backup first, and `./uninstall.sh` switches Plasma back (see [Uninstallation](#uninstallation)). Reports from other distributions are welcome in the issue tracker.
 
 ![PacOS Dark and PacOS Light](docs/preview.png)
 
@@ -50,7 +50,7 @@ The optional `--inner-corners` flag builds the PacOS Inner Corners KWin effect (
 
 The optional `--dock-input` flag builds a small QML module (needs cmake, a C++ compiler and the Qt 6 Quick headers), installs it to `~/.local/lib/qt6/qml/org/pacos/dock`, and adds a `plasma-plasmashell` systemd drop-in that puts that folder on `QML_IMPORT_PATH`. Restart plasmashell afterwards. The Dock works without it.
 
-The optional `--union-style` flag, with `--apply`, switches apps to the PacOS application style. It needs Union with Qt Widgets support (Plasma 6.8 and later); without it the installer says so and keeps the current style. Restart open apps to see it. The choice stays when you switch between PacOS Dark and PacOS Light; to go back, choose Breeze in System Settings › Application Style.
+The optional `--union-style` flag, with `--apply`, switches apps to the PacOS application style. It needs Union with Qt Widgets support (Plasma 6.8 and later); without it, as on Debian 13 with its Plasma 6.3, the installer says so and keeps the current style. Everything else in PacOS works without Union. Restart open apps to see it. The choice stays when you switch between PacOS Dark and PacOS Light; to go back, choose Breeze in System Settings › Application Style.
 
 The optional `--alerts` flag builds PacOS Alerts (needs cmake, a C++ compiler, and the Qt 6, Qt 6 Qml and KF6 WindowSystem headers) and turns it on for the apps you start after logging out and back in; `--no-alerts` removes it again. Every Qt app loads this plugin, so it leaves out KWin, Plasma, the lock screen and apps that bring their own Qt. To see it in one app first, start that app with `QT_QPA_GENERIC_PLUGINS=pacosalerts` set. For the password window it only adds a layout, and only if that fits the installed agent; otherwise the agent's own window appears. If the question windows of an app look wrong, list its program name in `~/.config/pacosalertsrc`, separated by commas: `ExcludedApps=kate,vlc`.
 
