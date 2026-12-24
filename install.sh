@@ -18,6 +18,8 @@ want_dock_input=false
 want_standalone_dock=false
 want_theme=
 want_union=false
+# true turns PacOS Alerts on, false off, empty leaves it as it is.
+want_alerts=
 standalone_dock=false
 # The command that installs the build dependencies of skipped components,
 # shown last so it is not lost in the output.
@@ -25,7 +27,7 @@ deps_hint=
 # --system: PacOS's files are installed system-wide, by a package; only
 # configure this account to use them (what pacos-setup runs).
 system=false
-usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--light|--dark] [--qml-decoration] [--inner-corners] [--dock-input] [--standalone-dock] [--union-style] [--system]' >&2; exit 2; }
+usage() { echo 'Usage: install.sh [--install-only|--apply|--reset-layout] [--light|--dark] [--qml-decoration] [--inner-corners] [--dock-input] [--standalone-dock] [--union-style] [--alerts|--no-alerts] [--system]' >&2; exit 2; }
 mode=--install-only
 for arg in "$@"; do
     case $arg in
@@ -36,6 +38,8 @@ for arg in "$@"; do
         --dock-input) want_dock_input=true ;;
         --standalone-dock) want_standalone_dock=true ;;
         --union-style) want_union=true ;;
+        --alerts) want_alerts=true ;;
+        --no-alerts) want_alerts=false ;;
         --light) want_theme=local.pacos.light.desktop ;;
         --dark) want_theme=local.pacos.desktop ;;
         --system) system=true ;;
@@ -216,6 +220,19 @@ else
         fi
     fi
     if $native_decoration || $inner_corners; then ensure_plugin_path; fi
+
+    # Optional: the question windows of Qt apps, and the password window of the
+    # system, like the alerts of macOS.
+    if [[ $want_alerts == true ]]; then
+        if build_plugin "$root/components/pacos-alerts" pacosalerts_widgets.so pacos \
+            && build_plugin "$root/components/pacos-alerts" pacosalerts_auth.so pacos \
+            && build_plugin "$root/components/pacos-alerts" pacosalerts.so generic; then
+            ensure_plugin_path
+        else
+            want_alerts=
+            not_built 'PacOS Alerts not built (needs cmake, a C++ compiler, and the Qt 6, Qt 6 Qml and KF6 WindowSystem headers).'
+        fi
+    fi
 
     # Optional QML module that limits the Dock panel's pointer input to its plate,
     # so the autohiding Dock hides when the pointer rests beside it.
@@ -443,6 +460,23 @@ if $apply; then
             sleep 1
         done
     fi
+fi
+# PacOS Alerts is a plugin every Qt app of the session starts with, so it is
+# named in the environment Plasma gives them at login.
+alerts_env=$config/plasma-workspace/env/pacos-alerts.sh
+if [[ $want_alerts == true ]] && $system && [[ ! -e /usr/lib/qt6/plugins/generic/pacosalerts.so ]]; then
+    echo 'PacOS Alerts is not part of this package.' >&2
+elif [[ $want_alerts == true ]]; then
+    mkdir -p "$(dirname "$alerts_env")"
+    printf '# PacOS Alerts: remove this file, or run install.sh --no-alerts, to turn it off.\nexport QT_QPA_GENERIC_PLUGINS="pacosalerts${QT_QPA_GENERIC_PLUGINS:+,$QT_QPA_GENERIC_PLUGINS}"\n' > "$alerts_env"
+    echo 'PacOS Alerts is on for apps started after you log out and back in.'
+elif [[ $want_alerts == false ]]; then
+    rm -f "$alerts_env" "$HOME/.local/lib/qt6/plugins/generic/pacosalerts.so" "$HOME/.local/lib/qt6/plugins/pacos"/pacosalerts_{widgets,auth}.so
+    echo 'PacOS Alerts is off for apps started from now on.'
+fi
+if [[ -n $want_alerts ]]; then
+    # The agent that asks for passwords runs all the time.
+    systemctl --user try-restart plasma-polkit-agent.service || true
 fi
 if ! $apply && $standalone_dock; then
     # A running Dock keeps the old program until it starts again.

@@ -17,7 +17,8 @@ usage() {
     cat >&2 <<'EOF'
 Usage: uninstall.sh [--dry-run] [--purge] [--restore BACKUP_DIR]
   --dry-run           print what would be done, change nothing
-  --purge             also delete PacOS settings (pacos-dockrc, pacosdecorationrc)
+  --purge             also delete PacOS settings (pacos-dockrc, pacosdecorationrc,
+                      pacosalertsrc)
   --restore DIR       afterwards, copy back the configuration saved in DIR,
                       one of the backups install.sh made under
                       ~/.local/state/pacos/backups/
@@ -148,6 +149,9 @@ remove \
     "$data/kwin/decorations/kwin4_decoration_qml_pacos" \
     "$plugins/org.kde.kdecoration3/org.kde.pacos.so" \
     "$plugins/kwin/effects/plugins/pacosinner.so" \
+    "$plugins/generic/pacosalerts.so" \
+    "$plugins/pacos/pacosalerts_widgets.so" \
+    "$plugins/pacos/pacosalerts_auth.so" \
     "$plugins/plasma/kcms/systemsettings/kcm_pacos_dock.so" \
     "$plugins/plasma/kcms/systemsettings/kcm_pacos_glass.so" \
     "$plugins/plasma/kcms/systemsettings/kcm_pacos_wallpaper.so" \
@@ -162,11 +166,12 @@ remove \
     "$config/systemd/user/plasma-kwin_wayland.service.d/zz-pacos.conf" \
     "$config/systemd/user/plasma-plasmashell.service.d/zz-pacos.conf" \
     "$config/plasma-workspace/env/pacos.sh" \
+    "$config/plasma-workspace/env/pacos-alerts.sh" \
     "$state/build" \
     "$data"/wallpapers/PacOS-*
 for mo in "$data"/locale/*/LC_MESSAGES/pacos.mo; do remove "$mo"; done
 if $purge; then
-    remove "$config/pacos-dockrc" "$config/pacosdecorationrc"
+    remove "$config/pacos-dockrc" "$config/pacosdecorationrc" "$config/pacosalertsrc"
 fi
 
 if [[ -n $restore ]]; then

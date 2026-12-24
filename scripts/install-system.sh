@@ -8,7 +8,7 @@
 set -euo pipefail
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
-components=(pacos-decoration pacos-dock pacos-kcm)
+components=(pacos-decoration pacos-dock pacos-kcm pacos-alerts)
 
 case ${1:-} in
 build)
@@ -49,6 +49,11 @@ install)
     done
 
     install -Dm755 "$build/pacos-decoration/org.kde.pacos.so" "$lib/qt6/plugins/org.kde.kdecoration3/org.kde.pacos.so"
+
+    # Does nothing until an account turns it on with pacos-setup --alerts.
+    install -Dm755 "$build/pacos-alerts/pacosalerts.so" "$lib/qt6/plugins/generic/pacosalerts.so"
+    install -Dm755 "$build/pacos-alerts/pacosalerts_widgets.so" "$lib/qt6/plugins/pacos/pacosalerts_widgets.so"
+    install -Dm755 "$build/pacos-alerts/pacosalerts_auth.so" "$lib/qt6/plugins/pacos/pacosalerts_auth.so"
 
     install -Dm755 "$build/pacos-dock/pacos-dock" "$dest$prefix/bin/pacos-dock"
     # KWin grants the Dock window management only through a desktop file
