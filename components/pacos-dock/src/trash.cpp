@@ -55,7 +55,17 @@ void Trash::move(const QList<QUrl> &urls) const
         QProcess::startDetached(QStringLiteral("kioclient"), arguments << QStringLiteral("trash:/"));
 }
 
-void Trash::empty() const
+bool Trash::asksToEmpty() const
 {
+    const KConfig config(QStringLiteral("kiorc"));
+    return config.group(QStringLiteral("Confirmations")).readEntry("ConfirmEmptyTrash", true);
+}
+
+void Trash::empty(bool askAgain) const
+{
+    if (!askAgain) {
+        KConfig config(QStringLiteral("kiorc"));
+        config.group(QStringLiteral("Confirmations")).writeEntry("ConfirmEmptyTrash", false);
+    }
     QProcess::startDetached(QStringLiteral("ktrash6"), {QStringLiteral("--empty")});
 }

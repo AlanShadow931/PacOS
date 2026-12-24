@@ -991,7 +991,7 @@ Window {
                         onClicked: {
                             launchpad.visible = false
                             downloads.close()
-                            emptyTrash.visible = true
+                            emptyTrash.ask()
                         }
                     }
                 }

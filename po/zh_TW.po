@@ -189,11 +189,14 @@ msgstr "清空垃圾桶…"
 msgid "Empty Trash"
 msgstr "清空垃圾桶"
 
-msgid "Are you sure you want to permanently erase the items in the Trash?"
-msgstr "確定要永久清除垃圾桶裡的項目嗎？"
+msgid "Do you want to permanently delete all items from the Trash?"
+msgstr "您要從垃圾桶中永久刪除所有的項目嗎？"
 
-msgid "You can’t undo this action."
-msgstr "此動作無法還原。"
+msgid "This action cannot be undone."
+msgstr "此動作無法復原。"
 
 msgid "Cancel"
 msgstr "取消"
+
+msgid "Do not ask again"
+msgstr "不要再詢問"

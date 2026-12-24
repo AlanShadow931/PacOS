@@ -20,6 +20,8 @@ endif()
 qt_add_executable(pacos-dock src/main.cpp)
 
 set(PACOS_DOCK_INPUT ${CMAKE_CURRENT_SOURCE_DIR}/../pacos-dockinput/src)
+# The shadow of the question before emptying the Trash.
+set(PACOS_ALERTS ${CMAKE_CURRENT_SOURCE_DIR}/../pacos-alerts/src)
 set_source_files_properties(
     ${CMAKE_CURRENT_SOURCE_DIR}/../local.pacos.dock/contents/images/launchpad.svg
     PROPERTIES QT_RESOURCE_ALIAS qml/launchpad.svg)
@@ -30,7 +32,7 @@ qt_add_qml_module(pacos-dock
     # Qt is shared here: the imports are found at run time, not linked in.
     NO_IMPORT_SCAN
     QML_FILES qml/Main.qml qml/Launchpad.qml qml/FrostedSheen.qml qml/magnify.mjs
-        qml/Downloads.qml qml/DownloadIcon.qml qml/EmptyTrash.qml
+        qml/Downloads.qml qml/DownloadIcon.qml qml/EmptyTrash.qml qml/AlertButton.qml
     RESOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../local.pacos.dock/contents/images/launchpad.svg
     SOURCES
         src/dockconfig.h src/dockconfig.cpp
@@ -38,9 +40,10 @@ qt_add_qml_module(pacos-dock
         src/launcherbadges.h src/launcherbadges.cpp
         src/trash.h src/trash.cpp
         src/windowblur.h src/windowblur.cpp
+        ${PACOS_ALERTS}/glass.h ${PACOS_ALERTS}/glass.cpp
         ${PACOS_DOCK_INPUT}/windowinputregion.h ${PACOS_DOCK_INPUT}/windowinputregion.cpp
 )
-target_include_directories(pacos-dock PRIVATE src ${PACOS_DOCK_INPUT})
+target_include_directories(pacos-dock PRIVATE src ${PACOS_DOCK_INPUT} ${PACOS_ALERTS})
 target_link_libraries(pacos-dock PRIVATE
     Qt6::Core Qt6::DBus Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick
     KF6::ConfigCore KF6::CoreAddons KF6::I18n KF6::I18nQml KF6::WindowSystem Plasma::Plasma)

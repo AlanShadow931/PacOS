@@ -22,8 +22,12 @@ public:
     // KDE's own programs do the work, so files on other disks, name clashes,
     // open file manager windows and error messages are taken care of.
     Q_INVOKABLE void move(const QList<QUrl> &urls) const;
-    // Erases everything in it, without asking.
-    Q_INVOKABLE void empty() const;
+    // Whether to ask before emptying it, as set in the file manager or by an
+    // earlier "Do not ask again".
+    Q_INVOKABLE bool asksToEmpty() const;
+    // Erases everything in it, without asking. Without askAgain nothing in
+    // the desktop asks from then on.
+    Q_INVOKABLE void empty(bool askAgain = true) const;
 
 Q_SIGNALS:
     void fullChanged();

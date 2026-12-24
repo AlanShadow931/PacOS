@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Asks before the Trash is emptied, as a small glass panel in the middle of
-// the screen like the alerts of macOS.
+// the screen like the alerts of macOS. It has the words of the file manager's
+// question, and the two share "Do not ask again".
 import QtQuick
-import QtQuick.Window
 import QtQuick.Controls as Controls
+import QtQuick.Window
 import org.kde.kirigami as Kirigami
 import org.kde.layershell as LayerShell
 import org.pacos.dockapp
@@ -26,6 +27,14 @@ Window {
     width: 300
     height: Math.ceil(content.implicitHeight + 2 * frame.inset)
 
+    function ask() {
+        if (!Trash.asksToEmpty()) {
+            Trash.empty()
+            return
+        }
+        never.checked = false
+        visible = true
+    }
     onVisibleChanged: if (visible) confirm.forceActiveFocus()
 
     Rectangle {
@@ -46,41 +55,6 @@ Window {
             strength: DockConfig.glassHighlight / 100
         }
 
-        component AlertButton: Controls.AbstractButton {
-            id: button
-            property bool strong: false
-            width: (content.width - buttons.spacing) / 2
-            height: 32
-            Keys.onReturnPressed: click()
-            Keys.onEnterPressed: click()
-            background: Rectangle {
-                // Concentric with the panel, as far as the height allows.
-                radius: Math.min(height / 2, Math.max(6, frame.radius - frame.inset))
-                color: button.strong ? Kirigami.Theme.highlightColor
-                    : Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)
-                opacity: button.pressed ? 0.75 : 1
-                Rectangle {
-                    anchors.fill: parent
-                    anchors.margins: -3
-                    radius: parent.radius + 3
-                    color: "transparent"
-                    border.width: 2
-                    border.color: Kirigami.Theme.highlightColor
-                    opacity: 0.5
-                    visible: button.visualFocus
-                }
-            }
-            contentItem: Text {
-                text: button.text
-                font: Kirigami.Theme.defaultFont
-                color: button.strong ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-                renderType: Text.NativeRendering
-            }
-        }
-
         Column {
             id: content
             anchors.left: parent.left
@@ -89,6 +63,9 @@ Window {
             anchors.margins: frame.inset
             spacing: 10
             Keys.onEscapePressed: alert.visible = false
+            // Also from the check box; the buttons take the key themselves.
+            Keys.onReturnPressed: confirm.click()
+            Keys.onEnterPressed: confirm.click()
             Kirigami.Icon {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 64
@@ -97,7 +74,7 @@ Window {
             }
             Text {
                 width: parent.width
-                text: i18n("Are you sure you want to permanently erase the items in the Trash?")
+                text: i18n("Do you want to permanently delete all items from the Trash?")
                 font.family: Kirigami.Theme.defaultFont.family
                 font.pointSize: Kirigami.Theme.defaultFont.pointSize
                 font.bold: true
@@ -108,18 +85,27 @@ Window {
             }
             Text {
                 width: parent.width
-                text: i18n("You can’t undo this action.")
+                text: i18n("This action cannot be undone.")
                 font: Kirigami.Theme.defaultFont
                 color: Kirigami.Theme.textColor
                 wrapMode: Text.Wrap
                 horizontalAlignment: Text.AlignHCenter
                 renderType: Text.NativeRendering
             }
-            Item { width: 1; height: 1 }
+            Controls.CheckBox {
+                id: never
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: i18n("Do not ask again")
+                KeyNavigation.tab: cancel
+            }
             Row {
                 id: buttons
+                topPadding: 6
                 spacing: 8
                 AlertButton {
+                    id: cancel
+                    width: (content.width - buttons.spacing) / 2
+                    cornerRadius: frame.radius - frame.inset
                     text: i18n("Cancel")
                     KeyNavigation.tab: confirm
                     KeyNavigation.right: confirm
@@ -127,11 +113,14 @@ Window {
                 }
                 AlertButton {
                     id: confirm
+                    width: (content.width - buttons.spacing) / 2
+                    cornerRadius: frame.radius - frame.inset
                     text: i18n("Empty Trash")
                     strong: true
+                    KeyNavigation.tab: never
                     onClicked: {
                         alert.visible = false
-                        Trash.empty()
+                        Trash.empty(!never.checked)
                     }
                 }
             }

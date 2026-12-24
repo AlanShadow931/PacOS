@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "glass.h"
+
 #include <KLocalizedQmlContext>
 #include <KLocalizedString>
 #include <QApplication>
@@ -60,6 +62,12 @@ int main(int argc, char *argv[])
     for (const QString &name : {QStringLiteral("pacosLaunchpad"), QStringLiteral("pacosDownloads"), QStringLiteral("pacosEmptyTrash")}) {
         if (auto *popup = dock ? dock->findChild<QWindow *>(name) : nullptr)
             popups << popup;
+    }
+    if (auto *alert = dock ? dock->findChild<QWindow *>(QStringLiteral("pacosEmptyTrash")) : nullptr) {
+        QObject::connect(alert, &QWindow::visibleChanged, alert, [alert](bool visible) {
+            if (visible)
+                castShadow(alert, Glass::current().radius);
+        });
     }
     for (QWindow *popup : std::as_const(popups)) {
         QObject::connect(popup, &QWindow::visibleChanged, popup, [popups] {

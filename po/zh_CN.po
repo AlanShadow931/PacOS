@@ -189,11 +189,14 @@ msgstr "清倒废纸篓…"
 msgid "Empty Trash"
 msgstr "清倒废纸篓"
 
-msgid "Are you sure you want to permanently erase the items in the Trash?"
-msgstr "确定要永久抹掉废纸篓中的项目吗？"
+msgid "Do you want to permanently delete all items from the Trash?"
+msgstr "您确定要彻底删除废纸篓中的所有项目吗？"
 
-msgid "You can’t undo this action."
+msgid "This action cannot be undone."
 msgstr "此操作无法撤销。"
 
 msgid "Cancel"
 msgstr "取消"
+
+msgid "Do not ask again"
+msgstr "不再询问"
