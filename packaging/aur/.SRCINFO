@@ -23,6 +23,7 @@ pkgbase = pacos
 	depends = kde-cli-tools
 	depends = kdecoration
 	depends = ki18n
+	depends = kiconthemes
 	depends = kio
 	depends = kirigami
 	depends = kpackage

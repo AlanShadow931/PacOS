@@ -147,6 +147,9 @@ msgstr "Dock："
 msgid "Show indicators for open apps"
 msgstr "顯示已開啟 App 的指示燈"
 
+msgid "Give all app icons the same shape"
+msgstr "讓所有 App 圖示形狀一致"
+
 msgid "Show recent apps in Dock"
 msgstr "在 Dock 中顯示最近使用的 App"
 

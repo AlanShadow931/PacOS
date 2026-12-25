@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later; drawn by PacOS's scripts/draw-icons.py -->
+  <path d="M29 2H67C86.8 2 94 9.2 94 29V67C94 86.8 86.8 94 67 94H29C9.2 94 2 86.8 2 67V29C2 9.2 9.2 2 29 2Z" fill="#2c3145"/>
+  <path d="M23 32L39 48L23 64" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 65H73" fill="none" stroke="#34c759" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

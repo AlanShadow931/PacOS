@@ -38,6 +38,8 @@ class DockConfig : public QObject
     Q_PROPERTY(QString downloadsView READ downloadsView NOTIFY downloadsViewChanged)
     // A dot under the icon of each open app.
     Q_PROPERTY(bool showIndicators READ showIndicators NOTIFY showIndicatorsChanged)
+    // App icons on plates of the PacOS icons' shape, in the Dock and the launchpad.
+    Q_PROPERTY(bool iconPlates READ iconPlates NOTIFY iconPlatesChanged)
     // Opacity of the Dock and launchpad glass, in percent (20-100).
     Q_PROPERTY(int glassOpacity READ glassOpacity WRITE setGlassOpacity NOTIFY glassOpacityChanged)
     // Strength of the frosted glass sheen and light rim, in percent (0-200).
@@ -68,6 +70,7 @@ public:
     void setShowDownloads(bool show);
     QString downloadsView() const;
     bool showIndicators() const;
+    bool iconPlates() const;
     int glassOpacity() const;
     void setGlassOpacity(int opacity);
     int glassHighlight() const;
@@ -78,6 +81,14 @@ public:
     // Starts an app from its launcher URL (applications:<id>.desktop or a
     // desktop file), for an app the recent-use history does not list.
     Q_INVOKABLE bool launchApp(const QString &url) const;
+    // Whether the app's desktop file keeps it out of menus.
+    Q_INVOKABLE bool isHiddenApp(const QString &url) const;
+    // The recent apps of the last session, newest first, as {url, label,
+    // icon}, without those that are no longer installed. Plasma's history
+    // lists only apps started from Plasma, so the Dock keeps its own list,
+    // in ~/.local/state/pacos/dockrc.
+    Q_INVOKABLE QVariantList savedRecent() const;
+    Q_INVOKABLE void saveRecent(const QStringList &urls) const;
     // Opens a file or folder with its default app. The window, which has to
     // stay until the app is started, lets that app come to the front.
     Q_INVOKABLE void openFile(const QUrl &url, QWindow *window) const;
@@ -97,6 +108,7 @@ Q_SIGNALS:
     void showDownloadsChanged();
     void downloadsViewChanged();
     void showIndicatorsChanged();
+    void iconPlatesChanged();
     void glassOpacityChanged();
     void glassHighlightChanged();
     void cornerRadiusChanged();

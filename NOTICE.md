@@ -13,10 +13,11 @@
 - PacOS Dock input helper (`components/pacos-dockinput`): GPL-3.0-or-later, built against Qt 6 Quick.
 - PacOS standalone Dock (`components/pacos-dock`): GPL-3.0-or-later, authored for PacOS. It is a Qt Quick program built against LayerShellQt, KF6 WindowSystem and libplasma, and uses Plasma's task manager (`org.kde.taskmanager`) and Kicker (`org.kde.plasma.private.kicker`) QML models from the local KDE installation. It reuses the PacOS Dock launcher icon and the PacOS Dock input helper's `WindowInputRegion`.
 - PacOS System Settings pages (`components/pacos-kcm`): GPL-3.0-or-later, authored for PacOS against KF6 KCMUtils.
+- PacOS icons (`components/pacos-icons`): GPL-3.0-or-later, original images drawn for PacOS by `scripts/draw-icons.py`, which uses no outside artwork. The icon themes that `build.py` makes of them inherit from the installed Breeze icons (LGPL-3.0-or-later) and link to some of them; none are copied here. Upstream: https://invent.kde.org/frameworks/breeze-icons
 - PacOS Wallpapers (`components/wallpapers`): GPL-3.0-or-later, original images drawn for PacOS by `scripts/draw-wallpapers.py`, which uses no outside artwork.
 - Ocean is the existing KDE sound theme, used as a system dependency.
 
-This repository contains the portable PacOS components and screenshots of PacOS Dark and PacOS Light; the app icons in them are from the Breeze icon theme. User-specific typography, audio, cursor files and configuration backups are excluded.
+This repository contains the portable PacOS components and screenshots of PacOS Dark and PacOS Light; the app, folder and Trash icons in them are PacOS's own, and the symbols in the top bar are from the Breeze icon theme. User-specific typography, audio, cursor files and configuration backups are excluded.
 
 `Panel.qml` is a modified version of Plasma Desktop's `views/Panel.qml` (plasma-workspace) and is marked as modified in its header. PacOS is an independent project, inspired by macOS-style interactions; it is not affiliated with or endorsed by Apple Inc. or KDE e.V. macOS is a trademark of Apple Inc.
 

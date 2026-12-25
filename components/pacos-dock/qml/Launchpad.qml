@@ -224,7 +224,7 @@ Window {
                         }
                         Kirigami.Icon {
                             id: entryIcon
-                            source: entry.model.decoration
+                            source: entry.launcherUrl ? launcher.dock.appIcon(entry.model.decoration) : entry.model.decoration
                             width: 56; height: 56
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.top: parent.top

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later; drawn by PacOS's scripts/draw-icons.py -->
+  <path d="M29 2H67C86.8 2 94 9.2 94 29V67C94 86.8 86.8 94 67 94H29C9.2 94 2 86.8 2 67V29C2 9.2 9.2 2 29 2Z" fill="#f4f5fa"/>
+  <path d="M20 28H62" fill="none" stroke="#c3c8d8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 42H48" fill="none" stroke="#c3c8d8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 56H40" fill="none" stroke="#c3c8d8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 70H34" fill="none" stroke="#c3c8d8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M57.5 22H62.5C64.16 22 65.5 23.34 65.5 25V28C65.5 29.66 64.16 31 62.5 31H57.5C55.84 31 54.5 29.66 54.5 28V25C54.5 23.34 55.84 22 57.5 22Z" fill="#f25ca2" transform="rotate(45 60 52)"/>
+  <path d="M54.5 33H65.5V68H54.5Z" fill="#ffa53d" transform="rotate(45 60 52)"/>
+  <path d="M54.5 70H65.5L61.6 80.5C61 82 59 82 58.4 80.5Z" fill="#2c3145" transform="rotate(45 60 52)"/>
+</svg>

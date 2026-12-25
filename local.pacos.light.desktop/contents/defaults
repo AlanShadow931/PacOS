@@ -2,7 +2,7 @@
 ColorScheme=PacOSLight
 
 [kdeglobals][Icons]
-Theme=breeze
+Theme=PacOS-Light
 
 [plasmarc][Theme]
 name=pacos-glass

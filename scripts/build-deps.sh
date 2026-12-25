@@ -21,13 +21,13 @@ for id in $ids; do
             echo 'sudo pacman -S --needed base-devel cmake extra-cmake-modules'
             exit 0 ;;
         debian|ubuntu)
-            command='sudo apt install build-essential cmake extra-cmake-modules gettext qt6-base-dev qt6-declarative-dev qt6-wayland-dev libkdecorations3-dev libplasma-dev liblayershellqtinterface-dev libkf6config-dev libkf6coreaddons-dev libkf6i18n-dev libkf6windowsystem-dev libkf6kcmutils-dev'
+            command='sudo apt install build-essential cmake extra-cmake-modules gettext qt6-base-dev qt6-declarative-dev qt6-wayland-dev libkdecorations3-dev libplasma-dev liblayershellqtinterface-dev libkf6config-dev libkf6coreaddons-dev libkf6i18n-dev libkf6iconthemes-dev libkf6windowsystem-dev libkf6kcmutils-dev'
             kwin=kwin-dev ;;
         fedora)
-            command='sudo dnf install gcc-c++ cmake extra-cmake-modules qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtwayland-devel kdecoration-devel libplasma-devel layer-shell-qt-devel kf6-kconfig-devel kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kwindowsystem-devel kf6-kcmutils-devel'
+            command='sudo dnf install gcc-c++ cmake extra-cmake-modules qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtwayland-devel kdecoration-devel libplasma-devel layer-shell-qt-devel kf6-kconfig-devel kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kiconthemes-devel kf6-kwindowsystem-devel kf6-kcmutils-devel'
             kwin=kwin-devel ;;
         opensuse*|suse)
-            command='sudo zypper install gcc-c++ cmake kf6-extra-cmake-modules qt6-base-devel qt6-declarative-devel qt6-wayland-devel kdecoration6-devel libplasma6-devel layer-shell-qt6-devel layer-shell-qt6-imports kf6-kconfig-devel kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kwindowsystem-devel kf6-kcmutils-devel'
+            command='sudo zypper install gcc-c++ cmake kf6-extra-cmake-modules qt6-base-devel qt6-declarative-devel qt6-wayland-devel kdecoration6-devel libplasma6-devel layer-shell-qt6-devel layer-shell-qt6-imports kf6-kconfig-devel kf6-kcoreaddons-devel kf6-ki18n-devel kf6-kiconthemes-devel kf6-kwindowsystem-devel kf6-kcmutils-devel'
             kwin=kwin6-devel ;;
         *) continue ;;
     esac

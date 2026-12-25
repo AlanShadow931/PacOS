@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later; drawn by PacOS's scripts/draw-icons.py -->
+  <path d="M29 2H67C86.8 2 94 9.2 94 29V67C94 86.8 86.8 94 67 94H29C9.2 94 2 86.8 2 67V29C2 9.2 9.2 2 29 2Z" fill="#b9794a"/>
+  <path d="M20 40H76V71C76 75 73 78 69 78H27C23 78 20 75 20 71Z" fill="#ffe6c4"/>
+  <path d="M21 22H75C78.31 22 81 24.69 81 28V36C81 39.31 78.31 42 75 42H21C17.69 42 15 39.31 15 36V28C15 24.69 17.69 22 21 22Z" fill="#ffcf96"/>
+  <path d="M42 22H54V54C54 57 51.5 59.5 48 59.5C44.5 59.5 42 57 42 54Z" fill="#8a5229"/>
+  <path d="M45.5 28H50.5" fill="none" stroke="#ffe6c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45.5 36H50.5" fill="none" stroke="#ffe6c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45.5 44H50.5" fill="none" stroke="#ffe6c4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M48 50.2H48C49.55 50.2 50.8 51.45 50.8 53V53C50.8 54.55 49.55 55.8 48 55.8H48C46.45 55.8 45.2 54.55 45.2 53V53C45.2 51.45 46.45 50.2 48 50.2Z" fill="#ffe6c4"/>
+</svg>

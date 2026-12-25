@@ -8,7 +8,7 @@ url='https://github.com/AlanShadow931/PacOS'
 license=('GPL-3.0-or-later' 'GPL-2.0-or-later' 'LGPL-2.1-or-later' 'MIT')
 depends=(
     'breeze' 'breeze-icons' 'gcc-libs' 'glibc' 'kcmutils' 'kconfig' 'kcoreaddons'
-    'kde-cli-tools' 'kdecoration' 'ki18n' 'kio' 'kirigami' 'kpackage' 'kwin'
+    'kde-cli-tools' 'kdecoration' 'ki18n' 'kiconthemes' 'kio' 'kirigami' 'kpackage' 'kwin'
     'kwindowsystem'
     'layer-shell-qt' 'libplasma' 'plasma-desktop' 'plasma-workspace'
     'qt6-base' 'qt6-declarative'

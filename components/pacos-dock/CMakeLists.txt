@@ -10,6 +10,7 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core DBus Gui Widgets Qml Quick)
 find_package(KF6Config REQUIRED)
 find_package(KF6CoreAddons REQUIRED)
 find_package(KF6I18n REQUIRED)
+find_package(KF6IconThemes REQUIRED)
 find_package(KF6WindowSystem REQUIRED)
 find_package(Plasma REQUIRED)
 qt_standard_project_setup(REQUIRES 6.5)
@@ -37,7 +38,10 @@ qt_add_qml_module(pacos-dock
     SOURCES
         src/dockconfig.h src/dockconfig.cpp
         src/downloadsmodel.h src/downloadsmodel.cpp
+        src/iconplates.h src/iconplates.cpp
         src/launcherbadges.h src/launcherbadges.cpp
+        src/pixelratio.h
+        src/themeicon.h src/themeicon.cpp
         src/trash.h src/trash.cpp
         src/windowblur.h src/windowblur.cpp
         ${PACOS_ALERTS}/glass.h ${PACOS_ALERTS}/glass.cpp
@@ -46,6 +50,6 @@ qt_add_qml_module(pacos-dock
 target_include_directories(pacos-dock PRIVATE src ${PACOS_DOCK_INPUT} ${PACOS_ALERTS})
 target_link_libraries(pacos-dock PRIVATE
     Qt6::Core Qt6::DBus Qt6::Gui Qt6::Widgets Qt6::Qml Qt6::Quick
-    KF6::ConfigCore KF6::CoreAddons KF6::I18n KF6::I18nQml KF6::WindowSystem Plasma::Plasma)
+    KF6::ConfigCore KF6::CoreAddons KF6::I18n KF6::I18nQml KF6::IconThemes KF6::WindowSystem Plasma::Plasma)
 
 install(TARGETS pacos-dock RUNTIME DESTINATION bin)

@@ -86,7 +86,8 @@ if $system; then
     stale=()
     for path in plasma/plasmoids/local.pacos.dock plasma/shells/local.pacos.shell \
         plasma/look-and-feel/local.pacos.desktop kwin/scripts/pacos-spaces plasma/desktoptheme/pacos-glass \
-        color-schemes/PacOSDark.colors color-schemes/PacOSLight.colors union/styles/pacos; do
+        color-schemes/PacOSDark.colors color-schemes/PacOSLight.colors union/styles/pacos \
+        icons/PacOS-Dark icons/PacOS-Light; do
         [[ -e "$data/$path" ]] && stale+=("$data/$path")
     done
     [[ -e "$HOME/.local/bin/pacos-dock" ]] && stale+=("$HOME/.local/bin/pacos-dock")
@@ -133,6 +134,8 @@ else
     install_package KWin/Script pacos-spaces kwin/scripts "$root/components/pacos-spaces"
     python3 "$root/components/pacos-glass/build.py" /usr/share/plasma/desktoptheme/default "$data/plasma/desktoptheme/pacos-glass"
     python3 "$root/components/pacos-colors/build.py" /usr/share/color-schemes "$data/color-schemes"
+    # The PacOS icons, which the global themes use.
+    python3 "$root/components/pacos-icons/build.py" /usr/share/icons "$data/icons"
     # The optional application style, for Union (Plasma 6.8 and later).
     mkdir -p "$data/union/styles"
     rm -rf "$data/union/styles/pacos"

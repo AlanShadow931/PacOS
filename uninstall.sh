@@ -97,6 +97,19 @@ case $(read_key kdeglobals General ColorScheme) in
     PacOSDark) run plasma-apply-colorscheme BreezeDark ;;
     PacOSLight) run plasma-apply-colorscheme BreezeLight ;;
 esac
+# The icon theme: plasma-changeicons also tells running apps, but is in a
+# folder of its own on each distribution.
+change_icons() {
+    local tool
+    for tool in /usr/lib/plasma-changeicons /usr/libexec/plasma-changeicons /usr/lib/*/libexec/plasma-changeicons; do
+        if [[ -x $tool ]]; then run "$tool" "$1"; return; fi
+    done
+    run kwriteconfig6 --file kdeglobals --group Icons --key Theme "$1"
+}
+case $(read_key kdeglobals Icons Theme) in
+    PacOS-Dark) change_icons breeze-dark ;;
+    PacOS-Light) change_icons breeze ;;
+esac
 if [[ $(read_key kdeglobals KDE unionStyle) == pacos ]]; then
     run kwriteconfig6 --file kdeglobals --group KDE --key unionStyle --delete
     reset_if kdeglobals KDE widgetStyle Union
@@ -146,6 +159,8 @@ remove \
     "$data/union/styles/pacos" \
     "$data/color-schemes/PacOSDark.colors" \
     "$data/color-schemes/PacOSLight.colors" \
+    "$data/icons/PacOS-Dark" \
+    "$data/icons/PacOS-Light" \
     "$data/kwin/decorations/kwin4_decoration_qml_pacos" \
     "$plugins/org.kde.kdecoration3/org.kde.pacos.so" \
     "$plugins/kwin/effects/plugins/pacosinner.so" \
@@ -171,7 +186,7 @@ remove \
     "$data"/wallpapers/PacOS-*
 for mo in "$data"/locale/*/LC_MESSAGES/pacos.mo; do remove "$mo"; done
 if $purge; then
-    remove "$config/pacos-dockrc" "$config/pacosdecorationrc" "$config/pacosalertsrc"
+    remove "$config/pacos-dockrc" "$config/pacosdecorationrc" "$config/pacosalertsrc" "$state/dockrc"
 fi
 
 if [[ -n $restore ]]; then

@@ -39,6 +39,7 @@ install)
     python3 "$root/components/pacos-glass/build.py" /usr/share/plasma/desktoptheme/default \
         "$share/plasma/desktoptheme/pacos-glass"
     python3 "$root/components/pacos-colors/build.py" /usr/share/color-schemes "$share/color-schemes"
+    python3 "$root/components/pacos-icons/build.py" /usr/share/icons "$share/icons"
     install -d "$share/union/styles"
     cp -r "$root/components/pacos-style" "$share/union/styles/pacos"
 
@@ -79,7 +80,7 @@ install)
     install -m755 "$root/install.sh" "$root/uninstall.sh" "$share/pacos/"
     install -m644 "$root/scripts/qdbus-compat.sh" "$root/scripts/migrate-layout.py" "$share/pacos/scripts/"
     install -Dm755 "$root/scripts/pacos-setup" "$dest$prefix/bin/pacos-setup"
-    find "$share/plasma" "$share/kwin" "$share/wallpapers" "$share/color-schemes" "$share/union" -type f -exec chmod 644 {} +
+    find "$share/plasma" "$share/kwin" "$share/wallpapers" "$share/color-schemes" "$share/union" "$share/icons" -type f -exec chmod 644 {} +
     ;;
 *)
     echo 'Usage: install-system.sh build BUILD-DIR | install BUILD-DIR DESTDIR [PREFIX]' >&2

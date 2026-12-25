@@ -1,17 +1,13 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- PacOS launcher: flat colours, no gradients, highlights or outlines. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <rect x="2" y="2" width="124" height="124" rx="28" fill="#2c3145"/>
-  <g>
-    <rect x="22" y="22" width="22" height="22" rx="7" fill="#ff6159"/>
-    <rect x="53" y="22" width="22" height="22" rx="7" fill="#ffa53d"/>
-    <rect x="84" y="22" width="22" height="22" rx="7" fill="#ffd23f"/>
-    <rect x="22" y="53" width="22" height="22" rx="7" fill="#34c759"/>
-    <rect x="53" y="53" width="22" height="22" rx="7" fill="#2ec4c6"/>
-    <rect x="84" y="53" width="22" height="22" rx="7" fill="#3d8bfd"/>
-    <rect x="22" y="84" width="22" height="22" rx="7" fill="#6e6af0"/>
-    <rect x="53" y="84" width="22" height="22" rx="7" fill="#b15cf2"/>
-    <rect x="84" y="84" width="22" height="22" rx="7" fill="#f25ca2"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later; drawn by PacOS's scripts/draw-icons.py -->
+  <path d="M29 2H67C86.8 2 94 9.2 94 29V67C94 86.8 86.8 94 67 94H29C9.2 94 2 86.8 2 67V29C2 9.2 9.2 2 29 2Z" fill="#2c3145"/>
+  <path d="M21.5 16H28.5C31.54 16 34 18.46 34 21.5V28.5C34 31.54 31.54 34 28.5 34H21.5C18.46 34 16 31.54 16 28.5V21.5C16 18.46 18.46 16 21.5 16Z" fill="#ff6159"/>
+  <path d="M44.5 16H51.5C54.54 16 57 18.46 57 21.5V28.5C57 31.54 54.54 34 51.5 34H44.5C41.46 34 39 31.54 39 28.5V21.5C39 18.46 41.46 16 44.5 16Z" fill="#ffa53d"/>
+  <path d="M67.5 16H74.5C77.54 16 80 18.46 80 21.5V28.5C80 31.54 77.54 34 74.5 34H67.5C64.46 34 62 31.54 62 28.5V21.5C62 18.46 64.46 16 67.5 16Z" fill="#ffd23f"/>
+  <path d="M21.5 39H28.5C31.54 39 34 41.46 34 44.5V51.5C34 54.54 31.54 57 28.5 57H21.5C18.46 57 16 54.54 16 51.5V44.5C16 41.46 18.46 39 21.5 39Z" fill="#34c759"/>
+  <path d="M44.5 39H51.5C54.54 39 57 41.46 57 44.5V51.5C57 54.54 54.54 57 51.5 57H44.5C41.46 57 39 54.54 39 51.5V44.5C39 41.46 41.46 39 44.5 39Z" fill="#2ec4c6"/>
+  <path d="M67.5 39H74.5C77.54 39 80 41.46 80 44.5V51.5C80 54.54 77.54 57 74.5 57H67.5C64.46 57 62 54.54 62 51.5V44.5C62 41.46 64.46 39 67.5 39Z" fill="#3d8bfd"/>
+  <path d="M21.5 62H28.5C31.54 62 34 64.46 34 67.5V74.5C34 77.54 31.54 80 28.5 80H21.5C18.46 80 16 77.54 16 74.5V67.5C16 64.46 18.46 62 21.5 62Z" fill="#6e6af0"/>
+  <path d="M44.5 62H51.5C54.54 62 57 64.46 57 67.5V74.5C57 77.54 54.54 80 51.5 80H44.5C41.46 80 39 77.54 39 74.5V67.5C39 64.46 41.46 62 44.5 62Z" fill="#b15cf2"/>
+  <path d="M67.5 62H74.5C77.54 62 80 64.46 80 67.5V74.5C80 77.54 77.54 80 74.5 80H67.5C64.46 80 62 77.54 62 74.5V67.5C62 64.46 64.46 62 67.5 62Z" fill="#f25ca2"/>
 </svg>

@@ -2,6 +2,7 @@
 #include "dockconfig.h"
 
 #include <KConfig>
+#include <KDesktopFile>
 #include <KWaylandExtras>
 #include <KWindowSystem>
 #include <kconfig_version.h>
@@ -10,11 +11,13 @@
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDesktopServices>
+#include <QDir>
 #include <QFutureWatcher>
 #include <QGuiApplication>
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QRegularExpression>
+#include <QStandardPaths>
 #include <QTimer>
 
 #include <memory>
@@ -37,6 +40,21 @@ static void writeLater(KConfigGroup &group)
 #else
     group.sync();
 #endif
+}
+
+// The desktop file's name from a launcher URL, such as
+// applications:org.kde.kate.desktop or file:///usr/share/applications/...
+static QString desktopId(const QString &url)
+{
+    QString id = url;
+    id.remove(QRegularExpression(QStringLiteral("^(applications:|file://)")));
+    return id.section(QLatin1Char('/'), -1).section(QLatin1Char('?'), 0, 0);
+}
+
+static KConfigGroup recentState()
+{
+    const QString state = qEnvironmentVariable("XDG_STATE_HOME", QDir::homePath() + QStringLiteral("/.local/state"));
+    return KConfigGroup(KSharedConfig::openConfig(state + QStringLiteral("/pacos/dockrc"), KConfig::SimpleConfig), QStringLiteral("Recent"));
 }
 
 DockConfig::DockConfig(QObject *parent)
@@ -66,6 +84,7 @@ DockConfig::DockConfig(QObject *parent)
             else if (name == "showDownloads") Q_EMIT showDownloadsChanged();
             else if (name == "downloadsView") Q_EMIT downloadsViewChanged();
             else if (name == "showIndicators") Q_EMIT showIndicatorsChanged();
+            else if (name == "iconPlates") Q_EMIT iconPlatesChanged();
         }
     });
 
@@ -105,13 +124,60 @@ void DockConfig::openSettings() const
 
 bool DockConfig::launchApp(const QString &url) const
 {
-    QString id = url;
-    id.remove(QRegularExpression(QStringLiteral("^(applications:|file://)")));
-    id = id.section(QLatin1Char('/'), -1).section(QLatin1Char('?'), 0, 0);
+    QString id = desktopId(url);
     id.remove(QRegularExpression(QStringLiteral("\\.desktop$")));
     if (id.isEmpty())
         return false;
     return QProcess::startDetached(QStringLiteral("kstart"), {QStringLiteral("--application"), id});
+}
+
+bool DockConfig::isHiddenApp(const QString &url) const
+{
+    const QString path = QStandardPaths::locate(QStandardPaths::ApplicationsLocation, desktopId(url));
+    return path.endsWith(QLatin1String(".desktop")) && KDesktopFile(path).noDisplay();
+}
+
+// "Do not remember" in System Settings › Recent Files counts for the Dock too.
+static bool remembersApps()
+{
+    const KConfigGroup history(KSharedConfig::openConfig(QStringLiteral("kactivitymanagerd-pluginsrc")),
+                               QStringLiteral("Plugin-org.kde.ActivityManager.Resources.Scoring"));
+    return history.readEntry("what-to-remember", 0) != 2;
+}
+
+QVariantList DockConfig::savedRecent() const
+{
+    QVariantList apps;
+    if (!remembersApps())
+        return apps;
+    const QStringList ids = recentState().readEntry("apps", QStringList());
+    for (const QString &id : ids) {
+        const QString path = QStandardPaths::locate(QStandardPaths::ApplicationsLocation, id);
+        if (path.isEmpty())
+            continue;
+        const KDesktopFile app(path);
+        apps << QVariantMap{{QStringLiteral("url"), QString(QStringLiteral("applications:") + id)},
+                            {QStringLiteral("label"), app.readName()},
+                            {QStringLiteral("icon"), app.readIcon()}};
+    }
+    return apps;
+}
+
+void DockConfig::saveRecent(const QStringList &urls) const
+{
+    QStringList ids;
+    if (remembersApps()) {
+        for (const QString &url : urls) {
+            const QString id = desktopId(url);
+            if (id.endsWith(QLatin1String(".desktop")) && !ids.contains(id))
+                ids << id;
+        }
+    }
+    KConfigGroup group = recentState();
+    if (group.readEntry("apps", QStringList()) == ids)
+        return;
+    group.writeEntry("apps", ids);
+    writeNow(group);
 }
 
 // kde-open, not QDesktopServices: that one goes through the desktop portal,
@@ -304,6 +370,11 @@ QString DockConfig::downloadsView() const
 bool DockConfig::showIndicators() const
 {
     return m_group.readEntry("showIndicators", true);
+}
+
+bool DockConfig::iconPlates() const
+{
+    return m_group.readEntry("iconPlates", true);
 }
 
 bool DockConfig::launcherCategories() const

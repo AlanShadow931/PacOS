@@ -54,9 +54,10 @@ Window {
         readonly property bool mirrored: edge === "right"
         width: vertical ? win.height : win.width
         height: vertical ? win.width : win.height
-        // Whole pixels, so icons at rest are not resampled.
-        x: Math.round((win.width - width) / 2)
-        y: Math.round((win.height - height) / 2)
+        // Not rounded: turned about its centre, the content then keeps whole
+        // pixels on whole pixels.
+        x: (win.width - width) / 2
+        y: (win.height - height) / 2
         // In this order: Qt Quick applies the rotation property before the
         // transform list, so both steps live in the list.
         transform: [
@@ -280,9 +281,14 @@ Window {
         property real amount: shown && !dragging && !settling && !dropping
             && (contextMenu !== null || hoveredTile !== null || pointerOverPlate) ? 1 : 0
         Behavior on amount { NumberAnimation { duration: 115; easing.type: Easing.OutCubic } }
-        // Nothing magnified or moving: icons are drawn at their own size, on
-        // whole pixels, so they stay sharp.
+        // Nothing magnified or moving: the row is on whole pixels.
         readonly property bool atRest: amount === 0 && !dragging && !settling && !dropping
+        // The nearest place on a whole pixel of the screen, along the row and
+        // across it. Across, a Dock on the left edge counts from its foot,
+        // which the turn puts on the screen's edge.
+        PixelRatio { id: pixelRatio }
+        function wholePixels(at) { return Math.round(at * pixelRatio.value) / pixelRatio.value }
+        function wholeDepth(at) { return edge === "left" ? height - wholePixels(height - at) : wholePixels(at) }
 
         function trackTilePointer(tile, x, y) {
             if (contextMenu !== null) return
@@ -313,6 +319,10 @@ Window {
             onPointChanged: if (hovered && dock.contextMenu === null) dock.pointerX = point.position.x
         }
 
+        function appIcon(icon) {
+            void IconPlates.theme
+            return DockConfig.iconPlates ? IconPlates.plated(icon) : IconPlates.plain(icon)
+        }
         function separatorBefore(i) {
             return i === 1 || i === dividerSlot || i === count - endIcons
         }
@@ -406,7 +416,34 @@ Window {
         property var sideTasks: ({})
         property var appCache: ({})
         property var sessionRecent: []
+        // Plasma can take the window of an app that has just started for a
+        // hidden helper of it, such as Gwenview's for its importer. This
+        // finds the app by the helper's key, so the app does not count as
+        // closed while that window is open.
+        function helpedApp(helper) {
+            return Object.keys(appCache).filter(key => key && key !== helper && helper.startsWith(key))
+                .sort((a, b) => b.length - a.length)[0] ?? ""
+        }
+        // They are saved as well, with the open apps first, so they are
+        // still there after the Dock or the computer restarts.
+        property bool recentLoaded: false
+        function loadRecent() {
+            recentLoaded = true
+            sessionRecent = DockConfig.savedRecent().map(e => {
+                const key = keyFor(e.url)
+                appCache[key] = {key: key, label: e.label, icon: e.icon, url: e.url}
+                return key
+            })
+        }
+        function saveRecent(open) {
+            const urls = open.map(o => {
+                if (!o.info) return ""
+                return o.info.hidden ? (appCache[helpedApp(o.key)]?.url ?? "") : o.info.url
+            }).concat(sessionRecent.map(key => appCache[key]?.url ?? ""))
+            DockConfig.saveRecent(DockConfig.showRecent ? urls.filter(url => url).slice(0, 20) : [])
+        }
         function rebuildTaskOrder() {
+            if (!recentLoaded) loadRecent()
             const pinnedRows = [], others = [], slots = [], kept = new Set()
             for (const url of tasks.launcherList) kept.add(keyFor(url))
             for (let r = 0; r < taskReader.count; r++) {
@@ -423,13 +460,25 @@ Window {
             const tasksNow = {}
             for (const o of others) {
                 if (o.info && !o.key.startsWith("task:"))
-                    tasksNow[o.key] = {key: o.key, label: o.info.label, icon: o.info.icon, url: o.info.url}
+                    tasksNow[o.key] = {key: o.key, label: o.info.label, icon: o.info.icon, url: o.info.url,
+                                       hidden: o.info.hidden}
+            }
+            const helped = new Set()
+            for (const o of others) {
+                if (!o.info || !o.info.hidden) continue
+                const app = helpedApp(o.key), at = sideOrder.indexOf(app)
+                if (!app) continue
+                helped.add(app)
+                if (at >= 0 && !sideOrder.includes(o.key)) sideOrder.splice(at + 1, 0, o.key)
             }
             let recentOrder = sessionRecent
             for (const key in sideTasks) {
-                if (taskKeys.has(key)) continue
-                appCache[key] = sideTasks[key]
-                recentOrder = [key].concat(recentOrder.filter(k => k !== key))
+                if (taskKeys.has(key) || helped.has(key)) continue
+                const app = sideTasks[key].hidden ? helpedApp(key) : key
+                if (!app) continue
+                if (app === key) appCache[key] = sideTasks[key]
+                else sideOrder = sideOrder.map(k => k === key ? app : k)
+                recentOrder = [app].concat(recentOrder.filter(k => k !== app))
             }
             for (const key in tasksNow) appCache[key] = tasksNow[key]
             sessionRecent = recentOrder.slice(0, 20)
@@ -440,7 +489,7 @@ Window {
             const recents = [], seen = new Set()
             for (const key of sessionRecent.concat(recentApps.map(e => e.key))) {
                 if (recents.length >= limit) break
-                if (!key || taskKeys.has(key) || kept.has(key) || seen.has(key)) continue
+                if (!key || taskKeys.has(key) || helped.has(key) || kept.has(key) || seen.has(key)) continue
                 const e = appCache[key] || fromHistory[key]
                 if (!e) continue
                 seen.add(key)
@@ -456,6 +505,7 @@ Window {
             if (slots.join() !== taskOrder.slots.join() || pinnedRows.join() !== taskOrder.pinnedRows.join())
                 taskOrder = {slots: slots, pinnedRows: pinnedRows}
             syncSideRecents(shown)
+            saveRecent(others)
         }
         // The model row at a place among the kept apps.
         function pinnedRowAt(place) {
@@ -589,6 +639,7 @@ Window {
                 readonly property string label: String(model.AppName || model.display || "")
                 readonly property var icon: model.decoration
                 readonly property string url: String(model.LauncherUrlWithoutIcon || model.LauncherUrl || "")
+                readonly property bool hidden: DockConfig.isHiddenApp(url)
                 onKeyChanged: { recentDelay.restart(); Qt.callLater(dock.rebuildTaskOrder) }
                 onAppKeyChanged: recentDelay.restart()
                 onPinnedChanged: Qt.callLater(dock.rebuildTaskOrder)
@@ -794,7 +845,7 @@ Window {
                     slotIndex: 1 + (dock.taskOrder.slots[index] ?? index)
                     appKey: dock.keyFor(model.LauncherUrlWithoutIcon || model.LauncherUrl || model.AppId)
                     canReorder: pinned
-                    iconSource: model.decoration
+                    iconSource: dock.appIcon(model.decoration)
                     label: model.AppName || model.display || ""
                     running: model.IsWindow === true || model.IsGroupParent === true
                     active: model.IsActive === true
@@ -911,7 +962,7 @@ Window {
                     required property var model
                     slotIndex: 1 + model.place
                     appKey: model.key
-                    iconSource: dock.recentIcons[model.key]
+                    iconSource: dock.appIcon(dock.recentIcons[model.key])
                     label: model.label
                     onActivate: (button, px, py) => {
                         if (button === Qt.RightButton) {
@@ -949,7 +1000,8 @@ Window {
                 id: downloadsTile
                 visible: DockConfig.showDownloads
                 slotIndex: dock.count - 2
-                iconSource: "folder-downloads"
+                iconSource: downloadsIcon.icon
+                ThemeIcon { id: downloadsIcon; name: "folder-downloads"; size: dock.baseSize }
                 // The open files are over the place of the name.
                 label: downloads.opened ? "" : i18n("Downloads")
                 onActivate: (button, px, py) => {
@@ -971,7 +1023,8 @@ Window {
             Tile {
                 id: trashTile
                 slotIndex: dock.count - 1
-                iconSource: Trash.full ? "user-trash-full" : "user-trash"
+                iconSource: trashIcon.icon
+                ThemeIcon { id: trashIcon; name: Trash.full ? "user-trash-full" : "user-trash"; size: dock.baseSize }
                 label: i18n("Trash")
                 onActivate: (button, px, py) => {
                     if (button === Qt.RightButton) dock.openContextMenu(trashMenu, trashTile, px, py)
@@ -1080,20 +1133,17 @@ Window {
             Component.onDestruction: if (bouncing) dock.setBouncing(bounceKey, tileId, false, false)
             readonly property real lift: dock.liftFor(bounceKey, dock.bounceTime)
 
-            // Scaled from its foot; the icon inside is turned upright about
-            // its own centre before that, so it stays over its slot. At rest
-            // the icon is drawn at its own size; while magnifying it is drawn
-            // at the largest size and scaled down, so the animation never
-            // has to redraw it.
+            // Drawn anew at each size, not scaled, and on whole pixels of the
+            // screen, so a magnified icon is as sharp as one at rest. It
+            // grows from its foot; the icon inside is turned upright about
+            // its own centre, so it stays over its slot.
             Item {
-                readonly property real renderSize: dock.atRest ? dock.baseSize : dock.peakSize
-                width: renderSize
-                height: renderSize
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: dock.footGap - 2 + tile.lift
-                transformOrigin: Item.Bottom
-                scale: tile.visualSize / renderSize
+                id: picture
+                readonly property real size: dock.wholePixels(tile.visualSize)
+                width: size
+                height: size
+                x: dock.wholePixels(tile.x + (tile.width - size) / 2) - tile.x
+                y: dock.wholeDepth(tile.y + tile.height - dock.footGap + 2 - tile.lift) - size - tile.y
                 Kirigami.Icon {
                     id: tileIcon
                     anchors.fill: parent
@@ -1101,9 +1151,6 @@ Window {
                     roundToIconSize: false
                     transform: [UprightTurn { target: tileIcon }, UprightMirror { target: tileIcon }]
                     opacity: hit.pressed || filesOver.containsDrag ? 0.75 : 1
-                    layer.enabled: !dock.atRest
-                    layer.smooth: true
-                    layer.mipmap: true
 
                     Rectangle {
                         id: badge

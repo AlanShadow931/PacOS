@@ -83,6 +83,13 @@ KCM.SimpleKCM {
             onToggled: kcm.set("showIndicators", checked ? 1 : 0)
         }
 
+        // In the launchpad as well.
+        QQC2.CheckBox {
+            text: i18nd("pacos", "Give all app icons the same shape")
+            checked: kcm.values.iconPlates === 1
+            onToggled: kcm.set("iconPlates", checked ? 1 : 0)
+        }
+
         QQC2.CheckBox {
             text: i18nd("pacos", "Show recent apps in Dock")
             checked: kcm.values.showRecent === 1

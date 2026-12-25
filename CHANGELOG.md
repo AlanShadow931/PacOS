@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- PacOS icons: a flat set in the colours of the launchpad icon, for the apps of KDE, the folders and the Trash, as the icon themes PacOS Dark and PacOS Light. Everything PacOS does not draw comes from Breeze. The global themes of the same names use them instead of the Breeze icons; if PacOS is already in use, apply its global theme once more, or choose the icons in System Settings › Icons.
+- Standalone Dock and launchpad: all app icons have the same shape, as on macOS. Icons of other shapes go on a flat plate, light or, for a white picture, dark, and fill it up to an even margin; a disc or another full shape of one colour, such as Discord's or Steam's, spreads that colour over the whole plate; those that are rounded squares take its size and corners; and an app without an icon gets a general one. Turn it off in System Settings › PacOS › Dock.
+- Standalone Dock: a new icon theme shows at once.
+- Standalone Dock: the recent apps are still there after the Dock or the computer restarts. Before, it had only Plasma's history to start from, which leaves out apps that were not opened from Plasma. Nothing is kept if System Settings › Recent Files is set to not remember, or if recent apps are off in the Dock's settings.
+- Standalone Dock: opening an app such as Gwenview no longer leaves a second icon of it among the recent apps.
+- Standalone Dock: magnified icons are sharp. They are drawn anew at each size, on whole pixels of the screen, and the icons away from the pointer look just as they do at rest. Before, all of them were one larger picture scaled down while the pointer was on the Dock.
+- Standalone Dock: the Trash and Downloads icons keep one picture while they are magnified. Breeze draws them differently at 48, 64 and 96 pixels, so they changed on the way. Building the Dock now needs the headers of KIconThemes as well; the lists in the README and `scripts/build-deps.sh` have them.
+
 ## 0.2.0 (2026-12-24)
 
 - Standalone Dock: the newest downloads, beside the Trash as on macOS. They open as a grid on a glass panel or as a fan, level steps rising from the icon, chosen in System Settings › PacOS › Dock, where they can also be turned off; a Dock on a side edge always opens the grid. Pictures show themselves, and files browsers are still writing are left out.
