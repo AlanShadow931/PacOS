@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- PacOS Motion: windows open and close with an animation like that of macOS. They grow into place and are solid early, and fade away quickly; question windows pop up. `--apply` turns it on; otherwise choose it in System Settings › Animations.
+- PacOS Genie: minimized windows bend into a funnel and pour into their Dock icon, like the genie effect of macOS, and come out of it the same way. It works at every edge of the screen and turns round when the icon is clicked on the way. `--apply` turns it on in place of the Magic Lamp; otherwise choose it in System Settings › Animations.
 - PacOS Window Decoration: no dark rim inside the edges of a window while it fades in or out. Its shadow went on under the window. This counts from the next login.
 - PacOS icons: a flat set in the colours of the launchpad icon, for the apps of KDE, the folders and the Trash, as the icon themes PacOS Dark and PacOS Light. Everything PacOS does not draw comes from Breeze. The global themes of the same names use them instead of the Breeze icons; if PacOS is already in use, apply its global theme once more, or choose the icons in System Settings › Icons.
 - Standalone Dock and launchpad: all app icons have the same shape, as on macOS. Icons of other shapes go on a flat plate, light or, for a white picture, dark, and fill it up to an even margin; a disc or another full shape of one colour, such as Discord's or Steam's, spreads that colour over the whole plate; those that are rounded squares take its size and corners; and an app without an icon gets a general one. Turn it off in System Settings › PacOS › Dock.

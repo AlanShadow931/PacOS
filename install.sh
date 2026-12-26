@@ -85,7 +85,8 @@ if $system; then
     sysdata=/usr/share
     stale=()
     for path in plasma/plasmoids/local.pacos.dock plasma/shells/local.pacos.shell \
-        plasma/look-and-feel/local.pacos.desktop kwin/scripts/pacos-spaces plasma/desktoptheme/pacos-glass \
+        plasma/look-and-feel/local.pacos.desktop kwin/scripts/pacos-spaces kwin/effects/pacos-motion kwin/effects/pacos-genie \
+        plasma/desktoptheme/pacos-glass \
         color-schemes/PacOSDark.colors color-schemes/PacOSLight.colors union/styles/pacos \
         icons/PacOS-Dark icons/PacOS-Light; do
         [[ -e "$data/$path" ]] && stale+=("$data/$path")
@@ -132,6 +133,15 @@ else
         install_package Plasma/Shell local.pacos.shell plasma/shells "$root/components/local.pacos.shell"
     fi
     install_package KWin/Script pacos-spaces kwin/scripts "$root/components/pacos-spaces"
+    # The window animations, for System Settings › Animations. One that is in
+    # use starts anew, so an upgrade counts at once.
+    for effect in pacos-motion pacos-genie; do
+        install_package KWin/Effect "$effect" kwin/effects "$root/components/$effect"
+        if [[ $(qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded "$effect" 2>/dev/null) == true ]]; then
+            qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect "$effect" >/dev/null
+            qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect "$effect" >/dev/null
+        fi
+    done
     python3 "$root/components/pacos-glass/build.py" /usr/share/plasma/desktoptheme/default "$data/plasma/desktoptheme/pacos-glass"
     python3 "$root/components/pacos-colors/build.py" /usr/share/color-schemes "$data/color-schemes"
     # The PacOS icons, which the global themes use.
@@ -420,8 +430,14 @@ if $apply; then
     fi
     kwriteconfig6 --file kwinrc --group Plugins --key pacos-spacesEnabled true
     kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled true
-    kwriteconfig6 --file kwinrc --group Plugins --key magiclampEnabled true
-    kwriteconfig6 --file kwinrc --group Plugins --key squashEnabled false
+    # PacOS Motion opens and closes windows and PacOS Genie minimizes them, in
+    # place of the effects of KWin: only one of each kind may.
+    for effect in scale fade glide squash magiclamp; do
+        kwriteconfig6 --file kwinrc --group Plugins --key "${effect}Enabled" false
+    done
+    for effect in pacos-motion pacos-genie; do
+        kwriteconfig6 --file kwinrc --group Plugins --key "${effect}Enabled" true
+    done
     systemctl --user restart plasma-plasmashell.service
     # A new or reset layout gets the PacOS wallpaper; otherwise the user's
     # own stays. Plasma needs a moment after the restart to take it.
@@ -432,6 +448,13 @@ if $apply; then
         done
     fi
     qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null
+    # Reconfiguring neither starts nor stops effects of this kind.
+    for effect in scale fade glide squash magiclamp; do
+        qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect "$effect" >/dev/null
+    done
+    for effect in pacos-motion pacos-genie; do
+        qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect "$effect" >/dev/null
+    done
     if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded pacos-spaces) == true ]]; then
         qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript pacos-spaces >/dev/null
     fi

@@ -1,0 +1,25 @@
+{
+  "KPackageStructure": "KWin/Effect",
+  "KPlugin": {
+    "Id": "pacos-genie",
+    "Name": "PacOS Genie",
+    "Description": "Windows pour into their Dock icon as they are minimized, as on macOS",
+    "Category": "Appearance",
+    "Version": "0.2.0",
+    "License": "GPL-2.0-or-later",
+    "Icon": "preferences-system-windows-effect-magiclamp",
+    "EnabledByDefault": false,
+    "Authors": [
+      {
+        "Name": "AlanShadow931"
+      }
+    ],
+    "Name[zh_CN]": "PacOS 精灵",
+    "Name[zh_TW]": "PacOS 精靈",
+    "Description[zh_CN]": "窗口最小化时收成漏斗，流进程序坞上的图标，如 macOS",
+    "Description[zh_TW]": "視窗最小化時收成漏斗，流進 Dock 上的圖示，如同 macOS"
+  },
+  "X-KDE-Ordering": 60,
+  "X-KWin-Exclusive-Category": "minimize",
+  "X-Plasma-API": "javascript"
+}

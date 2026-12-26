@@ -125,7 +125,9 @@ if [[ $library == org.kde.pacos || $theme == kwin4_decoration_qml_pacos ]]; then
     reset_if kwinrc org.kde.kdecoration2 ButtonsOnLeft XIA
     reset_if kwinrc org.kde.kdecoration2 ButtonsOnRight ''
 fi
-for plugin in pacos-spaces pacosinner; do
+motion=$(read_key kwinrc Plugins pacos-motionEnabled)
+genie=$(read_key kwinrc Plugins pacos-genieEnabled)
+for plugin in pacos-spaces pacos-motion pacos-genie pacosinner; do
     if [[ -n $(read_key kwinrc Plugins "${plugin}Enabled") ]]; then
         run kwriteconfig6 --file kwinrc --group Plugins --key "${plugin}Enabled" --delete
     fi
@@ -133,8 +135,19 @@ done
 if [[ $(qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.isScriptLoaded pacos-spaces 2>/dev/null) == true ]]; then
     run qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript pacos-spaces
 fi
-if [[ $(qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded pacosinner 2>/dev/null) == true ]]; then
-    run qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect pacosinner
+for effect in pacos-motion pacos-genie pacosinner; do
+    if [[ $(qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded "$effect" 2>/dev/null) == true ]]; then
+        run qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect "$effect"
+    fi
+done
+# Plasma's own window animations come back: Scale and Squash are its defaults.
+if [[ $motion == true ]]; then
+    for effect in scale fade glide; do reset_if kwinrc Plugins "${effect}Enabled" false; done
+    run qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect scale
+fi
+if [[ $genie == true ]]; then
+    for effect in squash magiclamp; do reset_if kwinrc Plugins "${effect}Enabled" false; done
+    run qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect squash
 fi
 run kwriteconfig6 --file auroraerc --group kwin4_decoration_qml_pacos --key innerCorners --delete
 run kwriteconfig6 --file kwinrc --group Script-pacos-spaces --key SpacePrefix --delete
@@ -152,6 +165,8 @@ remove_package Plasma/Applet local.pacos.dock plasma/plasmoids
 remove_package Plasma/Applet local.pacos.systemmenu plasma/plasmoids
 remove_package Plasma/Applet local.pacos.appname plasma/plasmoids
 remove_package KWin/Script pacos-spaces kwin/scripts
+remove_package KWin/Effect pacos-motion kwin/effects
+remove_package KWin/Effect pacos-genie kwin/effects
 
 echo 'Removing PacOS files'
 remove \

@@ -23,13 +23,14 @@ install)
     build=$2 dest=$3 prefix=${4:-/usr}
     share=$dest$prefix/share lib=$dest$prefix/lib
     install -d "$share/plasma/plasmoids" "$share/plasma/shells" "$share/plasma/look-and-feel" \
-        "$share/kwin/scripts" "$share/kwin/decorations" "$share/wallpapers"
+        "$share/kwin/scripts" "$share/kwin/effects" "$share/kwin/decorations" "$share/wallpapers"
 
     for id in local.pacos.dock local.pacos.systemmenu local.pacos.appname; do
         cp -r "$root/components/$id" "$share/plasma/plasmoids/"
     done
     cp -r "$root/components/local.pacos.shell" "$share/plasma/shells/"
     cp -r "$root/components/pacos-spaces" "$share/kwin/scripts/"
+    cp -r "$root/components/pacos-motion" "$root/components/pacos-genie" "$share/kwin/effects/"
     cp -r "$root/components/kwin4_decoration_qml_pacos" "$share/kwin/decorations/"
     cp -r "$root"/components/wallpapers/PacOS-* "$share/wallpapers/"
     cp -r "$root/local.pacos.desktop" "$share/plasma/look-and-feel/"

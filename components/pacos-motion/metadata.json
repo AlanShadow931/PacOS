@@ -1,0 +1,25 @@
+{
+  "KPackageStructure": "KWin/Effect",
+  "KPlugin": {
+    "Id": "pacos-motion",
+    "Name": "PacOS Motion",
+    "Description": "Windows grow and fade as they open and close, as on macOS, and questions pop up",
+    "Category": "Window Open/Close Animation",
+    "Version": "0.2.0",
+    "License": "GPL-2.0-or-later",
+    "Icon": "preferences-system-windows-effect-scale",
+    "EnabledByDefault": false,
+    "Authors": [
+      {
+        "Name": "AlanShadow931"
+      }
+    ],
+    "Name[zh_CN]": "PacOS 窗口动画",
+    "Name[zh_TW]": "PacOS 視窗動畫",
+    "Description[zh_CN]": "窗口打开时放大并淡入，关闭时淡出，如 macOS；询问窗口会轻轻弹出",
+    "Description[zh_TW]": "視窗開啟時放大並淡入，關閉時淡出，如同 macOS；詢問視窗會輕輕彈出"
+  },
+  "X-KDE-Ordering": 60,
+  "X-KWin-Exclusive-Category": "toplevel-open-close-animation",
+  "X-Plasma-API": "javascript"
+}
