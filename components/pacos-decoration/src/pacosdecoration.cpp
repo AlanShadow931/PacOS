@@ -176,6 +176,13 @@ std::shared_ptr<KDecoration3::DecorationShadow> Decoration::makeShadow(qreal str
                                  .adjusted(-i, -i, i, i);
             p.drawPath(roundedRect(r, radius + i, (RoundedBottom ? radius : 0) + i));
         }
+        // Nothing under the window itself, where it would show as a dark rim
+        // while the window fades in or out. A pixel stays for its soft edge.
+        p.setCompositionMode(QPainter::CompositionMode_DestinationOut);
+        p.setBrush(Qt::black);
+        const qreal inside = ShadowPad + 1;
+        p.drawPath(roundedRect(QRectF(inside, inside, size - 2 * inside, size - 2 * inside), radius - 1,
+                               RoundedBottom ? radius - 1 : 0));
     }
     auto shadow = std::make_shared<KDecoration3::DecorationShadow>();
     shadow->setPadding(QMargins(ShadowPad, ShadowPad, ShadowPad, ShadowPad));
